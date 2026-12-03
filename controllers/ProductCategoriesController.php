@@ -266,8 +266,8 @@ class ProductCategoriesController extends AdminController
         $initials = null;
         if (!$avatarExists) {
             $parts = \explode(separator: ' ', string: $userName);
-            $firstInitial = \strtoupper($parts[0][0] ?? '');
-            $secondInitial = \strtoupper($parts[1][0] ?? '');
+            $firstInitial = \mb_strtoupper(\mb_substr($parts[0], 0, 1));
+            $secondInitial = \mb_strtoupper(\mb_substr($parts[1] ?? '', 0, 1));
             $initials = $firstInitial . $secondInitial;
         }
 
