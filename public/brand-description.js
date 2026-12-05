@@ -1,20 +1,10 @@
-// Brand description: the same editor and clean-up as the product descriptions
+// Brand description: the product descriptions' editor, but only the structure is kept so that
+// pasted fonts, colours and backgrounds don't follow the text onto the brand's page
 var purifyConfig = {
-    ALLOWED_TAGS: [
-        // Text formatting
-        'p', 'br', 'b', 'strong', 'i', 'em', 'u', 'span', 'div',
-        // Headings
-        'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-        // Lists
-        'ul', 'ol', 'li',
-        // Links
-        'a',
-        // Tables (for technical specs)
-        'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col',
-        // Other useful elements
-        'hr', 'img', 'code', 'pre', 'blockquote', 'sup', 'sub'
-    ],
-    ALLOWED_ATTR: ['href', 'target', 'class', 'style', 'src', 'alt', 'width', 'height', 'colspan', 'rowspan', 'scope']
+    ALLOWED_TAGS: ['p', 'br', 'div', 'b', 'strong', 'i', 'em', 'u', 'a', 'ul', 'ol', 'li'],
+    ALLOWED_ATTR: ['href', 'target'],
+    ALLOW_DATA_ATTR: false,
+    ALLOW_ARIA_ATTR: false
 };
 
 $('#description').summernote({
