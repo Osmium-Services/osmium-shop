@@ -9,7 +9,7 @@ namespace Osmium\Modules\Shop\Models;
  */
 class ShopBrand extends ShopModel
 {
-    /** @return array{id: int, name: string, info_external: ?string, logo: ?string}|null null when the page is not a brand's page */
+    /** @return array{id: int, name: string, info_external: ?string, logo: ?string, description: ?string}|null null when the page is not a brand's page */
     public function byPageID(int $pageID): ?array
     {
         $this->database->query($this->loadSqlFile('brand-get-by-page.sql'));

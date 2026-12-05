@@ -69,6 +69,14 @@ class Brand extends AdminModel
         ]);
     }
 
+    public function setDescription(int $id, ?string $description): void
+    {
+        $this->run('brand-set-description.sql', [
+            ':id' => $id,
+            ':description' => $description,
+        ]);
+    }
+
     /** Link the brand to its own page (a pages row), or clear the link */
     public function setPageId(int $id, ?int $pageId): void
     {
