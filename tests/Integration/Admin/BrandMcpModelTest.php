@@ -85,4 +85,14 @@ class BrandMcpModelTest extends ShopDatabaseTestCase
 
         $this->fail("Brand {$id} not in the list");
     }
+
+    public function test_an_update_keeps_the_description(): void
+    {
+        $id = $this->brands->insert('Zed Brand ' . \uniqid(), null, null);
+        $this->brands->setDescription($id, '<p>Kept</p>');
+
+        $this->brands->update($id, 'Renamed ' . \uniqid(), 'brands/new', null);
+
+        $this->assertSame('<p>Kept</p>', $this->brands->getById($id)['description']);
+    }
 }

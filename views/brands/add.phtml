@@ -61,6 +61,13 @@
             </div>
             <div class="row">
                 <div class="col-12 mb-3">
+                    <label class="form-label" for="description">Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="3"><?= \htmlspecialchars((string) ($admin['brand']['description'] ?? '')) ?></textarea>
+                    <small class="text-muted">Shown under the heading on the brand's page (optional)</small>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12 mb-3">
                     <label class="form-label">Logo</label>
                     <?php $logoSrc = !empty($admin['brand']['logo']) ? '/assets/images/shop/brands/' . $admin['brand']['logo'] : ''; ?>
                     <div class="logo-drop-zone" id="logo-drop-zone">
@@ -92,4 +99,5 @@
 </form>
 </div></div>
 
+<script src="/assets/services/osmium-shop/brand-description.js<?= $adminAssetVersion('/assets/services/osmium-shop/brand-description.js') ?>"></script>
 <script src="/assets/services/osmium-shop/brand-logo.js<?= $adminAssetVersion('/assets/services/osmium-shop/brand-logo.js') ?>"></script>

@@ -27,6 +27,7 @@ class BrandsController extends AdminController
     private const LOGO_DIR = '/assets/images/shop/brands';
     private const LOGO_TYPES = ['jpg', 'png', 'gif', 'webp', 'svg'];
     private const LOGO_MAX_BYTES = 10 * 1024 * 1024;
+    private const DESCRIPTION_MAX_BYTES = 65535;
 
     // =========================================================================
     // Public Actions (called from entry point files)
@@ -158,6 +159,7 @@ class BrandsController extends AdminController
             'page_url' => null,
             'info_external' => '',
             'logo' => null,
+            'description' => '',
         ];
     }
 
@@ -266,6 +268,10 @@ class BrandsController extends AdminController
         $isWebLink = $this->isWebLink($infoExternal);
         if (!$isWebLink) return 'The external info link must be a web address starting with http:// or https://';
 
+        $description = $this->descriptionOrNull($input->string(key: 'description'));
+        $isDescriptionTooLong = \strlen((string) $description) > self::DESCRIPTION_MAX_BYTES;
+        if ($isDescriptionTooLong) return 'The description is too long';
+
         $upload = $_FILES['logo'] ?? null;
         $hasUpload = ImageUpload::wasUploaded($upload);
         $uploadError = $hasUpload ? $this->logoUpload()->errorFor($upload) : null;
@@ -280,6 +286,7 @@ class BrandsController extends AdminController
                 name: $name,
                 pageUrl: $pageUrl,
                 infoExternal: $infoExternal,
+                description: $description,
                 logoChange: $logoChange,
             );
         } else {
@@ -287,11 +294,21 @@ class BrandsController extends AdminController
                 name: $name,
                 pageUrl: $pageUrl,
                 infoExternal: $infoExternal,
+                description: $description,
                 logoChange: $logoChange,
             );
         }
 
         return null; // Never reached due to redirects
+    }
+
+    /** The editor sends empty markup such as <p><br></p> for a cleared field */
+    private function descriptionOrNull(string $html): ?string
+    {
+        $text = \html_entity_decode(\strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $isBlank = \preg_replace('/[\s\x{00A0}]+/u', '', $text) === '';
+
+        return $isBlank ? null : $html;
     }
 
     private function isWebLink(?string $link): bool
@@ -310,6 +327,7 @@ class BrandsController extends AdminController
         string $name,
         ?string $pageUrl,
         ?string $infoExternal,
+        ?string $description,
         array $logoChange,
     ): ?string {
         $brands = $this->admin->model->brand;
@@ -322,6 +340,7 @@ class BrandsController extends AdminController
             save: fn () => $this->saveBrandAndPage($brandId, $oldName, $name, $pageUrl, $infoExternal),
         );
         if ($renameError !== null) return $renameError;
+        $brands->setDescription($brandId, $description);
         $this->applyLogoChange($brandId, $logoChange);
 
         $this->admin->model->changelog->log(
@@ -356,9 +375,11 @@ class BrandsController extends AdminController
         string $name,
         ?string $pageUrl,
         ?string $infoExternal,
+        ?string $description,
         array $logoChange,
     ) {
         $newBrandId = $this->admin->model->brand->insert($name, $pageUrl, $infoExternal);
+        $this->admin->model->brand->setDescription($newBrandId, $description);
         $this->applyLogoChange($newBrandId, $logoChange);
 
         $this->admin->model->changelog->log(

@@ -15,6 +15,7 @@ $this->data['brand']['ID'] = $brand['id'];
 $this->data['brand']['name'] = $brand['name'];
 $this->data['brand']['logo'] = $brand['logo'] ? $this->osmium->imagePath('/shop/brands/' . $brand['logo']) : null;
 $this->data['brand']['infoExternal'] = $brand['info_external'];
+$this->data['brand']['description'] = (string) $brand['description'];
 
 // Sidebar category tree: no category is active on a brand page
 $this->data['shop']['categoryTree'] = $this->shop->model->productCategory->tree();

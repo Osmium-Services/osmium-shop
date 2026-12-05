@@ -282,6 +282,28 @@ class BrandsControllerTest extends ShopDatabaseTestCase
         $this->assertNull($row['info_external']);
     }
 
+    public function test_the_description_is_saved_changed_and_cleared(): void
+    {
+        $id = $this->createdId($this->submit($this->form(['description' => '<p>Made in the UK</p>'])));
+        $this->assertSame('<p>Made in the UK</p>', $this->stored($id)['description']);
+
+        $this->submit($this->form(['id' => (string) $id, 'description' => '<p><strong>Batteries</strong></p>']));
+        $this->assertSame('<p><strong>Batteries</strong></p>', $this->stored($id)['description']);
+
+        $this->submit($this->form(['id' => (string) $id, 'description' => '<p>&nbsp;<br></p>']));
+        $this->assertNull($this->stored($id)['description'], 'an emptied editor stores nothing');
+    }
+
+    public function test_a_description_longer_than_the_column_is_refused(): void
+    {
+        $before = $this->brandCount();
+
+        $result = $this->submit($this->form(['description' => \str_repeat('x', 65536)]));
+
+        $this->assertSame('The description is too long', $result['data']['admin']['error']);
+        $this->assertSame($before, $this->brandCount());
+    }
+
     public function test_a_brand_needs_a_name(): void
     {
         $before = $this->brandCount();
