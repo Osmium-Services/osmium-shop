@@ -62,6 +62,7 @@ const ProductImageFrame = {
             const img = new Image();
             img.alt = '';
             let loaded = false;
+            let box = null;
             let shown = false;
             // Build the cropper once the picture has loaded AND the modal is visible, so the canvas has a real size to centre in
             const start = () => {
@@ -73,9 +74,9 @@ const ProductImageFrame = {
                         <cropper-selection aspect-ratio="1" action="move" x="0" y="0" width="${stage}" height="${stage}"></cropper-selection>
                     </cropper-canvas>`,
                 });
-                cropper.getCropperImage().$ready().then(() => setTimeout(() => this.fit(cropper.getCropperImage(), stage), 300));
+                cropper.getCropperImage().$ready().then(() => setTimeout(() => this.fit(cropper.getCropperImage(), stage, box), 300));
             };
-            img.onload = () => { loaded = true; start(); };
+            img.onload = () => { loaded = true; box = this.contentBounds(img); start(); };
             img.onerror = () => {
                 modal.hide();
                 adminAlert('That image could not be read.');
@@ -90,7 +91,7 @@ const ProductImageFrame = {
                 switch (btn.dataset.frame) {
                     case 'in': image.$scale(1.1); break;
                     case 'out': image.$scale(0.9); break;
-                    case 'fit': this.fit(image, stage); break;
+                    case 'fit': this.fit(image, stage, box); break;
                     case 'fill': image.$resetTransform(); image.$center('cover'); break;
                     case 'cancel': modal.hide(); break;
                     case 'apply': this.finish(cropper, file, (f) => { result = f; modal.hide(); }); break;
@@ -108,12 +109,71 @@ const ProductImageFrame = {
         });
     },
 
-    /** Whole picture inside the 5% guide box, centred */
-    fit(image, frame) {
-        const w = image.$image.naturalWidth;
-        const h = image.$image.naturalHeight;
-        const scale = 0.9 * Math.min(frame / w, frame / h);
-        image.$setTransform(scale, 0, 0, scale, (frame - w) / 2, (frame - h) / 2); // Scales about the picture's centre, so this centres it in the frame
+    /**
+     * Where the product is: the box around the picture's strong edges (the outline of the product), so it works on a
+     * plain white background and on a soft grey studio gradient alike. Returns {x, y, w, h} in picture pixels, or the
+     * whole picture when no clear product is found.
+     */
+    contentBounds(img) {
+        const nw = img.naturalWidth;
+        const nh = img.naturalHeight;
+        const whole = { x: 0, y: 0, w: nw, h: nh };
+        const k = Math.min(1, 300 / Math.max(nw, nh));
+        const w = Math.max(3, Math.round(nw * k));
+        const h = Math.max(3, Math.round(nh * k));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#fff'; // Transparent areas count as the white they will be exported on
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        let data;
+        try {
+            data = ctx.getImageData(0, 0, w, h).data;
+        } catch (e) {
+            return whole;
+        }
+
+        const grey = new Float32Array(w * h);
+        for (let i = 0; i < w * h; i++) grey[i] = data[i * 4] * 0.3 + data[i * 4 + 1] * 0.59 + data[i * 4 + 2] * 0.11;
+
+        // Edge strength: how sharply a pixel differs from its neighbours. A smooth gradient scores low, a product outline high.
+        const rows = new Array(h).fill(0);
+        const cols = new Array(w).fill(0);
+        for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+                const i = y * w + x;
+                const gx = grey[i + 1] - grey[i - 1];
+                const gy = grey[i + w] - grey[i - w];
+                if (Math.abs(gx) + Math.abs(gy) > 36) { rows[y]++; cols[x]++; }
+            }
+        }
+        const minRow = Math.max(2, Math.round(w * 0.006));
+        const minCol = Math.max(2, Math.round(h * 0.006));
+        const first = (arr, min) => arr.findIndex((n) => n >= min);
+        const last = (arr, min) => arr.length - 1 - [...arr].reverse().findIndex((n) => n >= min);
+        const top = first(rows, minRow);
+        const left = first(cols, minCol);
+        if (top < 0 || left < 0) return whole;
+        const bottom = last(rows, minRow);
+        const right = last(cols, minCol);
+
+        const box = { x: left / k, y: top / k, w: (right - left + 1) / k, h: (bottom - top + 1) / k };
+        const tiny = box.w * box.h < nw * nh * 0.02; // A tiny box is noise, not a product
+        const fullBleed = box.w >= nw * 0.9 && box.h >= nh * 0.9; // Product (or scene) runs to the edges: nothing to trim, keep the whole picture
+        return tiny || fullBleed ? whole : box;
+    },
+
+    /** The product (or the whole picture when none is found) at 90% of the frame, i.e. filling the 5% guide box, centred */
+    fit(image, frame, box) {
+        const nw = image.$image.naturalWidth;
+        const nh = image.$image.naturalHeight;
+        const b = box || { x: 0, y: 0, w: nw, h: nh };
+        const scale = 0.9 * frame / Math.max(b.w, b.h);
+        const cx = b.x + b.w / 2;
+        const cy = b.y + b.h / 2;
+        image.$setTransform(scale, 0, 0, scale, (frame - nw) / 2 - (cx - nw / 2) * scale, (frame - nh) / 2 - (cy - nh / 2) * scale); // Scales about the picture's centre
     },
 
     /** Render the frame to a 900x900 JPEG (white behind any empty area) */
