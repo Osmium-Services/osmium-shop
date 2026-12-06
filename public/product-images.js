@@ -123,6 +123,12 @@ const ProductImages = {
         const zone = document.querySelector(`.image-drop-zone[data-slot="${slot}"]`);
         if (!zone) return;
 
+        // Anything other than exactly 900x900 is framed in the modal first
+        if (!(await ProductImageFrame.isExactSize(file))) {
+            file = await ProductImageFrame.open(file);
+            if (!file) return; // Cancelled
+        }
+
         // Show uploading state
         zone.classList.add('uploading');
         this.showUploadingState(zone);
