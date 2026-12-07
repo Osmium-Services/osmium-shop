@@ -1,6 +1,6 @@
 <?php
 
-// The shared framework token (OsmiumController::setFormSecurityToken()) hasn't
+// The shared framework token (Controller::setFormSecurityToken()) hasn't
 // run yet at this point in the request — module controllers run first — so a
 // first-time visitor would otherwise get an empty token here.
 if (empty($_SESSION['token'])) $_SESSION['token'] = $this->osmium->password->generateToken();
