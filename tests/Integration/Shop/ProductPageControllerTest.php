@@ -9,7 +9,7 @@ use Osmium\Core\Library\FileSystem;
 use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Core\Osmium;
 use Osmium\Core\Models\Model;
-use Osmium\Core\OsmiumConfig;
+use Osmium\Core\Config;
 use Osmium\Modules\Admin\Models\Page;
 use Osmium\Modules\Admin\Models\ProductOptionType;
 use Osmium\Modules\Admin\Models\ProductOptionValue;
@@ -125,7 +125,7 @@ class ProductPageControllerTest extends ShopDatabaseTestCase
             {
                 $this->dataSource = $db;
                 $this->fileSystem = $files;
-                $this->config = new OsmiumConfig((object) [
+                $this->config = new Config((object) [
                     'site' => (object) ['scheme' => 'https', 'subdomain' => '', 'domain' => 'shop.test', 'imagesPath' => '/images'],
                     'shop' => (object) $shop,
                     'checkout' => (object) $checkout,
