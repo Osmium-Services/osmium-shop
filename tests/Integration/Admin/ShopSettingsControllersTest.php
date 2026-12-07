@@ -11,7 +11,7 @@ use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Core\Library\Password;
 use Osmium\Core\Library\Url;
 use Osmium\Core\Osmium;
-use Osmium\Core\OsmiumConfig;
+use Osmium\Core\Config;
 use Osmium\Modules\Admin\Controllers\PaymentSettingsController;
 use Osmium\Modules\Admin\Controllers\ShopSettingsController;
 use Osmium\Modules\Admin\Services\AdminAuth;
@@ -131,7 +131,7 @@ class ShopSettingsControllersTest extends DatabaseTestCase
             public function __construct(OsmiumPDO $db)
             {
                 $this->dataSource = $db;
-                $this->config = new OsmiumConfig((object) ['site' => (object) ['scheme' => 'http', 'subdomain' => '', 'domain' => 'x.test', 'hostName' => 'x.test', 'trustProxyHeaders' => false]]);
+                $this->config = new Config((object) ['site' => (object) ['scheme' => 'http', 'subdomain' => '', 'domain' => 'x.test', 'hostName' => 'x.test', 'trustProxyHeaders' => false]]);
                 $this->url = new class extends Url {
                     public function __construct() {}
 

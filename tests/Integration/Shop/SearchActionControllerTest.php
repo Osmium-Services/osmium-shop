@@ -11,7 +11,7 @@ use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Core\Library\ResponseSentException;
 use Osmium\Core\Models\Model;
 use Osmium\Core\Osmium;
-use Osmium\Core\OsmiumConfig;
+use Osmium\Core\Config;
 use Osmium\Modules\Admin\Models\Page;
 use Tests\Helpers\ShopDatabaseTestCase;
 
@@ -108,7 +108,7 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
             {
                 $this->dataSource = $db;
                 $this->ipAddress = new IpAddress();
-                $this->config = new OsmiumConfig((object) [
+                $this->config = new Config((object) [
                     'site' => (object) ['scheme' => 'https', 'subdomain' => '', 'domain' => 'shop.test', 'trustProxyHeaders' => false],
                     'shop' => (object) $shop,
                 ]);

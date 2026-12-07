@@ -9,7 +9,7 @@ use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Core\Library\Password;
 use Osmium\Core\Library\ResponseSentException;
 use Osmium\Core\Osmium;
-use Osmium\Core\OsmiumConfig;
+use Osmium\Core\Config;
 use Osmium\Modules\Admin\Controllers\BasketsController;
 use Osmium\Modules\Admin\Services\AdminAuth;
 use Osmium\Modules\Admin\Services\OsmiumAdmin;
@@ -120,7 +120,7 @@ class BasketsControllerTest extends DatabaseTestCase
             public function __construct(OsmiumPDO $db, int $hours)
             {
                 $this->dataSource = $db;
-                $this->config = new OsmiumConfig((object) ['site' => (object) ['scheme' => 'http', 'subdomain' => '', 'domain' => 'x.test', 'hostName' => 'x.test'], 'shop' => (object) ['basketAbandonedHours' => $hours]]);
+                $this->config = new Config((object) ['site' => (object) ['scheme' => 'http', 'subdomain' => '', 'domain' => 'x.test', 'hostName' => 'x.test'], 'shop' => (object) ['basketAbandonedHours' => $hours]]);
             }
         };
 
@@ -269,7 +269,7 @@ class BasketsControllerTest extends DatabaseTestCase
             public function __construct(OsmiumPDO $db)
             {
                 $this->dataSource = $db;
-                $this->config = new OsmiumConfig((object) ['site' => (object) ['scheme' => 'http', 'subdomain' => '', 'domain' => 'x.test', 'hostName' => 'x.test'], 'shop' => (object) []]);
+                $this->config = new Config((object) ['site' => (object) ['scheme' => 'http', 'subdomain' => '', 'domain' => 'x.test', 'hostName' => 'x.test'], 'shop' => (object) []]);
             }
         };
         $data = ['admin' => ['basePath' => '/admin/']];

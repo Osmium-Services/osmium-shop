@@ -8,7 +8,7 @@ use Osmium\Core\Library\Autoload;
 use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Core\Models\Model;
 use Osmium\Core\Osmium;
-use Osmium\Core\OsmiumConfig;
+use Osmium\Core\Config;
 use Osmium\Modules\Admin\Models\Page;
 use Tests\Helpers\ShopDatabaseTestCase;
 
@@ -108,7 +108,7 @@ class CategoryPageControllerTest extends ShopDatabaseTestCase
             public function __construct(OsmiumPDO $db, array $shop)
             {
                 $this->dataSource = $db;
-                $this->config = new OsmiumConfig((object) [
+                $this->config = new Config((object) [
                     'site' => (object) ['scheme' => 'https', 'subdomain' => '', 'domain' => 'shop.test'],
                     'shop' => (object) $shop,
                     'checkout' => (object) ['deliveryCharge' => 5],

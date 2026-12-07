@@ -15,7 +15,7 @@ use Osmium\Core\Library\Password;
 use Osmium\Core\Library\Url;
 use Osmium\Core\Models\ServiceModel;
 use Osmium\Core\Osmium;
-use Osmium\Core\OsmiumConfig;
+use Osmium\Core\Config;
 use Osmium\Modules\Admin\Controllers\ProductsController;
 use Osmium\Modules\Admin\Models\Brand;
 use Osmium\Modules\Admin\Models\Product;
@@ -225,7 +225,7 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
             {
                 $this->dataSource = $db;
                 $this->fileSystem = new FileSystem();
-                $this->config = new OsmiumConfig((object) [
+                $this->config = new Config((object) [
                     'site' => (object) ['scheme' => 'http', 'subdomain' => '', 'domain' => 'x.test', 'hostName' => 'x.test', 'trustProxyHeaders' => false, 'imagesPath' => '/images', 'urlTrailingSlash' => false],
                     'company' => (object) ['brandName' => 'HouseBrand'],
                 ]);

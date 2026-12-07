@@ -10,7 +10,7 @@ use Osmium\Core\Library\Request;
 use Osmium\Core\Library\ResponseSentException;
 use Osmium\Core\Models\Model;
 use Osmium\Core\Osmium;
-use Osmium\Core\OsmiumConfig;
+use Osmium\Core\Config;
 use Osmium\Modules\Admin\Models\Page;
 use Tests\Helpers\ShopDatabaseTestCase;
 
@@ -94,7 +94,7 @@ class AiProductSpecControllerTest extends ShopDatabaseTestCase
             {
                 $this->dataSource = $db;
                 $this->request = new Request();
-                $this->config = new OsmiumConfig((object) [
+                $this->config = new Config((object) [
                     'site' => (object) ['name' => 'Zq Shop', 'scheme' => 'https', 'subdomain' => '', 'domain' => 'shop.test'],
                 ]);
             }
