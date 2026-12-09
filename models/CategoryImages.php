@@ -8,8 +8,9 @@ use Osmium\Core\Library\ImageTools;
 
 /**
  * Stores and removes the two images of a product category: the card image shown on the parent's page and
- * the social (share) image. Each upload is cropped to its shape and saved as one JPG under a fresh random name,
- * so a replaced image is never served from a browser's cache.
+ * the social (share) image. Each upload is cropped to its shape and saved under a fresh random name, so a
+ * replaced image is never served from a browser's cache. The card is saved as JPG, WebP and AVIF; the social
+ * image as JPG only.
  */
 class CategoryImages
 {
@@ -22,7 +23,7 @@ class CategoryImages
 
     private const MAX_BYTES = 10 * 1024 * 1024;
 
-    private const QUALITY = 85;
+    private const QUALITY = ['jpg' => 85, 'webp' => 80, 'avif' => 60];
 
     public function __construct(
         private ImageTools $tools,
@@ -50,10 +51,21 @@ class CategoryImages
 
         $name = 'cat-' . \bin2hex(\random_bytes(6));
         $directory = $this->imagesRoot . \str_replace('{name}', $name, $spec['folder']);
+        $isCard = $kind === 'image';
+        if ($isCard) {
+            try {
+                $this->tools->storeVariants(image: $image, directory: $directory, name: $name, quality: self::QUALITY);
+            } catch (\RuntimeException $e) {
+                throw new \RuntimeException('The image could not be saved', previous: $e);
+            }
+            return $name;
+        }
+
+        // No WebP or AVIF here: the page asks for this without an extension, so a copy would become the share image
         $dirMissing = !\is_dir($directory) && !@\mkdir($directory, 0755, true) && !\is_dir($directory);
         if ($dirMissing) throw new \RuntimeException('The image folder could not be created');
 
-        $saved = \imagejpeg($image, $directory . '/' . $name . '.jpg', self::QUALITY);
+        $saved = \imagejpeg($image, $directory . '/' . $name . '.jpg', self::QUALITY['jpg']);
         if (!$saved) throw new \RuntimeException('The image could not be saved');
 
         return $name;
