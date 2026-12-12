@@ -72,7 +72,7 @@ class AdminShopOptionsTest extends ShopDatabaseTestCase
      */
     private function rows(string $table, string $where, array $bindings = []): int
     {
-        return (int) $this->db->prepare(sql: "SELECT COUNT(*) c FROM {$this->table($table)} WHERE {$where}", bindings: $bindings)->single()['c'];
+        return (int) ($this->db->prepare(sql: "SELECT COUNT(*) c FROM {$this->table($table)} WHERE {$where}", bindings: $bindings)->single() ?: [])['c'];
     }
 
     private function expectMessage(callable $action, string $message): void

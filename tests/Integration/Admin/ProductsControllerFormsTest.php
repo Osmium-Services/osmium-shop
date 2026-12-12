@@ -32,6 +32,7 @@ use Osmium\Modules\Admin\Services\AdminShopOptions;
 use Osmium\Modules\Admin\Services\OsmiumAdmin;
 use Osmium\Modules\Admin\Services\ShopAdminServices;
 use Osmium\Modules\Admin\Services\OsmiumAdminModel;
+use Tests\Helpers\ResponseRecordingAdmin;
 use Tests\Helpers\RecordingAdminMailer;
 use Tests\Helpers\ShopDatabaseTestCase;
 
@@ -101,7 +102,7 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
     private static array $keepAlive = []; // @phpstan-ignore property.onlyWritten (holds each connection so it outlives the test)
 
     private OsmiumAdminModel $model;
-    private object $admin;
+    private ResponseRecordingAdmin $admin;
     private AdminAuth $auth;
     /** @var array<string, mixed> */
     private array $savedServer;
@@ -170,7 +171,7 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
             new ProductOptionValue($this->db, 'productoptionvalues'),
         );
 
-        $this->admin = new class ($this->model, $this->auth, $shop) extends OsmiumAdmin {
+        $this->admin = new class ($this->model, $this->auth, $shop) extends ResponseRecordingAdmin {
             /** @var array<string, mixed> */
             public array $renamed = [];
 
@@ -186,7 +187,7 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
 
                     public function renameProductImages(string $brandName, string $oldModelName, string $newModelName): array
                     {
-                        $this->test->renamed[] = [$brandName, $oldModelName, $newModelName];
+                        $this->test->renamed[] = [$brandName, $oldModelName, $newModelName]; // @phpstan-ignore property.notFound (the admin stand-in declares renamed)
 
                         return ['success' => true];
                     }
@@ -552,17 +553,17 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
     {
         $this->addProduct(['model_name' => "{$this->runTag} Twin"]);
         $brandName = "{$this->runTag} Brand";
-        $sameBrand = (int) $this->db->prepare(
+        $sameBrand = (int) ($this->db->prepare(
             sql: 'SELECT id FROM ' . $this->db->tablePrefix() . 'productbrands WHERE name = :name',
             bindings: [':name' => $brandName],
-        )->single()['id'];
-        $before = $this->db->prepare('SELECT COUNT(*) AS n FROM ' . $this->db->tablePrefix() . 'products')->single()['n'];
+        )->single() ?: [])['id'];
+        $before = ($this->db->prepare('SELECT COUNT(*) AS n FROM ' . $this->db->tablePrefix() . 'products')->single() ?: [])['n'];
 
         $result = $this->screen('add', $this->addForm(['brand_id' => (string) $sameBrand, 'model_name' => "{$this->runTag} Twin"]));
 
         $this->assertSame('/admin/shop/products/add/', $result['redirect']);
         $this->assertSame('A page with this URL already exists', $_SESSION['product_error']);
-        $this->assertSame($before, $this->db->prepare('SELECT COUNT(*) AS n FROM ' . $this->db->tablePrefix() . 'products')->single()['n']);
+        $this->assertSame($before, ($this->db->prepare('SELECT COUNT(*) AS n FROM ' . $this->db->tablePrefix() . 'products')->single() ?: [])['n']);
     }
 
     public function test_the_error_from_a_failed_add_is_shown_once(): void
@@ -793,10 +794,10 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
         $id = $this->addProduct();
 
         $this->screen('edit', $this->editForm($id, ['reference' => 'R']));
-        $this->assertSame([], $this->admin->renamed);
+        $this->assertSame([], $this->admin->renamed); // @phpstan-ignore property.notFound (the admin stand-in declares renamed)
 
         $this->screen('edit', $this->editForm($id, ['model_name' => "{$this->runTag} Renamed"]));
-        $this->assertSame([["{$this->runTag} Brand", "{$this->runTag} Widget", "{$this->runTag} Renamed"]], $this->admin->renamed);
+        $this->assertSame([["{$this->runTag} Brand", "{$this->runTag} Widget", "{$this->runTag} Renamed"]], $this->admin->renamed); // @phpstan-ignore property.notFound (the admin stand-in declares renamed)
     }
 
     public function test_the_products_page_is_updated_from_the_edit_form_and_the_old_address_redirects(): void
@@ -819,7 +820,7 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
         $redirect = $this->db->prepare(
             sql: 'SELECT path_new FROM ' . $this->db->tablePrefix() . 'redirects WHERE path_old = :old',
             bindings: [':old' => '/' . $page['url']],
-        )->single();
+        )->single() ?: [];
         $this->assertSame("/{$this->runTag}-new-address", $redirect['path_new']);
     }
 

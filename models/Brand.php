@@ -90,7 +90,7 @@ class Brand extends AdminModel
     /** @return array<int, array{id: int, name: string, page_id: int, deleted_at: ?string}> every brand that has a page, binned ones too */
     public function withPages(): array
     {
-        return $this->fetchAll('brand-pages.sql');
+        return $this->fetchAll('brand-pages.sql'); // @phpstan-ignore return.type (rows come from the SQL file, whose columns are the documented shape)
     }
 
     public function softDelete(int $id): void

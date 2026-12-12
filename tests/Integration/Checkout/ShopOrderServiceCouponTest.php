@@ -135,7 +135,7 @@ class ShopOrderServiceCouponTest extends ShopDatabaseTestCase
         $discount = $this->db->prepare(
             sql: "SELECT times_used FROM {$this->db->tablePrefix()}discounts WHERE id = :id",
             bindings: [':id' => $discountId],
-        )->single();
+        )->single() ?: [];
         $this->assertSame(1, (int)$discount['times_used']);
     }
 
@@ -163,7 +163,7 @@ class ShopOrderServiceCouponTest extends ShopDatabaseTestCase
         $discount = $this->db->prepare(
             sql: "SELECT times_used FROM {$this->db->tablePrefix()}discounts WHERE id = :id",
             bindings: [':id' => $discountId],
-        )->single();
+        )->single() ?: [];
         $this->assertSame(1, (int)$discount['times_used']);
     }
 

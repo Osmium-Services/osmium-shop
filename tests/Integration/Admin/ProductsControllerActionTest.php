@@ -24,6 +24,7 @@ use Osmium\Modules\Admin\Services\AdminShop;
 use Osmium\Modules\Admin\Services\OsmiumAdmin;
 use Osmium\Modules\Admin\Services\ShopAdminServices;
 use Osmium\Modules\Admin\Services\OsmiumAdminModel;
+use Tests\Helpers\ResponseRecordingAdmin;
 use Tests\Helpers\RecordingAdminMailer;
 use Tests\Helpers\ShopDatabaseTestCase;
 
@@ -42,7 +43,7 @@ require_once 'app/services/osmium-shop/controllers/ProductsController.php';
 class ProductsControllerActionTest extends ShopDatabaseTestCase
 {
     private OsmiumAdminModel $model;
-    private object $admin;
+    private ResponseRecordingAdmin $admin;
     private AdminAuth $auth;
     /** @var array<string, mixed> */
     private array $savedServer;
@@ -87,10 +88,7 @@ class ProductsControllerActionTest extends ShopDatabaseTestCase
             new ProductOptionValue($this->db, 'productoptionvalues'),
         );
 
-        $this->admin = new class ($this->model, $this->auth, $shop) extends OsmiumAdmin {
-            /** @var array<string, mixed> */
-            public ?array $response = null;
-
+        $this->admin = new class ($this->model, $this->auth, $shop) extends ResponseRecordingAdmin {
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth, AdminShop $shop)
             {
                 $this->model = $model;
@@ -108,13 +106,13 @@ class ProductsControllerActionTest extends ShopDatabaseTestCase
 
             public function jsonSuccess(array $result, int $code = 200): void
             {
-                $this->response = ['ok' => true, 'body' => $result];
+                $this->response = ['ok' => true, 'body' => $result, 'error' => ''];
                 throw new ResponseSentException();
             }
 
             public function jsonError(string $message, int $code = 200, array $extra = []): void
             {
-                $this->response = ['ok' => false, 'error' => $message];
+                $this->response = ['ok' => false, 'body' => [], 'error' => $message];
                 throw new ResponseSentException();
             }
         };
@@ -138,7 +136,7 @@ class ProductsControllerActionTest extends ShopDatabaseTestCase
     }
 
     /**
-     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @return array{ok: bool, body: array<string, mixed>, error: string}
      * @param array<string, mixed> $input
      */
     private function call(array $input): array
@@ -280,7 +278,7 @@ class ProductsControllerActionTest extends ShopDatabaseTestCase
 
         $response = $this->call(['action' => 'delete_completely', 'id' => $id]);
 
-        $this->assertTrue($response['ok'], (string) ($response['error'] ?? ''));
+        $this->assertTrue($response['ok'], $response['error']);
         $this->assertEmpty($this->stored($id), 'the row is gone, not just hidden');
         $this->assertStringStartsWith('Permanently deleted product: Zz Undo Me', $this->changelogFor($id)[0]);
     }

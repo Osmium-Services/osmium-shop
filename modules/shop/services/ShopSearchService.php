@@ -80,6 +80,7 @@ class ShopSearchService
     private function parseQueryWords(string $query): array
     {
         $words = \preg_split(pattern: '/\s+/', subject: \substr($query, 0, 100));
+        if ($words === false) return [];
 
         $filtered = \array_filter(
             array: $words,

@@ -304,6 +304,6 @@ class CheckoutStockGuardHooksTest extends ShopDatabaseTestCase
         $prefix = $this->db->tablePrefix();
         $this->db->query("SELECT COUNT(*) AS c FROM {$prefix}shop_orders");
 
-        return (int) $this->db->single()['c'];
+        return (int) ($this->db->single() ?: [])['c'];
     }
 }

@@ -29,7 +29,7 @@ class ProductMcpModelTest extends ShopDatabaseTestCase
     {
         $prefix = $this->db->tablePrefix();
 
-        return $this->db->prepare(sql: "SELECT * FROM {$prefix}products WHERE id = :id", bindings: [':id' => $id])->single();
+        return $this->db->prepare(sql: "SELECT * FROM {$prefix}products WHERE id = :id", bindings: [':id' => $id])->single() ?: [];
     }
 
     private function restockingStatusId(): ?int
@@ -109,7 +109,7 @@ class ProductMcpModelTest extends ShopDatabaseTestCase
         $this->assertSame(1, (int) $row['video_set']);
         $this->assertSame('3,4', $row['features']);
         $this->assertSame(0.0, (float) $row['price_exc_tax']);
-        $json = \json_encode($row);
+        $json = \json_encode($row, JSON_THROW_ON_ERROR);
         $this->assertStringNotContainsString('Secret', $json);
         $this->assertStringNotContainsString('example.com', $json);
     }
@@ -131,7 +131,7 @@ class ProductMcpModelTest extends ShopDatabaseTestCase
         $tag = \substr(\uniqid(), -6);
         foreach (['Live' => null, 'Binned' => 'NOW()'] as $label => $deleted) {
             $this->db->prepare(sql: "INSERT INTO {$prefix}productcategories (label, deleted_at) VALUES (:label, " . ($deleted ?? 'NULL') . ')', bindings: [':label' => "{$label} {$tag}"])->execute();
-            $categoryId = (int) $this->db->prepare(sql: "SELECT id FROM {$prefix}productcategories WHERE label = :label", bindings: [':label' => "{$label} {$tag}"])->single()['id'];
+            $categoryId = (int) ($this->db->prepare(sql: "SELECT id FROM {$prefix}productcategories WHERE label = :label", bindings: [':label' => "{$label} {$tag}"])->single() ?: [])['id'];
             $this->db->prepare(sql: "INSERT INTO {$prefix}products_productcategories (product_id, category_id) VALUES (:p, :c)", bindings: [':p' => $id, ':c' => $categoryId])->execute();
         }
 

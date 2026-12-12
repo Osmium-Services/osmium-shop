@@ -65,7 +65,7 @@ final class ShopEmailSamples
             ],
         ];
 
-        $mailer = new ShopOrderMailer($osmium->config, \Osmium\Core\Library\StoreFinance::forOsmium($osmium));
+        $mailer = new ShopOrderMailer($osmium->config, \Osmium\Core\Library\StoreFinance::forOsmium($osmium)); // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
 
         return $mailer->sendOrderConfirmation($order, 9999, respectSettings: false);
     }
@@ -76,7 +76,7 @@ final class ShopEmailSamples
      */
     public static function orderDispatched(array $call, ?ShopOrderMailer $mailer = null): array
     {
-        $mailer ??= new ShopOrderMailer($call['osmium']->config, \Osmium\Core\Library\StoreFinance::forOsmium($call['osmium']));
+        $mailer ??= new ShopOrderMailer($call['osmium']->config, \Osmium\Core\Library\StoreFinance::forOsmium($call['osmium'])); // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
 
         return $mailer->sendOrderDispatchedEmail(
             toEmail: $call['toEmail'],

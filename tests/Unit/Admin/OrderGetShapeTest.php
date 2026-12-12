@@ -54,7 +54,7 @@ final class OrderGetShapeTest extends TestCase
     {
         $shaped = ShopReportsMcp::shapeOrder($this->row(['customer_email' => 'sam@example.com', 'billing_postcode' => 'ZZ9 9ZZ']), []);
 
-        $this->assertStringNotContainsString('sam@example.com', \json_encode($shaped));
-        $this->assertStringNotContainsString('ZZ9', \json_encode($shaped));
+        $this->assertStringNotContainsString('sam@example.com', \json_encode($shaped, JSON_THROW_ON_ERROR));
+        $this->assertStringNotContainsString('ZZ9', \json_encode($shaped, JSON_THROW_ON_ERROR));
     }
 }

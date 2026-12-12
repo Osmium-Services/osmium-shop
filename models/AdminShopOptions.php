@@ -434,7 +434,7 @@ class AdminShopOptions
      * @param array<string, mixed> $def
      * @param array<string, mixed> $input
      * @param array<int, string> $updates
-     * @param array<int|string, mixed> $bindings
+     * @param array<string, mixed> $bindings
      */
     private function processNullableField(
         string $inputKey,
@@ -466,9 +466,9 @@ class AdminShopOptions
         $notInList = isset($def['allowed']) && !\in_array($value, $def['allowed'], true);
         if ($notInList) throw new \Exception("Invalid value for {$inputKey}");
 
-        if (!empty($def['plain'])) $this->assertPlainText($value, $inputKey);
+        if (!empty($def['plain']) && \is_string($value)) $this->assertPlainText($value, $inputKey);
         $updates[] = "{$def['col']} = {$def['bind']}";
-        $bindings[$def['bind']] = $value;
+        $bindings[(string)$def['bind']] = $value;
     }
 
     /**

@@ -13,6 +13,7 @@ use Osmium\Modules\Admin\Controllers\ProductPriceHistoryController;
 use Osmium\Modules\Admin\Services\AdminAuth;
 use Osmium\Modules\Admin\Services\OsmiumAdmin;
 use Osmium\Modules\Admin\Services\OsmiumAdminModel;
+use Tests\Helpers\ResponseRecordingAdmin;
 use Tests\Helpers\RecordingAdminMailer;
 use Tests\Helpers\ShopDatabaseTestCase;
 
@@ -33,7 +34,7 @@ class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
     private static array $keepAlive = []; // @phpstan-ignore property.onlyWritten (holds each connection so it outlives the test)
 
     private OsmiumAdminModel $model;
-    private object $admin;
+    private ResponseRecordingAdmin $admin;
     /** @var array<string, mixed> */
     private array $savedServer;
     private string $runTag;
@@ -65,12 +66,7 @@ class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
             new Password(),
         ) extends AdminAuth {};
 
-        $this->admin = new class ($this->model, $auth) extends OsmiumAdmin {
-            /** @var array<string, mixed> */
-            public array $input = [];
-            /** @var array<string, mixed> */
-            public ?array $response = null;
-
+        $this->admin = new class ($this->model, $auth) extends ResponseRecordingAdmin {
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth)
             {
                 $this->model = $model;
@@ -84,13 +80,13 @@ class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
 
             public function jsonSuccess(array $result, int $code = 200): void
             {
-                $this->response = ['ok' => true, 'body' => $result];
+                $this->response = ['ok' => true, 'body' => $result, 'error' => ''];
                 throw new ResponseSentException();
             }
 
             public function jsonError(string $message, int $code = 200, array $extra = []): void
             {
-                $this->response = ['ok' => false, 'error' => $message];
+                $this->response = ['ok' => false, 'body' => [], 'error' => $message];
                 throw new ResponseSentException();
             }
         };
@@ -137,7 +133,7 @@ class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
     }
 
     /**
-     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @return array{ok: bool, body: array<string, mixed>, error: string}
      * @param array<string, mixed> $input
      */
     private function act(array $input, bool $validToken = true): array
@@ -154,7 +150,7 @@ class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
             \restore_error_handler();
         }
 
-        return $this->admin->response ?? ['ok' => false, 'error' => 'The controller sent no response'];
+        return $this->admin->response ?? ['ok' => false, 'body' => [], 'error' => 'The controller sent no response'];
     }
 
     /**
@@ -203,14 +199,14 @@ class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
      */
     private function price(int $productId): array
     {
-        $row = $this->db->prepare(sql: 'SELECT price_exc_tax, rrp_exc_tax FROM ' . $this->db->tablePrefix() . 'products WHERE id = :id', bindings: [':id' => $productId])->single();
+        $row = $this->db->prepare(sql: 'SELECT price_exc_tax, rrp_exc_tax FROM ' . $this->db->tablePrefix() . 'products WHERE id = :id', bindings: [':id' => $productId])->single() ?: [];
 
         return [(float) $row['price_exc_tax'], (float) $row['rrp_exc_tax']];
     }
 
     private function undoneAt(int $historyId): ?string
     {
-        return $this->db->prepare(sql: 'SELECT undone_at FROM ' . $this->db->tablePrefix() . 'product_price_history WHERE id = :id', bindings: [':id' => $historyId])->single()['undone_at'];
+        return ($this->db->prepare(sql: 'SELECT undone_at FROM ' . $this->db->tablePrefix() . 'product_price_history WHERE id = :id', bindings: [':id' => $historyId])->single() ?: [])['undone_at'];
     }
 
     // ---- request checks -----------------------------------------------------------
@@ -242,7 +238,7 @@ class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
 
         $response = $this->act(['action' => 'undo_manual', 'id' => $id]);
 
-        $this->assertTrue($response['ok'], $response['error'] ?? '');
+        $this->assertTrue($response['ok'], $response['error']);
         $this->assertSame([100.0, 130.0], $this->price($productId));
         $this->assertNotNull($this->undoneAt($id));
     }
@@ -305,7 +301,7 @@ class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
 
         $response = $this->act(['action' => 'undo_batch', 'id' => \strtotime($at)]);
 
-        $this->assertTrue($response['ok'], $response['error'] ?? '');
+        $this->assertTrue($response['ok'], $response['error']);
         $this->assertSame(2, $response['body']['reverted']);
         $this->assertSame([100.0, 120.0], $this->price($a));
         $this->assertSame([50.0, 60.0], $this->price($b));
@@ -359,7 +355,7 @@ class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
 
         $response = $this->act(['action' => 'get_items', 'id' => \strtotime('2099-02-01 08:00:00')], validToken: false);
 
-        $this->assertTrue($response['ok'], $response['error'] ?? '');
+        $this->assertTrue($response['ok'], $response['error']);
         $this->assertCount(1, $response['body']['items'], 'only that batch');
         $item = $response['body']['items'][0];
         $this->assertSame("Brand {$this->runTag} Tom & Jerry <b>", $item['product_label'], 'the expander writes it as text');

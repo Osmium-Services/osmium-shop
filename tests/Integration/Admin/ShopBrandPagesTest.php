@@ -40,13 +40,21 @@ class ShopBrandPagesTest extends DatabaseTestCase
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{id: int, name: string, page_id?: int|null}
      */
     private function newBrand(string $name): array
     {
-        $id = $this->brands->insert($name . ' ' . \uniqid(), null, null);
+        return $this->brandRow($this->brands->insert($name . ' ' . \uniqid(), null, null));
+    }
 
-        return $this->brands->getById($id);
+    /**
+     * @return array{id: int, name: string, page_id?: int|null}
+     */
+    private function brandRow(int $id): array
+    {
+        $row = $this->brands->getById($id) ?? [];
+
+        return ['id' => (int) ($row['id'] ?? 0), 'name' => (string) ($row['name'] ?? ''), 'page_id' => isset($row['page_id']) ? (int) $row['page_id'] : null];
     }
 
     public function test_the_page_is_made_under_the_prefix_and_linked_to_the_brand(): void
@@ -67,14 +75,14 @@ class ShopBrandPagesTest extends DatabaseTestCase
         $this->brandPages->create($brand, 'brands');
 
         $this->expectExceptionMessage('already has a page');
-        $this->brandPages->create($this->brands->getById((int) $brand['id']), 'brands');
+        $this->brandPages->create($this->brandRow($brand['id']), 'brands');
     }
 
     public function test_an_address_already_in_use_is_refused(): void
     {
         $brand = $this->newBrand('Taken');
         $this->brandPages->create($brand, 'brands');
-        $other = $this->brands->getById($this->brands->insert($brand['name'], null, null)); // Same name, so the same address
+        $other = $this->brandRow($this->brands->insert($brand['name'], null, null)); // Same name, so the same address
 
         $this->expectExceptionMessage('already exists');
         $this->brandPages->create($other, 'brands');

@@ -16,6 +16,7 @@ use Osmium\Modules\Admin\Services\AdminShopOptions;
 use Osmium\Modules\Admin\Services\OsmiumAdmin;
 use Osmium\Modules\Admin\Services\ShopAdminServices;
 use Osmium\Modules\Admin\Services\OsmiumAdminModel;
+use Tests\Helpers\ResponseRecordingAdmin;
 use Tests\Helpers\RecordingAdminMailer;
 use Tests\Helpers\ShopDatabaseTestCase;
 
@@ -37,7 +38,7 @@ final class OptionsRedirectSignal extends \Error {}
 class ProductOptionsControllerTest extends ShopDatabaseTestCase
 {
     private OsmiumAdminModel $model;
-    private object $admin;
+    private ResponseRecordingAdmin $admin;
     private AdminAuth $auth;
     /** @var array<string, mixed> */
     private array $savedServer;
@@ -66,12 +67,7 @@ class ProductOptionsControllerTest extends ShopDatabaseTestCase
             new Password(),
         ) extends AdminAuth {};
 
-        $this->admin = new class ($this->model, $this->auth) extends OsmiumAdmin {
-            /** @var array<string, mixed> */
-            public array $input = [];
-            /** @var array<string, mixed> */
-            public ?array $response = null;
-
+        $this->admin = new class ($this->model, $this->auth) extends ResponseRecordingAdmin {
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth)
             {
                 $this->model = $model;
@@ -86,13 +82,13 @@ class ProductOptionsControllerTest extends ShopDatabaseTestCase
 
             public function jsonSuccess(array $result, int $code = 200): void
             {
-                $this->response = ['ok' => true, 'body' => $result];
+                $this->response = ['ok' => true, 'body' => $result, 'error' => ''];
                 throw new ResponseSentException();
             }
 
             public function jsonError(string $message, int $code = 200, array $extra = []): void
             {
-                $this->response = ['ok' => false, 'error' => $message];
+                $this->response = ['ok' => false, 'body' => [], 'error' => $message];
                 throw new ResponseSentException();
             }
         };
@@ -137,7 +133,7 @@ class ProductOptionsControllerTest extends ShopDatabaseTestCase
     }
 
     /**
-     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @return array{ok: bool, body: array<string, mixed>, error: string}
      * @param array<string, mixed> $input
      */
     private function act(array $input, bool $validToken = true): array
@@ -153,7 +149,7 @@ class ProductOptionsControllerTest extends ShopDatabaseTestCase
             \restore_error_handler();
         }
 
-        return $this->admin->response ?? ['ok' => false, 'error' => 'The controller sent no response'];
+        return $this->admin->response ?? ['ok' => false, 'body' => [], 'error' => 'The controller sent no response'];
     }
 
     /**
@@ -220,7 +216,7 @@ class ProductOptionsControllerTest extends ShopDatabaseTestCase
     public function test_a_type_and_its_choices_are_added_read_changed_and_removed(): void
     {
         $added = $this->act(['action' => 'add_type', 'product_id' => $this->productId, 'type_label' => 'Colour']);
-        $this->assertTrue($added['ok'], $added['error'] ?? '');
+        $this->assertTrue($added['ok'], $added['error']);
         $this->assertSame('colour', $added['body']['type_slug']);
         $this->assertTrue($added['body']['success']);
         $typeId = $added['body']['id'];

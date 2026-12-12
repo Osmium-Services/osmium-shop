@@ -59,7 +59,7 @@ class DiscountMcpHandlersTest extends ShopDatabaseTestCase
     {
         $prefix = $this->db->tablePrefix();
 
-        return (int) $this->db->prepare("SELECT COUNT(*) AS total FROM {$prefix}discounts")->single()['total'];
+        return (int) ($this->db->prepare("SELECT COUNT(*) AS total FROM {$prefix}discounts")->single() ?: [])['total'];
     }
 
     private function refused(callable $attempt, string $messagePart): void

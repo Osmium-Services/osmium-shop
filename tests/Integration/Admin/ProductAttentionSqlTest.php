@@ -41,7 +41,7 @@ class ProductAttentionSqlTest extends ShopDatabaseTestCase
         $id = $this->createTestProduct($overrides + ['brand_id' => $this->liveBrandId(), 'status_id' => $this->statusId(true)]);
         if ($withPage || $qrPageOnly) {
             $prefix = $this->db->tablePrefix();
-            $pageId = (int) $this->db->prepare("SELECT COALESCE(MAX(page_id), 0) + 1 AS next FROM {$prefix}products_pages")->single()['next'];
+            $pageId = (int) ($this->db->prepare("SELECT COALESCE(MAX(page_id), 0) + 1 AS next FROM {$prefix}products_pages")->single() ?: [])['next'];
             $this->db->prepare(
                 "INSERT INTO {$prefix}products_pages (product_id, page_id, is_qr) VALUES (:product, :page, :qr)",
                 [':product' => $id, ':page' => $pageId, ':qr' => $qrPageOnly ? 1 : 0],

@@ -59,7 +59,7 @@ class ProductStatusSetTest extends ShopDatabaseTestCase
      */
     private function row(int $id): array
     {
-        return $this->db->prepare(sql: "SELECT * FROM {$this->db->tablePrefix()}products WHERE id = :id", bindings: [':id' => $id])->single();
+        return $this->db->prepare(sql: "SELECT * FROM {$this->db->tablePrefix()}products WHERE id = :id", bindings: [':id' => $id])->single() ?: [];
     }
 
     /**
@@ -68,10 +68,10 @@ class ProductStatusSetTest extends ShopDatabaseTestCase
      */
     private function set(int $productId, array $status): array
     {
-        $name = \trim((string) $this->db->prepare(
+        $name = \trim((string) ($this->db->prepare(
             sql: "SELECT CONCAT(COALESCE(b.name, ''), ' ', p.model_name) AS n FROM {$this->db->tablePrefix()}products p LEFT JOIN {$this->db->tablePrefix()}productbrands b ON b.id = p.brand_id WHERE p.id = :id",
             bindings: [':id' => $productId],
-        )->single()['n']);
+        )->single() ?: [])['n']);
 
         return QuietProductMcp::setStatus($this->call($productId, $name, $status['id'], $status['label']));
     }
@@ -126,10 +126,10 @@ class ProductStatusSetTest extends ShopDatabaseTestCase
         $disabled = $this->makeStatus(restocking: false, enabled: false);
         $id = $this->createTestProduct();
         $before = (int) $this->row($id)['status_id'];
-        $name = \trim((string) $this->db->prepare(
+        $name = \trim((string) ($this->db->prepare(
             sql: "SELECT CONCAT(COALESCE(b.name, ''), ' ', p.model_name) AS n FROM {$this->db->tablePrefix()}products p LEFT JOIN {$this->db->tablePrefix()}productbrands b ON b.id = p.brand_id WHERE p.id = :id",
             bindings: [':id' => $id],
-        )->single()['n']); // The tool's name is brand and model together
+        )->single() ?: [])['n']); // The tool's name is brand and model together
 
         $this->refused(fn() => QuietProductMcp::setStatus($this->call($id, $name, $plain['id'], 'Wrong')), 'does not match');
         $this->refused(fn() => QuietProductMcp::setStatus($this->call($id, 'Wrong name', $plain['id'], $plain['label'])), 'does not match');

@@ -54,7 +54,7 @@ final class ShopConfigShapeTest extends TestCase
     public function test_no_free_text_credential_or_frontend_data_reaches_the_answer(): void
     {
         $offered = ['stripe' => ['id' => 'stripe', 'label' => 'Stripe', 'ready' => true, 'frontend' => ['secret' => 'sk_live_x'], 'settingsRoute' => '/admin/x']];
-        $json = \json_encode(ShopReportsMcp::shapeConfig(self::SHOP, self::CHECKOUT, $offered, 'stripe', [['label' => 'Hosted Cart', 'settingsRoute' => '/y']]));
+        $json = \json_encode(ShopReportsMcp::shapeConfig(self::SHOP, self::CHECKOUT, $offered, 'stripe', [['label' => 'Hosted Cart', 'settingsRoute' => '/y']]), JSON_THROW_ON_ERROR);
 
         foreach (['secret', 'sk_live_x', '/admin/x', 'IV', 'TBD_'] as $private) {
             $this->assertStringNotContainsString($private, $json);

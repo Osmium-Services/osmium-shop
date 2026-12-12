@@ -16,6 +16,7 @@ use Osmium\Modules\Admin\Services\AdminAuth;
 use Osmium\Modules\Admin\Services\AdminPresence;
 use Osmium\Modules\Admin\Services\OsmiumAdmin;
 use Osmium\Modules\Admin\Services\OsmiumAdminModel;
+use Tests\Helpers\ResponseRecordingAdmin;
 use Tests\Helpers\RecordingAdminMailer;
 use Tests\Helpers\ShopDatabaseTestCase;
 
@@ -36,7 +37,7 @@ require_once 'app/services/osmium-shop/controllers/StatusesController.php';
 class StatusesControllerTest extends ShopDatabaseTestCase
 {
     private OsmiumAdminModel $model;
-    private object $admin;
+    private ResponseRecordingAdmin $admin;
     private AdminAuth $auth;
     /** @var array<string, mixed> */
     private array $savedServer;
@@ -74,10 +75,7 @@ class StatusesControllerTest extends ShopDatabaseTestCase
         };
         $this->model->changelog->setGetUser(fn () => $this->auth->getCurrentUser());
 
-        $this->admin = new class ($this->model, $this->auth) extends OsmiumAdmin {
-            /** @var array<string, mixed> */
-            public ?array $response = null;
-
+        $this->admin = new class ($this->model, $this->auth) extends ResponseRecordingAdmin {
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth)
             {
                 $this->model = $model;
@@ -101,13 +99,13 @@ class StatusesControllerTest extends ShopDatabaseTestCase
 
             public function jsonSuccess(array $result, int $code = 200): void
             {
-                $this->response = ['ok' => true, 'body' => $result];
+                $this->response = ['ok' => true, 'body' => $result, 'error' => ''];
                 throw new ResponseSentException();
             }
 
             public function jsonError(string $message, int $code = 200, array $extra = []): void
             {
-                $this->response = ['ok' => false, 'error' => $message];
+                $this->response = ['ok' => false, 'body' => [], 'error' => $message];
                 throw new ResponseSentException();
             }
         };
@@ -121,7 +119,7 @@ class StatusesControllerTest extends ShopDatabaseTestCase
         parent::tearDown(); // Rolls back; the ids those inserts used are free again
 
         $table = $this->db->tablePrefix() . 'productstatus';
-        $next = (int) $this->db->prepare("SELECT COALESCE(MAX(id), 0) + 1 AS next FROM {$table}")->single()['next'];
+        $next = (int) ($this->db->prepare("SELECT COALESCE(MAX(id), 0) + 1 AS next FROM {$table}")->single() ?: [])['next'];
         $this->db->prepare("ALTER TABLE {$table} AUTO_INCREMENT = {$next}")->execute();
     }
 
@@ -198,7 +196,7 @@ class StatusesControllerTest extends ShopDatabaseTestCase
     }
 
     /**
-     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @return array{ok: bool, body: array<string, mixed>, error: string}
      * @param array<string, mixed> $input
      */
     private function act(array $input, string $role = 'admin', bool $validToken = true): array
@@ -244,7 +242,7 @@ class StatusesControllerTest extends ShopDatabaseTestCase
 
     private function statusCount(): int
     {
-        return (int) $this->db->prepare('SELECT COUNT(*) AS total FROM ' . $this->db->tablePrefix() . 'productstatus')->single()['total'];
+        return (int) ($this->db->prepare('SELECT COUNT(*) AS total FROM ' . $this->db->tablePrefix() . 'productstatus')->single() ?: [])['total'];
     }
 
     /**

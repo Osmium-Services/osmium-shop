@@ -236,8 +236,8 @@ class ProductCategoriesController extends AdminController
 
         $categoryUrls = [];
         foreach ($categoryPagesRaw as $cp) {
-            $hasUrl = isset($pageIdToUrl[$cp['page_id']]);
-            if ($hasUrl) $categoryUrls[$cp['productcategory_id']] = $pageIdToUrl[$cp['page_id']];
+            $hasUrl = isset($pageIdToUrl[(int)$cp['page_id']]);
+            if ($hasUrl) $categoryUrls[(int)$cp['productcategory_id']] = $pageIdToUrl[(int)$cp['page_id']];
         }
 
         return $categoryUrls;
@@ -294,7 +294,8 @@ class ProductCategoriesController extends AdminController
             $initials = $firstInitial . $secondInitial;
         }
 
-        $timeFormatted = \date(format: 'g:ia', timestamp: \strtotime($createdAt));
+        $createdTimestamp = \strtotime($createdAt);
+        $timeFormatted = $createdTimestamp === false ? '' : \date(format: 'g:ia', timestamp: $createdTimestamp);
 
         return [
             'user_name' => $userName,

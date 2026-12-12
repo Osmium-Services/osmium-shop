@@ -138,6 +138,7 @@ class ProductsController extends AdminController
         $productData = $this->shop->model->product->loadByID($productId);
         $productNotFound = !$productData;
         if ($productNotFound) $this->redirect('shop/products/');
+        if ($productData === false) return;
 
         $this->openRecord(recordType: 'product', recordId: $productId);
         $this->prepareEditFormData(productId: $productId, productData: $productData);
@@ -190,6 +191,7 @@ class ProductsController extends AdminController
         \header('Content-Disposition: attachment; filename="products-export-' . \date('Y-m-d') . '.csv"');
 
         $output = \fopen(filename: 'php://output', mode: 'w');
+        if ($output === false) exit;
         (new ProductPriceCsv($this->admin))->export($output);
         \fclose($output);
         exit;

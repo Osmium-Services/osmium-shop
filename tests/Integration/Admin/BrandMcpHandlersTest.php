@@ -52,7 +52,7 @@ class BrandMcpHandlersTest extends ShopDatabaseTestCase
      */
     private function row(int $id): array
     {
-        return $this->db->prepare(sql: "SELECT * FROM {$this->db->tablePrefix()}productbrands WHERE id = :id", bindings: [':id' => $id])->single();
+        return $this->db->prepare(sql: "SELECT * FROM {$this->db->tablePrefix()}productbrands WHERE id = :id", bindings: [':id' => $id])->single() ?: [];
     }
 
     private function brand(string $suffix = 'Acme', ?string $pageUrl = null, ?string $info = null): int
@@ -78,7 +78,7 @@ class BrandMcpHandlersTest extends ShopDatabaseTestCase
 
     private function brandCount(): int
     {
-        return (int) $this->db->prepare(sql: "SELECT COUNT(*) AS c FROM {$this->db->tablePrefix()}productbrands WHERE name LIKE :n", bindings: [':n' => "{$this->tag}%"])->single()['c'];
+        return (int) ($this->db->prepare(sql: "SELECT COUNT(*) AS c FROM {$this->db->tablePrefix()}productbrands WHERE name LIKE :n", bindings: [':n' => "{$this->tag}%"])->single() ?: [])['c'];
     }
 
     private function refused(callable $attempt, string $messagePart): void

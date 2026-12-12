@@ -84,7 +84,7 @@ class ProductMcpHandlersTest extends ShopDatabaseTestCase
      */
     private function row(int $id): array
     {
-        return $this->db->prepare(sql: "SELECT * FROM {$this->db->tablePrefix()}products WHERE id = :id", bindings: [':id' => $id])->single();
+        return $this->db->prepare(sql: "SELECT * FROM {$this->db->tablePrefix()}products WHERE id = :id", bindings: [':id' => $id])->single() ?: [];
     }
 
     private function category(string $label, ?int $parentId = null, bool $deleted = false): int
@@ -96,7 +96,7 @@ class ProductMcpHandlersTest extends ShopDatabaseTestCase
 
     private function assigned(int $productId): int
     {
-        return (int) $this->db->prepare(sql: "SELECT COUNT(*) AS n FROM {$this->db->tablePrefix()}products_productcategories WHERE product_id = :id", bindings: [':id' => $productId])->single()['n'];
+        return (int) ($this->db->prepare(sql: "SELECT COUNT(*) AS n FROM {$this->db->tablePrefix()}products_productcategories WHERE product_id = :id", bindings: [':id' => $productId])->single() ?: [])['n'];
     }
 
     /**
@@ -124,7 +124,7 @@ class ProductMcpHandlersTest extends ShopDatabaseTestCase
 
     private function future(int $days = 30): string
     {
-        return \date('Y-m-d', \strtotime("+{$days} days"));
+        return \date('Y-m-d', (int) \strtotime("+{$days} days"));
     }
 
     // ---- categories list ----------------------------------------------------------

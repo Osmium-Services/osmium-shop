@@ -87,7 +87,7 @@ class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
     {
         $prefix = $this->db->tablePrefix();
 
-        return (int) $this->db->prepare("SELECT COUNT(*) AS n FROM {$prefix}shop_orders")->single()['n'];
+        return (int) ($this->db->prepare("SELECT COUNT(*) AS n FROM {$prefix}shop_orders")->single() ?: [])['n'];
     }
 
     private function statusOf(int $orderId): string

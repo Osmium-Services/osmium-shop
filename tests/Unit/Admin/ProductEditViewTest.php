@@ -24,7 +24,7 @@ class ProductEditViewTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (\glob($this->imagesRoot . '/b/m/*') as $file) {
+        foreach (\glob($this->imagesRoot . '/b/m/*') ?: [] as $file) {
             \unlink($file);
         }
         \rmdir($this->imagesRoot . '/b/m');

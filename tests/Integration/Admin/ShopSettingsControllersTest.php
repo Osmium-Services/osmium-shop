@@ -17,6 +17,7 @@ use Osmium\Modules\Admin\Controllers\ShopSettingsController;
 use Osmium\Modules\Admin\Services\AdminAuth;
 use Osmium\Modules\Admin\Services\OsmiumAdmin;
 use Osmium\Modules\Admin\Services\OsmiumAdminModel;
+use Tests\Helpers\ResponseRecordingAdmin;
 use Tests\Helpers\RecordingAdminMailer;
 use Tests\Integration\DatabaseTestCase;
 
@@ -57,7 +58,7 @@ class TestPaymentSettingsController extends PaymentSettingsController
 class ShopSettingsControllersTest extends DatabaseTestCase
 {
     private OsmiumAdminModel $model;
-    private object $admin;
+    private ResponseRecordingAdmin $admin;
     private string $dir;
     /** @var array<string, mixed> */
     private array $savedServer;
@@ -89,7 +90,7 @@ class ShopSettingsControllersTest extends DatabaseTestCase
 
         $auth = new class ($this->model, new RecordingAdminMailer(), new Password()) extends AdminAuth {};
 
-        $this->admin = new class ($this->model, $auth) extends OsmiumAdmin {
+        $this->admin = new class ($this->model, $auth) extends ResponseRecordingAdmin {
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth)
             {
                 $this->model = $model;
@@ -129,7 +130,7 @@ class ShopSettingsControllersTest extends DatabaseTestCase
     {
         $raw = (string) \file_get_contents("{$this->dir}/{$name}");
 
-        return \json_decode(\substr($raw, \strpos($raw, '{')), true);
+        return \json_decode(\substr($raw, (int) \strpos($raw, '{')), true);
     }
 
     private function osmium(): Osmium
@@ -162,7 +163,7 @@ class ShopSettingsControllersTest extends DatabaseTestCase
     /**
      * @param array<string, mixed> $data
      */
-    private function controller(string $class, array &$data): object
+    private function controller(string $class, array &$data): ShopSettingsController|PaymentSettingsController
     {
         $dir = $this->dir;
         $subclass = $class === ShopSettingsController::class ? TestShopSettingsController::class : TestPaymentSettingsController::class;
@@ -194,7 +195,7 @@ class ShopSettingsControllersTest extends DatabaseTestCase
     {
         $table = $this->db->tablePrefix() . 'changelog';
 
-        return (string) ($this->db->prepare(sql: "SELECT description FROM {$table} ORDER BY id DESC LIMIT 1")->single()['description'] ?? '');
+        return (string) (($this->db->prepare(sql: "SELECT description FROM {$table} ORDER BY id DESC LIMIT 1")->single() ?: [])['description'] ?? '');
     }
 
     public function test_a_forged_token_changes_no_config_and_sends_the_user_back_with_an_error(): void

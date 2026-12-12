@@ -22,7 +22,7 @@ class OsmiumShopModel
 
     public function __construct(OsmiumPDO $dataSource, object $models)
     {
-        foreach ($models as $model => $modelData) {
+        foreach ($models as $model => $modelData) { // @phpstan-ignore foreach.nonIterable (the models list is a decoded JSON object)
             $className = $modelData[0];
             $tableName = $modelData[1];
 

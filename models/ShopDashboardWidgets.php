@@ -23,7 +23,7 @@ class ShopDashboardWidgets
     public static function quickStats(array $payload): ?array
     {
         $osmium = $payload['osmium'];
-        $dataSource = $osmium->dataSource;
+        $dataSource = $osmium->dataSource; // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
 
         return [
             'id' => 'quick_stats',
@@ -44,7 +44,7 @@ class ShopDashboardWidgets
     public static function baskets(array $payload): ?array
     {
         $osmium = $payload['osmium'];
-        $baskets = new Basket($osmium->dataSource, 'checkout_baskets');
+        $baskets = new Basket($osmium->dataSource, 'checkout_baskets'); // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
         $stats = $baskets->stats(abandonedHours: self::BASKET_ABANDONED_HOURS);
 
         return [

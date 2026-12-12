@@ -44,6 +44,7 @@ class PaymentSettingsController extends ShopSettingsBase
         $this->validateCsrfOrRedirect('settings/payments/');
 
         $checkoutContent = \file_get_contents($this->checkoutConfigFilePath);
+        if ($checkoutContent === false) $checkoutContent = '';
         $paymentProvider = Input::post()->stringOr(key: 'payment_provider', fallback: 'none'); // Provider switch
         $checkoutContent = ConfigJson::withValue($checkoutContent, 'paymentProvider', $paymentProvider);
 

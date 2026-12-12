@@ -55,7 +55,7 @@ final class ControllerHarness
             (object) ($extraConfig + ['checkout' => (object) $checkout, 'site' => (object) $site, 'shop' => (object) [], 'notifications' => (object) []]),
             $finance ?? new StoreFinance('GBP', '£', 'VAT', 20.0, 'GB'),
         ) {
-            /** @var array<string, mixed> */
+            /** @var array{ok: bool, body: array<string, mixed>, status: int}|null */
             public ?array $response = null;
 
             /**
@@ -132,7 +132,9 @@ final class ControllerHarness
     {
         if (\session_status() === PHP_SESSION_ACTIVE) \session_write_close();
 
-        $state = ['id' => \session_id(), 'data' => $_SESSION ?? []];
+        /** @var array<string, mixed> $previousData */
+        $previousData = $_SESSION ?? [];
+        $state = ['id' => (string) \session_id(), 'data' => $previousData];
         \session_id('harness-' . \uniqid());
         $_SESSION = ['token' => $token];
 

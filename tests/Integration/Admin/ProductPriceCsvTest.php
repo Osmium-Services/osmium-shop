@@ -99,7 +99,7 @@ class ProductPriceCsvTest extends ShopDatabaseTestCase
     }
 
     /**
-     * @param array<int|string, mixed> $values
+     * @param array<string, mixed> $values
      */
     private function option(int $productId, array $values = []): int
     {
@@ -119,7 +119,7 @@ class ProductPriceCsvTest extends ShopDatabaseTestCase
      */
     private function productRow(int $id): array
     {
-        return $this->db->prepare(sql: 'SELECT * FROM ' . $this->db->tablePrefix() . 'products WHERE id = :id', bindings: [':id' => $id])->single();
+        return $this->db->prepare(sql: 'SELECT * FROM ' . $this->db->tablePrefix() . 'products WHERE id = :id', bindings: [':id' => $id])->single() ?: [];
     }
 
     /**
@@ -127,7 +127,7 @@ class ProductPriceCsvTest extends ShopDatabaseTestCase
      */
     private function optionRow(int $id): array
     {
-        return $this->db->prepare(sql: 'SELECT * FROM ' . $this->db->tablePrefix() . 'productoptionvalues WHERE id = :id', bindings: [':id' => $id])->single();
+        return $this->db->prepare(sql: 'SELECT * FROM ' . $this->db->tablePrefix() . 'productoptionvalues WHERE id = :id', bindings: [':id' => $id])->single() ?: [];
     }
 
     /**
@@ -144,7 +144,7 @@ class ProductPriceCsvTest extends ShopDatabaseTestCase
     /** @return array<int, array<int, string|null>> the export's rows, without the byte-order mark, header included */
     private function exportRows(): array
     {
-        $stream = \fopen('php://memory', 'w+');
+        $stream = \fopen('php://memory', 'w+') ?: throw new \RuntimeException('Cannot open a memory stream');
         $this->csv->export($stream);
         \rewind($stream);
         $raw = (string) \stream_get_contents($stream);
@@ -165,7 +165,7 @@ class ProductPriceCsvTest extends ShopDatabaseTestCase
      */
     private function import(string $csv, string $name = 'prices.csv', string $type = 'text/csv', int $error = UPLOAD_ERR_OK): array
     {
-        $path = \tempnam(\sys_get_temp_dir(), 'osmium-csv');
+        $path = \tempnam(\sys_get_temp_dir(), 'osmium-csv') ?: throw new \RuntimeException('Cannot create a temp file');
         $this->tempFiles[] = $path;
         \file_put_contents($path, $csv);
 
@@ -225,7 +225,7 @@ class ProductPriceCsvTest extends ShopDatabaseTestCase
     {
         $productId = $this->product(['price_exc_tax' => 64.50, 'rrp_exc_tax' => 80.00, 'packed_weight' => 3.0]);
         $this->option($productId);
-        $stream = \fopen('php://memory', 'w+');
+        $stream = \fopen('php://memory', 'w+') ?: throw new \RuntimeException('Cannot open a memory stream');
         $this->csv->export($stream);
         \rewind($stream);
 

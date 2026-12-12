@@ -19,7 +19,7 @@ require_once 'app/services/osmium-shop/models/ShopDashboardWidgets.php';
 class ShopDashboardWidgetsTest extends ShopDatabaseTestCase
 {
     /**
-     * @return array<string, mixed>
+     * @return array{osmium: object, role: string}
      */
     private function payload(): array
     {

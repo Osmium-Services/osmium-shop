@@ -45,7 +45,7 @@ class TechspecParser
             $current = $this->addRow(section: $current, cells: $cells);
         }
 
-        return $this->pushSection(sections: $sections, section: $current);
+        return $this->pushSection(sections: $sections, section: $current); // @phpstan-ignore return.type (pushSection builds the documented section shape)
     }
 
     /** @return array<int, DOMElement> */
@@ -62,6 +62,7 @@ class TechspecParser
 
         $xpath = new DOMXPath($document);
         $found = $xpath->query('//tr');
+        if ($found === false) return [];
         $rows = [];
 
         foreach ($found as $row) {

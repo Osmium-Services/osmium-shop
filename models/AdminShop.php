@@ -74,6 +74,7 @@ class AdminShop
         if ($missingPaths) throw new \Exception('Brand and model paths are required'); // Validate paths
 
         $finfo = \finfo_open(FILEINFO_MIME_TYPE);
+        if ($finfo === false) throw new \Exception('Invalid file type. Only PDF files allowed');
         $mimeType = \finfo_file($finfo, $file['tmp_name']); // Validate MIME type (the finfo handle is freed automatically)
 
         $isNotPdf = $mimeType !== 'application/pdf';

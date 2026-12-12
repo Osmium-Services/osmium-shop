@@ -67,7 +67,9 @@ class ShopProductService
             ];
         }
 
-        return \json_encode($config);
+        $json = \json_encode($config);
+
+        return $json === false ? '[]' : $json;
     }
 
     /**

@@ -18,6 +18,7 @@ use Osmium\Modules\Admin\Services\AdminPages;
 use Osmium\Modules\Admin\Services\AdminShopCategories;
 use Osmium\Modules\Admin\Services\OsmiumAdmin;
 use Osmium\Modules\Admin\Services\OsmiumAdminModel;
+use Tests\Helpers\ResponseRecordingAdmin;
 use Tests\Helpers\RecordingAdminMailer;
 use Tests\Helpers\ShopDatabaseTestCase;
 
@@ -56,7 +57,7 @@ class RollbackSafeProductCategory extends ProductCategory
 class ProductCategoriesControllerTest extends ShopDatabaseTestCase
 {
     private OsmiumAdminModel $model;
-    private object $admin;
+    private ResponseRecordingAdmin $admin;
     private AdminAuth $auth;
     /** @var array<string, mixed> */
     private array $savedServer;
@@ -94,12 +95,7 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
             public function regenerateRoutesFile(): void {}
         };
 
-        $this->admin = new class ($this->model, $this->auth, $pages) extends OsmiumAdmin {
-            /** @var array<string, mixed> */
-            public ?array $response = null;
-            /** @var array<string, mixed> */
-            public array $input = [];
-
+        $this->admin = new class ($this->model, $this->auth, $pages) extends ResponseRecordingAdmin {
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth, AdminPages $pages)
             {
                 $this->model = $model;
@@ -114,13 +110,13 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
 
             public function jsonSuccess(array $result, int $code = 200): void
             {
-                $this->response = ['ok' => true, 'body' => $result];
+                $this->response = ['ok' => true, 'body' => $result, 'error' => ''];
                 throw new ResponseSentException();
             }
 
             public function jsonError(string $message, int $code = 200, array $extra = []): void
             {
-                $this->response = ['ok' => false, 'error' => $message];
+                $this->response = ['ok' => false, 'body' => [], 'error' => $message];
                 throw new ResponseSentException();
             }
         };
@@ -173,7 +169,7 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
     }
 
     /**
-     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @return array{ok: bool, body: array<string, mixed>, error: string}
      * @param array<string, mixed> $input
      */
     private function act(array $input, string $role = 'admin', int $userId = 1, bool $validToken = true): array
@@ -217,7 +213,7 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
     private function addCategory(string $label, ?int $parentId = null, array $extra = []): int
     {
         $response = $this->act(['action' => 'add', 'label' => "{$this->runTag} {$label}", 'parent_id' => $parentId] + $extra);
-        $this->assertTrue($response['ok'], $response['error'] ?? '');
+        $this->assertTrue($response['ok'], $response['error']);
 
         return (int) $response['body']['id'];
     }
@@ -266,10 +262,10 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
 
     private function productSort(int $productId, int $categoryId): int
     {
-        return (int) $this->db->prepare(
+        return (int) ($this->db->prepare(
             sql: 'SELECT sort FROM ' . $this->db->tablePrefix() . 'products_productcategories WHERE product_id = :p AND category_id = :c',
             bindings: [':p' => $productId, ':c' => $categoryId],
-        )->single()['sort'];
+        )->single() ?: [])['sort'];
     }
 
     private function lockHeldBy(int $userId, string $name = 'Someone Else'): void
@@ -476,7 +472,7 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
         $links = $this->db->prepare(
             sql: 'SELECT COUNT(*) AS n FROM ' . $this->db->tablePrefix() . 'products_productcategories WHERE category_id = :c',
             bindings: [':c' => $id],
-        )->single();
+        )->single() ?: [];
         $this->assertSame(0, (int) $links['n']);
     }
 

@@ -245,7 +245,10 @@ class DiscountsController extends AdminController
     {
         if (!$value) return '';
 
-        return \date('Y-m-d\TH:i', \strtotime($value));
+        $timestamp = \strtotime($value);
+        if ($timestamp === false) return '';
+
+        return \date('Y-m-d\TH:i', $timestamp);
     }
 
     /**

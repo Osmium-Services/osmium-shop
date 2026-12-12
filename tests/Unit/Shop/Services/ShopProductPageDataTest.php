@@ -22,7 +22,7 @@ final class ShopProductPageDataTest extends TestCase
         $json = \json_encode([
             ['title' => 'Electrical', 'specs' => [['label' => 'Voltage', 'value' => '23.76v DC'], ['label' => 'Power', 'value' => '300W']]],
             ['title' => 'Physical', 'specs' => [['label' => 'Weight', 'value' => '2kg']]],
-        ]);
+        ], JSON_THROW_ON_ERROR);
 
         $this->assertSame(
             [
@@ -41,7 +41,7 @@ final class ShopProductPageDataTest extends TestCase
             ['label' => 'No value', 'value' => '  '],
             ['label' => '', 'value' => 'No label'],
             ['value' => 'Missing label key'],
-        ]]]);
+        ]]], JSON_THROW_ON_ERROR);
 
         $this->assertSame([['name' => 'Voltage', 'value' => '12v']], ShopProductPageData::specProperties($json));
     }
@@ -52,7 +52,7 @@ final class ShopProductPageDataTest extends TestCase
         $this->assertSame([], ShopProductPageData::specProperties(''));
         $this->assertSame([], ShopProductPageData::specProperties('{not json'));
         $this->assertSame([], ShopProductPageData::specProperties('"a string"'));
-        $this->assertSame([], ShopProductPageData::specProperties(\json_encode([['title' => 'No specs key']])));
+        $this->assertSame([], ShopProductPageData::specProperties(\json_encode([['title' => 'No specs key']], JSON_THROW_ON_ERROR)));
     }
 
     // ── faqPairs() ───────────────────────────────────────────────────────────

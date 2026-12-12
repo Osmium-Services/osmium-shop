@@ -45,6 +45,9 @@ class ShopOrderMailerPlainTextTest extends TestCase
         ];
     }
 
+    /**
+     * @return PlainTextMailer&object{sent: list<array<string, mixed>>}
+     */
     private function textMailer(): object
     {
         return new class implements PlainTextMailer {

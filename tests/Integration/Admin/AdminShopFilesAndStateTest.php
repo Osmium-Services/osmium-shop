@@ -228,6 +228,6 @@ class AdminShopFilesAndStateTest extends ShopDatabaseTestCase
     {
         $table = $this->db->tablePrefix() . 'products';
 
-        return $this->db->prepare(sql: "SELECT * FROM {$table} WHERE id = :id", bindings: [':id' => $id])->single();
+        return $this->db->prepare(sql: "SELECT * FROM {$table} WHERE id = :id", bindings: [':id' => $id])->single() ?: [];
     }
 }

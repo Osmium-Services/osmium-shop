@@ -42,8 +42,10 @@ class ImageProcessorFilesTest extends TestCase
             @\unlink($this->logFile);
         } elseif (\is_file($this->logFile)) {
             $handle = \fopen($this->logFile, 'r+');
-            \ftruncate($handle, $this->logSize);
-            \fclose($handle);
+            if ($handle !== false) {
+                \ftruncate($handle, \max(0, $this->logSize));
+                \fclose($handle);
+            }
         }
     }
 
@@ -64,10 +66,10 @@ class ImageProcessorFilesTest extends TestCase
     /** A picture of three vertical bands (red, green, blue), saved in the given format. */
     private function picture(string $format, int $width = 300, int $height = 300, string $name = 'source'): string
     {
-        $image = \imagecreatetruecolor($width, $height);
+        $image = \imagecreatetruecolor(\max(1, $width), \max(1, $height));
         $bands = [[255, 0, 0], [0, 255, 0], [0, 0, 255]];
         foreach ($bands as $i => [$r, $g, $b]) {
-            \imagefilledrectangle($image, (int) ($width * $i / 3), 0, (int) ($width * ($i + 1) / 3) - 1, $height, \imagecolorallocate($image, $r, $g, $b));
+            \imagefilledrectangle($image, (int) ($width * $i / 3), 0, (int) ($width * ($i + 1) / 3) - 1, $height, (int) \imagecolorallocate($image, $r, $g, $b));
         }
         $path = "{$this->base}/{$name}.{$format}";
         match ($format) {
@@ -89,7 +91,7 @@ class ImageProcessorFilesTest extends TestCase
     /** @return array{0: int, 1: int, 2: int} red, green, blue of one pixel */
     private function colourAt(string $file, int $x, int $y): array
     {
-        $image = \imagecreatefromstring((string) \file_get_contents($file));
+        $image = \imagecreatefromstring((string) \file_get_contents($file)) ?: throw new \RuntimeException("Not a readable image: {$file}");
         $rgb = \imagecolorat($image, $x, $y);
 
         return [($rgb >> 16) & 255, ($rgb >> 8) & 255, $rgb & 255];
@@ -100,7 +102,7 @@ class ImageProcessorFilesTest extends TestCase
      */
     private function dimensions(string $file): array
     {
-        $info = \getimagesize($file);
+        $info = \getimagesize($file) ?: [0, 0];
 
         return [$info[0], $info[1]];
     }
@@ -156,7 +158,7 @@ class ImageProcessorFilesTest extends TestCase
         $image = \imagecreatetruecolor(200, 600);
         $bands = [[255, 0, 0], [0, 255, 0], [0, 0, 255]];
         foreach ($bands as $i => [$r, $g, $b]) {
-            \imagefilledrectangle($image, 0, $i * 200, 199, $i * 200 + 199, \imagecolorallocate($image, $r, $g, $b));
+            \imagefilledrectangle($image, 0, $i * 200, 199, $i * 200 + 199, (int) \imagecolorallocate($image, $r, $g, $b));
         }
         \imagepng($image, "{$this->base}/tall.png");
 
@@ -191,7 +193,7 @@ class ImageProcessorFilesTest extends TestCase
         \mt_srand(7);
         $noise = \imagecreatetruecolor(450, 450);
         for ($i = 0; $i < 4000; $i++) {
-            \imagefilledrectangle($noise, \mt_rand(0, 449), \mt_rand(0, 449), \mt_rand(0, 449), \mt_rand(0, 449), \imagecolorallocate($noise, \mt_rand(0, 255), \mt_rand(0, 255), \mt_rand(0, 255)));
+            \imagefilledrectangle($noise, \mt_rand(0, 449), \mt_rand(0, 449), \mt_rand(0, 449), \mt_rand(0, 449), (int) \imagecolorallocate($noise, \mt_rand(0, 255), \mt_rand(0, 255), \mt_rand(0, 255)));
         }
         \imagepng($noise, "{$this->base}/noise.png");
         \ob_start();

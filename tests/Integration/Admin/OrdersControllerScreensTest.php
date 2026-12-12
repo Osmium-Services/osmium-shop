@@ -19,6 +19,7 @@ use Osmium\Modules\Checkout\Services\ShopOrderMailer;
 use Osmium\Modules\Admin\Services\OsmiumAdmin;
 use Osmium\Modules\Admin\Services\OsmiumAdminModel;
 use Osmium\Core\Library\PaymentProviders;
+use Tests\Helpers\ResponseRecordingAdmin;
 use Tests\Helpers\RecordingAdminMailer;
 use Tests\Integration\DatabaseTestCase;
 
@@ -49,7 +50,7 @@ class OrdersControllerScreensTest extends DatabaseTestCase
     private static array $keepAlive = []; // @phpstan-ignore property.onlyWritten (holds each connection so it outlives the test)
 
     private OsmiumAdminModel $model;
-    private object $admin;
+    private ResponseRecordingAdmin $admin;
     private AdminAuth $auth;
     /** @var array<string, mixed> */
     private array $savedServer;
@@ -64,7 +65,7 @@ class OrdersControllerScreensTest extends DatabaseTestCase
      * @var list<array<string, mixed>>
      */
     public array $emails = [];
-    /** @var array<string, mixed> */
+    /** @var array{success: bool, error?: string, skipped?: bool} */
     public array $emailAnswer = ['success' => true];
 
     /**
@@ -112,10 +113,7 @@ class OrdersControllerScreensTest extends DatabaseTestCase
         };
         $this->model->changelog->setGetUser(fn () => $this->auth->getCurrentUser());
 
-        $this->admin = new class ($this->model, $this->auth) extends OsmiumAdmin {
-            /** @var array<string, mixed> */
-            public ?array $response = null;
-
+        $this->admin = new class ($this->model, $this->auth) extends ResponseRecordingAdmin {
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth)
             {
                 $this->model = $model;
@@ -124,13 +122,13 @@ class OrdersControllerScreensTest extends DatabaseTestCase
 
             public function jsonSuccess(array $result, int $code = 200): void
             {
-                $this->response = ['ok' => true, 'body' => $result];
+                $this->response = ['ok' => true, 'body' => $result, 'error' => ''];
                 throw new ResponseSentException();
             }
 
             public function jsonError(string $message, int $code = 200, array $extra = []): void
             {
-                $this->response = ['ok' => false, 'error' => $message];
+                $this->response = ['ok' => false, 'body' => [], 'error' => $message];
                 throw new ResponseSentException();
             }
         };
@@ -186,7 +184,7 @@ class OrdersControllerScreensTest extends DatabaseTestCase
         $test = $this;
 
         return new class ($osmium, $this->admin, $data, $test) extends OrdersController {
-            public function __construct(Osmium $osmium, object $admin, array &$data, private object $test)
+            public function __construct(Osmium $osmium, ResponseRecordingAdmin $admin, array &$data, private OrdersControllerScreensTest $test)
             {
                 parent::__construct($osmium, $admin, $data);
             }
@@ -194,7 +192,7 @@ class OrdersControllerScreensTest extends DatabaseTestCase
             protected function mailer(): ShopOrderMailer
             {
                 return new class ($this->test) extends ShopOrderMailer {
-                    public function __construct(private object $test) {}
+                    public function __construct(private OrdersControllerScreensTest $test) {}
 
                     public function sendOrderDispatchedEmail(string $toEmail, string $customerName, string $orderRef, ?string $carrier, ?string $trackingRef, bool $respectSettings = true): array
                     {
@@ -208,7 +206,7 @@ class OrdersControllerScreensTest extends DatabaseTestCase
             protected function serviceHooks(): ServiceHooks
             {
                 return new class ($this->test) extends ServiceHooks {
-                    public function __construct(private object $test) {}
+                    public function __construct(private OrdersControllerScreensTest $test) {}
 
                     public function collect(string $event, array $payload = []): array
                     {
@@ -267,7 +265,7 @@ class OrdersControllerScreensTest extends DatabaseTestCase
     }
 
     /**
-     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @return array{ok: bool, body: array<string, mixed>, error: string}
      * @param array<string, mixed> $input
      */
     private function act(array $input): array
@@ -285,7 +283,7 @@ class OrdersControllerScreensTest extends DatabaseTestCase
             \restore_error_handler();
         }
 
-        return $this->admin->response ?? ['ok' => false, 'error' => 'The controller sent no response'];
+        return $this->admin->response ?? ['ok' => false, 'body' => [], 'error' => 'The controller sent no response'];
     }
 
     /**
@@ -532,7 +530,7 @@ class OrdersControllerScreensTest extends DatabaseTestCase
 
         $response = $this->act(['action' => 'mark_dispatched', 'id' => $id, 'tracking_carrier' => '  DPD ', 'tracking_ref' => ' 15501234 ']);
 
-        $this->assertTrue($response['ok'], $response['error'] ?? '');
+        $this->assertTrue($response['ok'], $response['error']);
         $this->assertSame(['success' => true, 'action' => 'mark_dispatched', 'id' => $id, 'email_sent' => true, 'email_error' => null], $response['body']);
         $order = $this->model->order->getById($id);
         $this->assertSame('dispatched', $order['status']);
@@ -647,7 +645,7 @@ class OrdersControllerScreensTest extends DatabaseTestCase
         $this->assertFalse($view['canRefund']);
         $this->assertTrue($view['canPrintDespatchNote'], 'a test order can still be printed, only the refund goes');
         $this->assertSame('paid', $this->model->order->getById($id)['status'], 'not refunded');
-        $this->assertStringContainsString('Test payments moved no money', (string) ($response['error'] ?? ''));
+        $this->assertStringContainsString('Test payments moved no money', $response['error']);
     }
 
     public function test_the_core_actions_are_never_handed_to_a_service(): void

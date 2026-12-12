@@ -119,8 +119,8 @@ class OrdersMcpModelTest extends DatabaseTestCase
             ['order_ref', 'status', 'total_inc_tax', 'currency', 'payment_provider', 'created_at', 'paid_at', 'dispatched_at'],
             \array_keys($row),
         );
-        $this->assertStringNotContainsString('Secret', \json_encode($row));
-        $this->assertStringNotContainsString('sam.secret', \json_encode($row));
+        $this->assertStringNotContainsString('Secret', \json_encode($row, JSON_THROW_ON_ERROR));
+        $this->assertStringNotContainsString('sam.secret', \json_encode($row, JSON_THROW_ON_ERROR));
     }
 
     public function test_an_order_is_found_by_its_exact_reference_with_no_customer_data(): void
@@ -139,7 +139,7 @@ class OrdersMcpModelTest extends DatabaseTestCase
         $this->assertNotNull($row);
         $this->assertSame($ref, $row['order_ref']);
         $this->assertSame('12.50', $row['total_inc_tax']);
-        $json = \json_encode($row);
+        $json = \json_encode($row, JSON_THROW_ON_ERROR);
         foreach (['Secret', 'sam.secret', 'ZZ9', '07000000000', '203.0.113.9'] as $private) {
             $this->assertStringNotContainsString($private, $json);
         }

@@ -16,6 +16,6 @@ class ShopBrand extends ShopModel
         $this->database->bind(':pageID', $pageID);
         $row = $this->database->single();
 
-        return $row ? $row : null;
+        return $row ? $row : null; // @phpstan-ignore return.type (the row is the SQL file's columns, as documented)
     }
 }

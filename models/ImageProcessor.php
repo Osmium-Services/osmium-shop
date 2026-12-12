@@ -429,6 +429,9 @@ class ImageProcessor
         int $targetWidth,
         int $targetHeight
     ): \GdImage {
+        $invalidTarget = $targetWidth < 1 || $targetHeight < 1;
+        if ($invalidTarget) throw new \InvalidArgumentException('Target image size must be at least 1 pixel');
+
         $srcRatio = $srcWidth / $srcHeight;
         $targetRatio = $targetWidth / $targetHeight; // Calculate crop dimensions to center the image
 
@@ -448,7 +451,7 @@ class ImageProcessor
         $dest = imagecreatetruecolor($targetWidth, $targetHeight); // Create destination image with white background
 
         $white = imagecolorallocate($dest, 255, 255, 255);
-        imagefill($dest, 0, 0, $white); // Fill with white background (for transparency handling)
+        if ($white !== false) imagefill($dest, 0, 0, $white); // Fill with white background (for transparency handling)
 
         imagecopyresampled(
             $dest,

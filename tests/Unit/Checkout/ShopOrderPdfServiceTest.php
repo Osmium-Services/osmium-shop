@@ -95,7 +95,7 @@ class ShopOrderPdfServiceTest extends TestCase
             foreach ($drawn[1] as $raw) {
                 $unescaped = \preg_replace_callback(
                     '/\\\\([0-7]{3}|.)/s',
-                    fn(array $m): string => \strlen($m[1]) === 3 ? \chr((int) \octdec($m[1])) : $m[1],
+                    fn(array $m): string => \strlen($m[1]) === 3 ? \chr((int) \octdec($m[1]) & 255) : $m[1],
                     $raw,
                 );
                 $text .= \mb_convert_encoding($unescaped, 'UTF-8', 'Windows-1252') . "\n";
@@ -200,7 +200,7 @@ class ShopOrderPdfServiceTest extends TestCase
     {
         $text = $this->textOf($this->service()->buildInvoice($this->order(), [$this->item()], 'Test Shop'));
 
-        $subtotal = \strpos($text, '£200.00', \strpos($text, 'Subtotal'));
+        $subtotal = \strpos($text, '£200.00', (int) \strpos($text, 'Subtotal'));
         $delivery = \strpos($text, '£4.99');
         $tax = \strpos($text, '£41.00');
         $total = \strpos($text, '£245.99');
@@ -298,7 +298,7 @@ class ShopOrderPdfServiceTest extends TestCase
     // ── long orders ──────────────────────────────────────────────────────────
 
     /**
-     * @return array<int|string, mixed>
+     * @return array<int, array<string, mixed>>
      */
     private function manyItems(int $count): array
     {
