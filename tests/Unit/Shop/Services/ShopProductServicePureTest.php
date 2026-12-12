@@ -43,8 +43,8 @@ final class ShopProductServicePureTest extends TestCase
             args: [$value, '£']
         );
 
-        $this->assertArrayHasKey(key: 'priceIncTax', array: $result);
-        $this->assertSame(expected: '+£12.00', actual: $result['priceIncTax']);
+        $this->assertArrayHasKey('priceIncTax', $result);
+        $this->assertSame('+£12.00', $result['priceIncTax']);
     }
 
     public function test_processOptionValue_adds_price_inc_tax_with_negative_premium(): void
@@ -55,7 +55,7 @@ final class ShopProductServicePureTest extends TestCase
             args: [$value, '£']
         );
 
-        $this->assertSame(expected: '-£6.00', actual: $result['priceIncTax']);
+        $this->assertSame('-£6.00', $result['priceIncTax']);
     }
 
     public function test_processOptionValue_preserves_original_value_data(): void
@@ -72,8 +72,8 @@ final class ShopProductServicePureTest extends TestCase
             args: [$value, '£']
         );
 
-        $this->assertSame(expected: 'Test option', actual: $result['option_descr']);
-        $this->assertSame(expected: 'REF123', actual: $result['option_reference']);
+        $this->assertSame('Test option', $result['option_descr']);
+        $this->assertSame('REF123', $result['option_reference']);
     }
 
     // ============================================================
@@ -96,12 +96,12 @@ final class ShopProductServicePureTest extends TestCase
             args: [$values]
         );
 
-        $this->assertCount(expectedCount: 1, haystack: $result);
-        $this->assertSame(expected: 100.0, actual: $result[0]['rrp']);
-        $this->assertSame(expected: 10.0, actual: $result[0]['premium']);
-        $this->assertSame(expected: 2.5, actual: $result[0]['weight']);
-        $this->assertSame(expected: 'Option 1', actual: $result[0]['descr']);
-        $this->assertSame(expected: 'REF1', actual: $result[0]['ref']);
+        $this->assertCount(1, $result);
+        $this->assertSame(100.0, $result[0]['rrp']);
+        $this->assertSame(10.0, $result[0]['premium']);
+        $this->assertSame(2.5, $result[0]['weight']);
+        $this->assertSame('Option 1', $result[0]['descr']);
+        $this->assertSame('REF1', $result[0]['ref']);
     }
 
     public function test_mapValuesForJson_casts_numeric_fields_to_float(): void
@@ -120,9 +120,9 @@ final class ShopProductServicePureTest extends TestCase
             args: [$values]
         );
 
-        $this->assertIsFloat(actual: $result[0]['rrp']);
-        $this->assertIsFloat(actual: $result[0]['premium']);
-        $this->assertIsFloat(actual: $result[0]['weight']);
+        $this->assertIsFloat($result[0]['rrp']);
+        $this->assertIsFloat($result[0]['premium']);
+        $this->assertIsFloat($result[0]['weight']);
     }
 
     public function test_mapValuesForJson_handles_multiple_values(): void
@@ -148,8 +148,8 @@ final class ShopProductServicePureTest extends TestCase
             args: [$values]
         );
 
-        $this->assertCount(expectedCount: 2, haystack: $result);
-        $this->assertSame(expected: 150.0, actual: $result[1]['rrp']);
+        $this->assertCount(2, $result);
+        $this->assertSame(150.0, $result[1]['rrp']);
     }
 
     // ============================================================
@@ -163,7 +163,7 @@ final class ShopProductServicePureTest extends TestCase
             args: [100.0]
         );
 
-        $this->assertSame(expected: 120.0, actual: $result);
+        $this->assertSame(120.0, $result);
     }
 
     public function test_addSalesTax_handles_zero_price(): void
@@ -173,6 +173,6 @@ final class ShopProductServicePureTest extends TestCase
             args: [0.0]
         );
 
-        $this->assertSame(expected: 0.0, actual: $result);
+        $this->assertSame(0.0, $result);
     }
 }

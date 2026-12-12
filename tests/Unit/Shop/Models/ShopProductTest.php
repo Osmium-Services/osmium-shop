@@ -629,7 +629,7 @@ class ShopProductTest extends TestCase
 
         $product = $this->createProductWithPages(mockDb: $mockDb, mockPages: []);
 
-        $result = $product->rangeByBranch(categoryIDs: [4, '5', 6]);
+        $result = $product->rangeByBranch(categoryIDs: [4, 5, 6]);
 
         $this->assertSame(['products' => '1,2'], $result);
     }

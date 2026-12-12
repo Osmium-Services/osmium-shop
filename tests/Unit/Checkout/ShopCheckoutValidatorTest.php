@@ -59,7 +59,7 @@ class ShopCheckoutValidatorTest extends TestCase
     {
         $errors = $this->validator()->validate($this->validInput());
 
-        $this->assertSame(expected: [], actual: $errors);
+        $this->assertSame([], $errors);
     }
 
     // =========================================================================
@@ -200,7 +200,7 @@ class ShopCheckoutValidatorTest extends TestCase
         $errors = $this->validator()->validate($this->validInput(['delivery_postcode' => '']));
 
         $this->assertArrayHasKey('delivery_postcode', $errors);
-        $this->assertSame(expected: 'Please enter your postcode.', actual: $errors['delivery_postcode']);
+        $this->assertSame('Please enter your postcode.', $errors['delivery_postcode']);
     }
 
     public function test_malformed_postcode_is_reported_as_invalid(): void
@@ -284,14 +284,14 @@ class ShopCheckoutValidatorTest extends TestCase
     {
         $zone = $this->validator()->resolveZone($this->validInput(['delivery_postcode' => 'IV3 5SN']));
 
-        $this->assertSame(expected: ShopTotalsService::ZONE_HIGHLANDS, actual: $zone);
+        $this->assertSame(ShopTotalsService::ZONE_HIGHLANDS, $zone);
     }
 
     public function test_resolve_zone_returns_unknown_for_a_missing_postcode(): void
     {
         $zone = $this->validator()->resolveZone($this->validInput(['delivery_postcode' => '']));
 
-        $this->assertSame(expected: ShopTotalsService::ZONE_UNKNOWN, actual: $zone);
+        $this->assertSame(ShopTotalsService::ZONE_UNKNOWN, $zone);
     }
 
     // =========================================================================
@@ -300,6 +300,6 @@ class ShopCheckoutValidatorTest extends TestCase
 
     public function test_country_constant_is_united_kingdom(): void
     {
-        $this->assertSame(expected: 'United Kingdom', actual: ShopCheckoutValidator::COUNTRY);
+        $this->assertSame('United Kingdom', ShopCheckoutValidator::COUNTRY);
     }
 }

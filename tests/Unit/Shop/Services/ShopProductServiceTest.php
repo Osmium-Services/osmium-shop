@@ -303,7 +303,7 @@ class ShopProductServiceTest extends TestCase
 
         $result = $method->invoke($service, 100.00);
 
-        $this->assertEqualsWithDelta(115.00, $result, delta: 0.01);
+        $this->assertEqualsWithDelta(115.00, $result, 0.01);
     }
 
     // =========================================================================

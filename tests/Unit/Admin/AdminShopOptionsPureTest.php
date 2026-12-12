@@ -52,9 +52,9 @@ final class AdminShopOptionsPureTest extends TestCase
             args: [$types, $valuesByType]
         );
 
-        $this->assertCount(expectedCount: 2, haystack: $result);
-        $this->assertCount(expectedCount: 2, haystack: $result[0]['values']);
-        $this->assertCount(expectedCount: 1, haystack: $result[1]['values']);
+        $this->assertCount(2, $result);
+        $this->assertCount(2, $result[0]['values']);
+        $this->assertCount(1, $result[1]['values']);
     }
 
     public function test_assembleTypesWithValues_returns_empty_values_when_no_matching_values(): void
@@ -66,7 +66,7 @@ final class AdminShopOptionsPureTest extends TestCase
             args: [$types, $valuesByType]
         );
 
-        $this->assertCount(expectedCount: 0, haystack: $result[0]['values']);
+        $this->assertCount(0, $result[0]['values']);
     }
 
     public function test_assembleTypesWithValues_preserves_all_type_fields(): void
@@ -85,9 +85,9 @@ final class AdminShopOptionsPureTest extends TestCase
             args: [$types, $valuesByType]
         );
 
-        $this->assertSame(expected: 'Color', actual: $result[0]['type_label']);
-        $this->assertSame(expected: 'color', actual: $result[0]['type_slug']);
-        $this->assertSame(expected: 'Standard', actual: $result[0]['default_option_descr']);
+        $this->assertSame('Color', $result[0]['type_label']);
+        $this->assertSame('color', $result[0]['type_slug']);
+        $this->assertSame('Standard', $result[0]['default_option_descr']);
     }
 
     // ============================================================
@@ -107,8 +107,8 @@ final class AdminShopOptionsPureTest extends TestCase
             args: ['linkedProductId', $def, $input, &$updates, &$bindings]
         );
 
-        $this->assertContains(needle: 'linked_product_id = NULL', haystack: $updates);
-        $this->assertEmpty(actual: $bindings);
+        $this->assertContains('linked_product_id = NULL', $updates);
+        $this->assertEmpty($bindings);
     }
 
     public function test_processNullableField_sets_column_to_null_when_string_trims_to_empty(): void
@@ -124,8 +124,8 @@ final class AdminShopOptionsPureTest extends TestCase
             args: ['typeSlug', $def, $input, &$updates, &$bindings]
         );
 
-        $this->assertContains(needle: 'type_slug = NULL', haystack: $updates);
-        $this->assertEmpty(actual: $bindings);
+        $this->assertContains('type_slug = NULL', $updates);
+        $this->assertEmpty($bindings);
     }
 
     public function test_processNullableField_adds_column_with_binding_for_valid_int_value(): void
@@ -141,8 +141,8 @@ final class AdminShopOptionsPureTest extends TestCase
             args: ['linkedProductId', $def, $input, &$updates, &$bindings]
         );
 
-        $this->assertContains(needle: 'linked_product_id = :linkId', haystack: $updates);
-        $this->assertSame(expected: 42, actual: $bindings[':linkId']);
+        $this->assertContains('linked_product_id = :linkId', $updates);
+        $this->assertSame(42, $bindings[':linkId']);
     }
 
     public function test_processNullableField_skips_entirely_when_field_missing(): void
@@ -158,7 +158,7 @@ final class AdminShopOptionsPureTest extends TestCase
             args: ['linkedProductId', $def, $input, &$updates, &$bindings]
         );
 
-        $this->assertEmpty(actual: $updates);
-        $this->assertEmpty(actual: $bindings);
+        $this->assertEmpty($updates);
+        $this->assertEmpty($bindings);
     }
 }

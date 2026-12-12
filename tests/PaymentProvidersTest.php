@@ -15,28 +15,28 @@ class PaymentProvidersTest extends TestCase
     {
         $provider = PaymentProviders::configured(['paymentProvider' => 'paypal'], ['paypal' => ['label' => 'PayPal']]);
 
-        $this->assertSame(expected: 'paypal', actual: $provider);
+        $this->assertSame('paypal', $provider);
     }
 
     public function test_missing_setting_falls_back_to_none(): void
     {
         $provider = PaymentProviders::configured([]);
 
-        $this->assertSame(expected: PaymentProviders::NONE, actual: $provider); // The safe default is "take no money"
+        $this->assertSame(PaymentProviders::NONE, $provider); // The safe default is "take no money"
     }
 
     public function test_nonsense_provider_falls_back_to_none(): void
     {
         $provider = PaymentProviders::configured(['paymentProvider' => 'not-a-provider']);
 
-        $this->assertSame(expected: PaymentProviders::NONE, actual: $provider);
+        $this->assertSame(PaymentProviders::NONE, $provider);
     }
 
     public function test_configured_accepts_an_object_config(): void
     {
         $provider = PaymentProviders::configured((object)['paymentProvider' => 'paypal'], ['paypal' => ['label' => 'PayPal']]);
 
-        $this->assertSame(expected: 'paypal', actual: $provider); // Config arrives as stdClass from json_decode
+        $this->assertSame('paypal', $provider); // Config arrives as stdClass from json_decode
     }
 
     public function test_a_service_provider_is_accepted_when_its_service_is_installed(): void
@@ -45,14 +45,14 @@ class PaymentProvidersTest extends TestCase
 
         $provider = PaymentProviders::configured(['paymentProvider' => 'stripe'], $external);
 
-        $this->assertSame(expected: 'stripe', actual: $provider);
+        $this->assertSame('stripe', $provider);
     }
 
     public function test_a_service_provider_falls_back_to_none_when_its_service_is_gone(): void
     {
         $provider = PaymentProviders::configured(['paymentProvider' => 'stripe']);
 
-        $this->assertSame(expected: PaymentProviders::NONE, actual: $provider); // Uninstalled service: take no money rather than a dead form
+        $this->assertSame(PaymentProviders::NONE, $provider); // Uninstalled service: take no money rather than a dead form
     }
 
     public function test_discounts_are_supported_by_every_provider_but_none(): void
@@ -76,14 +76,14 @@ class PaymentProvidersTest extends TestCase
     {
         $overlap = \array_intersect_key(PaymentProviders::PLANNED, PaymentProviders::IMPLEMENTED);
 
-        $this->assertSame(expected: [], actual: $overlap);
+        $this->assertSame([], $overlap);
     }
 
     public function test_labels_are_human_readable(): void
     {
-        $this->assertSame(expected: 'PayPal', actual: PaymentProviders::label('paypal', ['paypal' => ['label' => 'PayPal']]));
-        $this->assertSame(expected: 'Stripe', actual: PaymentProviders::label('stripe', ['stripe' => ['label' => 'Stripe']]));
-        $this->assertSame(expected: 'Worldpay', actual: PaymentProviders::label('worldpay'));
+        $this->assertSame('PayPal', PaymentProviders::label('paypal', ['paypal' => ['label' => 'PayPal']]));
+        $this->assertSame('Stripe', PaymentProviders::label('stripe', ['stripe' => ['label' => 'Stripe']]));
+        $this->assertSame('Worldpay', PaymentProviders::label('worldpay'));
     }
 
     public function test_a_full_descriptor_is_kept_as_given(): void
@@ -92,7 +92,7 @@ class PaymentProvidersTest extends TestCase
 
         $providers = PaymentProviders::fromDescriptors([$descriptor]);
 
-        $this->assertSame(expected: ['stripe' => $descriptor + ['logo' => null, 'paymentUrl' => null, 'methods' => null]], actual: $providers);
+        $this->assertSame(['stripe' => $descriptor + ['logo' => null, 'paymentUrl' => null, 'methods' => null]], $providers);
     }
 
     public function test_a_sparse_descriptor_gets_safe_defaults(): void
@@ -100,8 +100,8 @@ class PaymentProvidersTest extends TestCase
         $providers = PaymentProviders::fromDescriptors([['id' => 'square']]);
 
         $this->assertSame(
-            expected: ['id' => 'square', 'label' => 'Square', 'ready' => false, 'frontend' => [], 'settingsRoute' => null, 'logo' => null, 'paymentUrl' => null, 'methods' => null],
-            actual: $providers['square'],
+            ['id' => 'square', 'label' => 'Square', 'ready' => false, 'frontend' => [], 'settingsRoute' => null, 'logo' => null, 'paymentUrl' => null, 'methods' => null],
+            $providers['square'],
         ); // Not ready until the service says so
     }
 
@@ -109,7 +109,7 @@ class PaymentProvidersTest extends TestCase
     {
         $providers = PaymentProviders::fromDescriptors([['id' => 'stripe', 'methods' => ['visa', 'visa', 'bitcoin', 'apple-pay', 7]]]);
 
-        $this->assertSame(expected: ['visa', 'apple-pay'], actual: PaymentProviders::methods('stripe', $providers));
+        $this->assertSame(['visa', 'apple-pay'], PaymentProviders::methods('stripe', $providers));
     }
 
     public function test_a_provider_that_declares_no_methods_gives_null(): void
@@ -124,7 +124,7 @@ class PaymentProvidersTest extends TestCase
     {
         $providers = PaymentProviders::fromDescriptors([['id' => 'paypal', 'logo' => '/assets/services/paypal/logo.svg']]);
 
-        $this->assertSame(expected: '/assets/services/paypal/logo.svg', actual: PaymentProviders::logo('paypal', $providers));
+        $this->assertSame('/assets/services/paypal/logo.svg', PaymentProviders::logo('paypal', $providers));
     }
 
     public function test_a_logo_outside_assets_is_dropped(): void
@@ -198,18 +198,18 @@ class PaymentProvidersTest extends TestCase
     {
         $providers = PaymentProviders::fromDescriptors([['id' => ''], ['label' => 'No id'], ['id' => 'none'], ['id' => 'paypal']]);
 
-        $this->assertSame(expected: ['paypal'], actual: \array_keys($providers)); // 'none' is reserved for "take no money"
+        $this->assertSame(['paypal'], \array_keys($providers)); // 'none' is reserved for "take no money"
     }
 
     public function test_a_later_descriptor_with_the_same_id_replaces_the_earlier(): void
     {
         $providers = PaymentProviders::fromDescriptors([['id' => 'paypal', 'label' => 'Old'], ['id' => 'paypal', 'label' => 'New']]);
 
-        $this->assertSame(expected: 'New', actual: $providers['paypal']['label']);
+        $this->assertSame('New', $providers['paypal']['label']);
     }
 
     public function test_no_descriptors_means_no_providers(): void
     {
-        $this->assertSame(expected: [], actual: PaymentProviders::fromDescriptors([]));
+        $this->assertSame([], PaymentProviders::fromDescriptors([]));
     }
 }

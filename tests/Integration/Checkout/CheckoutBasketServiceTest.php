@@ -32,9 +32,9 @@ class CheckoutBasketServiceTest extends ShopDatabaseTestCase
 
         $lines = $this->baskets->getLines($basketId)['lines'];
 
-        $this->assertCount(expectedCount: 1, haystack: $lines);
-        $this->assertSame(expected: 2, actual: (int)$lines[0]['quantity']);
-        $this->assertGreaterThan(expected: 0.0, actual: (float)$lines[0]['unit_price_exc_tax']);
+        $this->assertCount(1, $lines);
+        $this->assertSame(2, (int)$lines[0]['quantity']);
+        $this->assertGreaterThan(0.0, (float)$lines[0]['unit_price_exc_tax']);
     }
 
     public function test_adding_the_same_product_twice_increments_quantity(): void
@@ -47,8 +47,8 @@ class CheckoutBasketServiceTest extends ShopDatabaseTestCase
 
         $lines = $this->baskets->getLines($basketId)['lines'];
 
-        $this->assertCount(expectedCount: 1, haystack: $lines);
-        $this->assertSame(expected: 4, actual: (int)$lines[0]['quantity']);
+        $this->assertCount(1, $lines);
+        $this->assertSame(4, (int)$lines[0]['quantity']);
     }
 
     public function test_adding_an_unknown_product_throws(): void
@@ -82,7 +82,7 @@ class CheckoutBasketServiceTest extends ShopDatabaseTestCase
         $removed = $this->baskets->removeLine(basketId: $basketId, itemId: $itemId);
 
         $this->assertTrue($removed);
-        $this->assertCount(expectedCount: 0, haystack: $this->baskets->getLines($basketId)['lines']);
+        $this->assertCount(0, $this->baskets->getLines($basketId)['lines']);
     }
 
     public function test_update_quantity_changes_the_line(): void
@@ -93,7 +93,7 @@ class CheckoutBasketServiceTest extends ShopDatabaseTestCase
         $updated = $this->baskets->updateQuantity(basketId: $basketId, itemId: $itemId, quantity: 5);
 
         $this->assertTrue($updated);
-        $this->assertSame(expected: 5, actual: (int)$this->baskets->getLines($basketId)['lines'][0]['quantity']);
+        $this->assertSame(5, (int)$this->baskets->getLines($basketId)['lines'][0]['quantity']);
     }
 
     public function test_update_quantity_below_one_removes_the_line(): void
@@ -103,7 +103,7 @@ class CheckoutBasketServiceTest extends ShopDatabaseTestCase
 
         $this->baskets->updateQuantity(basketId: $basketId, itemId: $itemId, quantity: 0);
 
-        $this->assertCount(expectedCount: 0, haystack: $this->baskets->getLines($basketId)['lines']);
+        $this->assertCount(0, $this->baskets->getLines($basketId)['lines']);
     }
 
     public function test_update_quantity_for_an_unknown_item_returns_false(): void

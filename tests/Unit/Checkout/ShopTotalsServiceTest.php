@@ -46,44 +46,44 @@ class ShopTotalsServiceTest extends TestCase
     {
         $zone = $this->service()->resolveZone('GL20 8JH');
 
-        $this->assertSame(expected: ShopTotalsService::ZONE_MAINLAND, actual: $zone);
+        $this->assertSame(ShopTotalsService::ZONE_MAINLAND, $zone);
     }
 
     public function test_northern_ireland_is_mainland_not_surcharged(): void
     {
         $zone = $this->service()->resolveZone('BT1 5GS');
 
-        $this->assertSame(expected: ShopTotalsService::ZONE_MAINLAND, actual: $zone); // BT is deliberately absent from the surcharge list
+        $this->assertSame(ShopTotalsService::ZONE_MAINLAND, $zone); // BT is deliberately absent from the surcharge list
     }
 
     public function test_highlands_area_only_pattern_matches(): void
     {
         $zone = $this->service()->resolveZone('IV3 5SN');
 
-        $this->assertSame(expected: ShopTotalsService::ZONE_HIGHLANDS, actual: $zone);
+        $this->assertSame(ShopTotalsService::ZONE_HIGHLANDS, $zone);
     }
 
     public function test_district_range_matches_inside_the_range(): void
     {
         $zone = $this->service()->resolveZone('AB35 5XY');
 
-        $this->assertSame(expected: ShopTotalsService::ZONE_HIGHLANDS, actual: $zone);
+        $this->assertSame(ShopTotalsService::ZONE_HIGHLANDS, $zone);
     }
 
     public function test_a_single_district_pattern_matches_only_that_district(): void
     {
         $service = new ShopTotalsService(taxRatePercent: 20.0, deliveryCharge: 6.95, highlandsSurcharge: 3.00, surchargePostcodes: ['KA27']);
 
-        $this->assertSame(expected: ShopTotalsService::ZONE_HIGHLANDS, actual: $service->resolveZone('KA27 8AA'));
-        $this->assertSame(expected: ShopTotalsService::ZONE_MAINLAND, actual: $service->resolveZone('KA28 0AA')); // Next district along is not covered
-        $this->assertSame(expected: ShopTotalsService::ZONE_MAINLAND, actual: $service->resolveZone('KA1 1AA'));
+        $this->assertSame(ShopTotalsService::ZONE_HIGHLANDS, $service->resolveZone('KA27 8AA'));
+        $this->assertSame(ShopTotalsService::ZONE_MAINLAND, $service->resolveZone('KA28 0AA')); // Next district along is not covered
+        $this->assertSame(ShopTotalsService::ZONE_MAINLAND, $service->resolveZone('KA1 1AA'));
     }
 
     public function test_district_range_does_not_match_outside_the_range(): void
     {
         $zone = $this->service()->resolveZone('AB10 1AA');
 
-        $this->assertSame(expected: ShopTotalsService::ZONE_MAINLAND, actual: $zone); // Aberdeen city is not Highlands
+        $this->assertSame(ShopTotalsService::ZONE_MAINLAND, $zone); // Aberdeen city is not Highlands
     }
 
     public function test_channel_islands_are_excluded_not_surcharged(): void
@@ -91,29 +91,29 @@ class ShopTotalsServiceTest extends TestCase
         $guernsey = $this->service()->resolveZone('GY1 1AA');
         $jersey = $this->service()->resolveZone('JE2 3AA');
 
-        $this->assertSame(expected: ShopTotalsService::ZONE_EXCLUDED, actual: $guernsey);
-        $this->assertSame(expected: ShopTotalsService::ZONE_EXCLUDED, actual: $jersey); // Outside the UK VAT area — must never fall through to a delivery rate
+        $this->assertSame(ShopTotalsService::ZONE_EXCLUDED, $guernsey);
+        $this->assertSame(ShopTotalsService::ZONE_EXCLUDED, $jersey); // Outside the UK VAT area — must never fall through to a delivery rate
     }
 
     public function test_postcode_is_normalised_before_matching(): void
     {
         $zone = $this->service()->resolveZone(' iv3-5sn ');
 
-        $this->assertSame(expected: ShopTotalsService::ZONE_HIGHLANDS, actual: $zone);
+        $this->assertSame(ShopTotalsService::ZONE_HIGHLANDS, $zone);
     }
 
     public function test_invalid_postcode_resolves_to_unknown(): void
     {
         $zone = $this->service()->resolveZone('NOT A POSTCODE');
 
-        $this->assertSame(expected: ShopTotalsService::ZONE_UNKNOWN, actual: $zone);
+        $this->assertSame(ShopTotalsService::ZONE_UNKNOWN, $zone);
     }
 
     public function test_missing_postcode_resolves_to_unknown(): void
     {
         $zone = $this->service()->resolveZone(null);
 
-        $this->assertSame(expected: ShopTotalsService::ZONE_UNKNOWN, actual: $zone);
+        $this->assertSame(ShopTotalsService::ZONE_UNKNOWN, $zone);
     }
 
     // =========================================================================
@@ -124,14 +124,14 @@ class ShopTotalsServiceTest extends TestCase
     {
         $totals = $this->service()->calculate([$this->line(100.00, 1)], 'GL20 8JH');
 
-        $this->assertSame(expected: 6.95, actual: $totals['delivery_exc_tax']);
+        $this->assertSame(6.95, $totals['delivery_exc_tax']);
     }
 
     public function test_highlands_delivery_adds_the_surcharge(): void
     {
         $totals = $this->service()->calculate([$this->line(100.00, 1)], 'IV3 5SN');
 
-        $this->assertSame(expected: 9.95, actual: $totals['delivery_exc_tax']);
+        $this->assertSame(9.95, $totals['delivery_exc_tax']);
     }
 
     public function test_excluded_postcode_is_not_deliverable_and_carries_no_charge(): void
@@ -139,36 +139,36 @@ class ShopTotalsServiceTest extends TestCase
         $totals = $this->service()->calculate([$this->line(100.00, 1)], 'JE2 3AA');
 
         $this->assertFalse($totals['deliverable']);
-        $this->assertSame(expected: 0.0, actual: $totals['delivery_exc_tax']);
+        $this->assertSame(0.0, $totals['delivery_exc_tax']);
     }
 
     public function test_empty_basket_carries_no_delivery(): void
     {
         $totals = $this->service()->calculate([], 'GL20 8JH');
 
-        $this->assertSame(expected: 0.0, actual: $totals['delivery_exc_tax']);
-        $this->assertSame(expected: 0.0, actual: $totals['total_inc_tax']);
+        $this->assertSame(0.0, $totals['delivery_exc_tax']);
+        $this->assertSame(0.0, $totals['total_inc_tax']);
     }
 
     public function test_free_delivery_threshold_is_off_by_default(): void
     {
         $totals = $this->service()->calculate([$this->line(500.00, 1)], 'GL20 8JH');
 
-        $this->assertSame(expected: 6.95, actual: $totals['delivery_exc_tax']); // Threshold is null in config — every order carries delivery
+        $this->assertSame(6.95, $totals['delivery_exc_tax']); // Threshold is null in config — every order carries delivery
     }
 
     public function test_free_delivery_threshold_applies_when_enabled(): void
     {
         $totals = $this->service(freeDeliveryThreshold: 250.00)->calculate([$this->line(500.00, 1)], 'GL20 8JH');
 
-        $this->assertSame(expected: 0.0, actual: $totals['delivery_exc_tax']);
+        $this->assertSame(0.0, $totals['delivery_exc_tax']);
     }
 
     public function test_free_delivery_threshold_does_not_apply_below_it(): void
     {
         $totals = $this->service(freeDeliveryThreshold: 250.00)->calculate([$this->line(100.00, 1)], 'GL20 8JH');
 
-        $this->assertSame(expected: 6.95, actual: $totals['delivery_exc_tax']);
+        $this->assertSame(6.95, $totals['delivery_exc_tax']);
     }
 
     // =========================================================================
@@ -179,7 +179,7 @@ class ShopTotalsServiceTest extends TestCase
     {
         $totals = $this->service()->calculate([$this->line(19.99, 3)], 'GL20 8JH');
 
-        $this->assertSame(expected: 59.97, actual: $totals['lines'][0]['line_total_exc_tax']);
+        $this->assertSame(59.97, $totals['lines'][0]['line_total_exc_tax']);
     }
 
     public function test_subtotal_sums_the_rounded_line_totals(): void
@@ -189,7 +189,7 @@ class ShopTotalsServiceTest extends TestCase
             $this->line(5.50, 2),
         ], 'GL20 8JH');
 
-        $this->assertSame(expected: 70.97, actual: $totals['subtotal_exc_tax']);
+        $this->assertSame(70.97, $totals['subtotal_exc_tax']);
     }
 
     public function test_vat_is_the_sum_of_rounded_per_line_amounts_not_vat_on_the_subtotal(): void
@@ -203,8 +203,8 @@ class ShopTotalsServiceTest extends TestCase
         $perLineVat = 0.03; // 0.006 rounds to 0.01 on each of the three lines
         $vatOnSubtotal = \round(0.09 * 0.2, 2); // 0.02 — a penny adrift
 
-        $this->assertSame(expected: $perLineVat, actual: $totals['tax_amount']);
-        $this->assertNotSame(expected: $vatOnSubtotal, actual: $totals['tax_amount']); // The two genuinely differ, which is why the order of operations is fixed
+        $this->assertSame($perLineVat, $totals['tax_amount']);
+        $this->assertNotSame($vatOnSubtotal, $totals['tax_amount']); // The two genuinely differ, which is why the order of operations is fixed
     }
 
     public function test_grand_total_reconciles_with_the_per_line_vat(): void
@@ -215,16 +215,16 @@ class ShopTotalsServiceTest extends TestCase
             $this->line(0.03, 1),
         ], 'GY1 1AA');
 
-        $this->assertSame(expected: 0.12, actual: $totals['total_inc_tax']); // 0.09 + 0.03, not 0.09 + 0.02
+        $this->assertSame(0.12, $totals['total_inc_tax']); // 0.09 + 0.03, not 0.09 + 0.02
     }
 
     public function test_delivery_is_vatable(): void
     {
         $totals = $this->service()->calculate([$this->line(100.00, 1)], 'GL20 8JH');
 
-        $this->assertSame(expected: 1.39, actual: $totals['delivery_tax_amount']);
-        $this->assertSame(expected: 21.39, actual: $totals['tax_amount']);
-        $this->assertSame(expected: 128.34, actual: $totals['total_inc_tax']);
+        $this->assertSame(1.39, $totals['delivery_tax_amount']);
+        $this->assertSame(21.39, $totals['tax_amount']);
+        $this->assertSame(128.34, $totals['total_inc_tax']);
     }
 
     public function test_grand_total_is_subtotal_plus_delivery_plus_vat(): void
@@ -236,7 +236,7 @@ class ShopTotalsServiceTest extends TestCase
 
         $expected = \round(70.97 + 9.95 + $totals['tax_amount'], 2);
 
-        $this->assertSame(expected: $expected, actual: $totals['total_inc_tax']);
+        $this->assertSame($expected, $totals['total_inc_tax']);
     }
 
     public function test_item_count_is_units_not_lines(): void
@@ -246,7 +246,7 @@ class ShopTotalsServiceTest extends TestCase
             $this->line(5.50, 2),
         ]);
 
-        $this->assertSame(expected: 5, actual: $totals['item_count']);
+        $this->assertSame(5, $totals['item_count']);
     }
 
     // =========================================================================
@@ -267,7 +267,7 @@ class ShopTotalsServiceTest extends TestCase
         $totals = $service->calculate([$this->line(100.00, 1)], 'GL20 8JH');
 
         $this->assertFalse($totals['delivery_configured']); // £0.00 here means "cannot quote", and the caller must not read it as free delivery
-        $this->assertSame(expected: 0.0, actual: $totals['delivery_exc_tax']);
+        $this->assertSame(0.0, $totals['delivery_exc_tax']);
     }
 
     public function test_a_charge_of_zero_is_configured_not_missing(): void
@@ -291,8 +291,8 @@ class ShopTotalsServiceTest extends TestCase
             'freeDeliveryThreshold' => null,
         ], $this->finance());
 
-        $this->assertSame(expected: ShopTotalsService::ZONE_HIGHLANDS, actual: $service->resolveZone('ZE1 0AA'));
-        $this->assertSame(expected: ShopTotalsService::ZONE_EXCLUDED, actual: $service->resolveZone('JE2 3AA'));
+        $this->assertSame(ShopTotalsService::ZONE_HIGHLANDS, $service->resolveZone('ZE1 0AA'));
+        $this->assertSame(ShopTotalsService::ZONE_EXCLUDED, $service->resolveZone('JE2 3AA'));
     }
 
     private function finance(float $taxRatePercent = 20.0): StoreFinance
@@ -311,7 +311,7 @@ class ShopTotalsServiceTest extends TestCase
         // A stray taxRatePercent in the checkout block is ignored: the rate lives in StoreFinance only
         $service = ShopTotalsService::fromConfig(['taxRatePercent' => '5', 'deliveryCharge' => 0], $this->finance(15.0));
 
-        $this->assertSame(expected: 15.0, actual: $service->taxRatePercent());
+        $this->assertSame(15.0, $service->taxRatePercent());
     }
 }
 
