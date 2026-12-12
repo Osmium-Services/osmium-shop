@@ -267,7 +267,11 @@ class ProductPriceHistoryController extends AdminController
 
         $record = $this->getHistoryRecord($id);
 
-        if (!$record) $this->admin->jsonError('Record not found');
+        if (!$record) {
+            $this->admin->jsonError('Record not found');
+
+            return;
+        }
 
         $hasNewerChanges = $this->checkProductHasNewerChanges(
             productId: $record['product_id'],

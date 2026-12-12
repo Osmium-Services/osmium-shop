@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Osmium\Modules\Admin\Controllers;
 
 use Osmium\Core\Library\Input;
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Core\Osmium;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Modules\Admin\Services\OsmiumAdmin;
@@ -399,12 +400,28 @@ class ProductsController extends AdminController
         return $this->admin->model->brand->getName($brandId);
     }
 
+    private function houseBrandName(): string
+    {
+        $company = $this->osmium->config?->company;
+        if ($company === null) throw new \RuntimeException('Company details are not configured');
+
+        return (string) $company->brandName;
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        if ($database === null) throw new \RuntimeException('Database is not connected');
+
+        return $database;
+    }
+
     private function generateUrlSlug(string $brandName, string $modelName): string
     {
-        $isHouseBrand = \strtolower($brandName) === \strtolower($this->osmium->config->company->brandName);
+        $isHouseBrand = \strtolower($brandName) === \strtolower($this->houseBrandName());
         $slugBase = $isHouseBrand ? $modelName : $brandName . '-' . $modelName;
         $urlSlug = \strtolower($slugBase);
-        $urlSlug = \preg_replace(pattern: '/[^a-z0-9]+/', replacement: '-', subject: $urlSlug);
+        $urlSlug = \preg_replace(pattern: '/[^a-z0-9]+/', replacement: '-', subject: $urlSlug) ?? '';
         return \trim(string: $urlSlug, characters: '-');
     }
 
@@ -506,13 +523,16 @@ class ProductsController extends AdminController
 
         $priceOrRrpChanged = $priceChanged || $rrpChanged;
         if ($priceOrRrpChanged) {
+            $currentUser = $this->admin->auth->getCurrentUser();
+            if ($currentUser === null) throw new \RuntimeException('No signed-in user to record the price change');
+
             $this->admin->model->productPriceHistory->insertManual(
                 productId: $productId,
                 oldPrice: $oldPrice,
                 newPrice: $newPrice,
                 oldRrp: $oldRrp,
                 newRrp: $newRrp,
-                userId: $this->admin->auth->getCurrentUser()['id'],
+                userId: $currentUser['id'],
             );
         }
     }
@@ -674,7 +694,7 @@ class ProductsController extends AdminController
         $this->data['admin']['productsWithOptions'] = ShopAdminServices::options($this->admin)->getProductsWithOptions();
         $this->data['admin']['productsWithTechspec'] = $this->formData->fetchProductsWithTechspec();
         $this->data['admin']['productsWithFaq'] = $this->formData->fetchProductsWithFaq();
-        $this->data['admin']['faqListChoices'] = ShopProductFaq::choices($this->osmium->dataSource);
+        $this->data['admin']['faqListChoices'] = ShopProductFaq::choices($this->database());
         $this->data['admin']['pdfPaths'] = $this->formData->buildPdfPaths($product);
         $this->data['admin']['imageUrls'] = $this->formData->buildImageUrls($product);
         $this->data['admin']['availableImageSlots'] = $this->formData->buildAvailableImageSlots($product);
@@ -759,7 +779,7 @@ class ProductsController extends AdminController
     private function duplicateProduct(int $productId, string $productName): void
     {
         $original = $this->admin->model->product->getBrandModel($productId);
-        $newProductId = $this->shopAdmin()->duplicate($productId, (string) $this->osmium->config->company->brandName);
+        $newProductId = $this->shopAdmin()->duplicate($productId, $this->houseBrandName());
         $copy = $this->admin->model->product->getBrandModel($newProductId);
         $imagesCopied = ShopAdminServices::images($this->admin)->copyProductImages($productId, $newProductId, (string) $original['brand_name'], (string) $original['model_name'], (string) $copy['model_name']);
         $this->admin->model->changelog->log(description: "Duplicated product: {$productName} (new ID: {$newProductId})", recordType: 'product', recordId: $newProductId);
@@ -845,7 +865,7 @@ class ProductsController extends AdminController
     private function dispatchProductEvent(int $productId, bool $remove = false): void
     {
         $event = $remove ? 'product.removed' : 'product.saved';
-        $loader = new ServiceLoader(new ServiceModel($this->osmium->dataSource));
+        $loader = new ServiceLoader(new ServiceModel($this->database()));
 
         (new ServiceHooks($loader))->dispatch(
             event: $event,

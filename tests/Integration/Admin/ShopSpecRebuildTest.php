@@ -9,6 +9,7 @@ use Osmium\Core\Osmium;
 use Osmium\Modules\Admin\Services\OsmiumAdminModel;
 use Osmium\Modules\Admin\Services\ShopSpecRebuild;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/core/Osmium.php';
 require_once 'app/core/admin/services/OsmiumAdminModel.php';
@@ -23,6 +24,8 @@ require_once 'app/services/osmium-shop/models/ShopSpecRebuild.php';
  */
 class ShopSpecRebuildTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     private const SPEC_TABLE = '<table><tbody><tr><td>Power</td><td>100 W</td></tr><tr><td>Weight</td><td>2 kg</td></tr></tbody></table>';
 
     private OsmiumAdminModel $model;
@@ -123,7 +126,7 @@ class ShopSpecRebuildTest extends ShopDatabaseTestCase
         $this->assertStringContainsString("{$counts['parsed']} of {$counts['products']} product(s)", $counts['message']);
         $this->assertSame(
             "Rebuilt product spec JSON: {$counts['parsed']} of {$counts['products']} products, {$counts['specs']} spec rows",
-            $this->lastChangelog('product')['description'],
+            $this->found($this->lastChangelog('product'))['description'],
         );
     }
 

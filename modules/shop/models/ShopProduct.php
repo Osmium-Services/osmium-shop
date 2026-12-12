@@ -386,7 +386,10 @@ class ShopProduct extends ShopModel
 
     public function isNew(): bool
     {
-        return (\strtotime($this->addedDate)) > (\strtotime("-1 month"));
+        $addedDate = $this->addedDate;
+        if ($addedDate === null) return false;
+
+        return (\strtotime($addedDate)) > (\strtotime("-1 month"));
     }
 
     /**
@@ -399,8 +402,8 @@ class ShopProduct extends ShopModel
             |> trim(...)
             |> mb_strtolower(...)
             |> (fn($s) => \str_replace(['/', '\\', '&'], '', $s))
-            |> (fn($s) => \preg_replace('/[^a-z0-9-]+/', '-', $s))
-            |> (fn($s) => \preg_replace('/-+/', '-', $s))
+            |> (fn($s) => \preg_replace('/[^a-z0-9-]+/', '-', $s) ?? '')
+            |> (fn($s) => \preg_replace('/-+/', '-', $s) ?? '')
             |> (fn($s) => \trim($s, '-'));
     }
 }

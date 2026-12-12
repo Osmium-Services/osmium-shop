@@ -6,12 +6,15 @@ namespace Tests\Unit\Admin;
 
 use Osmium\Modules\Admin\Services\ShopDashboardLinks;
 use PHPUnit\Framework\TestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/core/admin/services/SetupChecklist.php';
 require_once 'app/services/osmium-shop/models/ShopDashboardLinks.php';
 
 class ShopDashboardLinksTest extends TestCase
 {
+    use AssertsRowFound;
+
     /**
      * @return array{osmium: object}
      */
@@ -29,12 +32,12 @@ class ShopDashboardLinksTest extends TestCase
 
     public function test_the_products_tile_points_at_the_products_screen(): void
     {
-        $this->assertSame('shop/products/', ShopDashboardLinks::quickLink($this->osmium())['url']);
+        $this->assertSame('shop/products/', $this->found(ShopDashboardLinks::quickLink($this->osmium()))['url']);
     }
 
     public function test_the_delivery_message_step_is_done_once_it_is_not_a_placeholder(): void
     {
-        $this->assertFalse(ShopDashboardLinks::checklistItem($this->osmium('YOUR_DELIVERY_MESSAGE'))['done']);
-        $this->assertTrue(ShopDashboardLinks::checklistItem($this->osmium('Free delivery over £50'))['done']);
+        $this->assertFalse($this->found(ShopDashboardLinks::checklistItem($this->osmium('YOUR_DELIVERY_MESSAGE')))['done']);
+        $this->assertTrue($this->found(ShopDashboardLinks::checklistItem($this->osmium('Free delivery over £50')))['done']);
     }
 }

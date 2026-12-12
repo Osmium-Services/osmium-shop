@@ -13,6 +13,7 @@ use Osmium\Core\Osmium;
 use Osmium\Core\Config;
 use Osmium\Modules\Admin\Models\Page;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/core/Osmium.php';
 require_once 'app/core/library/Autoload.php';
@@ -25,6 +26,8 @@ require_once 'app/core/library/Autoload.php';
  */
 class AiProductSpecControllerTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     /** @var object[] Every connection stays referenced: freeing an earlier test's would roll back a later test's transaction */
     private static array $keepAlive = []; // @phpstan-ignore property.onlyWritten (holds each connection so it outlives the test)
 
@@ -175,7 +178,7 @@ class AiProductSpecControllerTest extends ShopDatabaseTestCase
         $product = $this->product();
         $this->db->prepare(sql: "UPDATE {$this->db->tablePrefix()}products SET deleted_at = NOW() WHERE id = :id", bindings: [':id' => $product['id']])->execute();
 
-        $this->assertSame(404, $this->request($product['slug'], 'json')['error']['code']);
+        $this->assertSame(404, $this->found($this->found($this->request($product['slug'], 'json'))['error'])['code']);
     }
 
     // ---- the JSON record ----------------------------------------------------------

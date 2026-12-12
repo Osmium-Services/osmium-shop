@@ -98,6 +98,7 @@ class ShopOrderPdfServiceTest extends TestCase
                     fn(array $m): string => \strlen($m[1]) === 3 ? \chr((int) \octdec($m[1]) & 255) : $m[1],
                     $raw,
                 );
+                $this->assertNotNull($unescaped);
                 $text .= \mb_convert_encoding($unescaped, 'UTF-8', 'Windows-1252') . "\n";
             }
         }

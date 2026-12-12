@@ -8,6 +8,7 @@ use Osmium\Modules\Admin\Models\Page;
 use Tests\Helpers\RouteCountingAdminPages;
 use Osmium\Modules\Admin\Services\ShopPages;
 use Tests\Integration\DatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/services/osmium-shop/models/ShopPages.php';
 
@@ -19,6 +20,8 @@ require_once 'app/services/osmium-shop/models/ShopPages.php';
  */
 class ShopPagesTest extends DatabaseTestCase
 {
+    use AssertsRowFound;
+
     private Page $page;
     private RouteCountingAdminPages $pages;
     private ShopPages $shopPages;
@@ -81,7 +84,7 @@ class ShopPagesTest extends DatabaseTestCase
 
         $this->assertSame([], $this->shopRows());
         $this->assertCount(4, $this->allShopRows()); // Still there, in the bin
-        $this->assertNull($this->page->getById($other)['deleted_at']);
+        $this->assertNull($this->found($this->page->getById($other))['deleted_at']);
     }
 
     public function test_switching_back_on_restores_the_same_pages_under_the_same_ids(): void

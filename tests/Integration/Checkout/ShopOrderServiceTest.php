@@ -11,9 +11,12 @@ use Osmium\Modules\Checkout\Services\CheckoutBasketService;
 use Osmium\Modules\Checkout\Services\ShopOrderService;
 use Osmium\Modules\Checkout\Services\ShopTotalsService;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 class ShopOrderServiceTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     private ShopOrderService $orders;
     private CheckoutBasketService $baskets;
     private int $testProductId;
@@ -62,7 +65,7 @@ class ShopOrderServiceTest extends ShopDatabaseTestCase
 
         $this->assertStringStartsWith('ORD-', $order['order_ref']);
 
-        $stored = $this->orders->getOrder($order['id']);
+        $stored = $this->found($this->orders->getOrder($order['id']));
         $this->assertSame('pending', $stored['status']);
         $this->assertCount(1, $stored['items']);
     }
@@ -115,7 +118,7 @@ class ShopOrderServiceTest extends ShopDatabaseTestCase
 
         $invoiceNumber = $this->orders->markPaid(orderId: $orderId, captureRef: 'CAP-STORE', payerEmail: 'payer@example.com');
 
-        $stored = $this->orders->getOrder($orderId);
+        $stored = $this->found($this->orders->getOrder($orderId));
         $this->assertSame('paid', $stored['status']);
         $this->assertSame($invoiceNumber, (int)$stored['invoice_number']);
         $this->assertSame('CAP-STORE', $stored['payment_capture_ref']);
@@ -130,8 +133,8 @@ class ShopOrderServiceTest extends ShopDatabaseTestCase
         $this->orders->markPaid(orderId: $withMethod, captureRef: 'CAP-M', payerEmail: null, paymentMethod: 'PayPal account');
         $this->orders->markPaid(orderId: $without, captureRef: 'CAP-N', payerEmail: null);
 
-        $this->assertSame('PayPal account', $this->orders->getOrder($withMethod)['payment_method']);
-        $this->assertNull($this->orders->getOrder($without)['payment_method']);
+        $this->assertSame('PayPal account', $this->found($this->orders->getOrder($withMethod))['payment_method']);
+        $this->assertNull($this->found($this->orders->getOrder($without))['payment_method']);
     }
 
     public function test_invoice_numbers_are_gapless_across_orders(): void

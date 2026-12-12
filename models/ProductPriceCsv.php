@@ -71,13 +71,16 @@ class ProductPriceCsv
      */
     public function import(array $file): array
     {
+        $currentUser = $this->admin->auth->getCurrentUser();
+        if ($currentUser === null) return ['error' => 'You must be signed in to import prices'];
+
         $isCsvMime = $file['type'] === 'text/csv';
         $isCsvExt = \str_ends_with(haystack: $file['name'], needle: '.csv');
 
         return match (true) {
             $file['error'] !== UPLOAD_ERR_OK => ['error' => 'File upload failed'],
             !($isCsvMime || $isCsvExt) => ['error' => 'Please upload a CSV file'],
-            default => $this->processImportFile(filePath: $file['tmp_name'], userId: $this->admin->auth->getCurrentUser()['id']),
+            default => $this->processImportFile(filePath: $file['tmp_name'], userId: $currentUser['id']),
         };
     }
 
@@ -97,7 +100,7 @@ class ProductPriceCsv
             return ['error' => 'Empty file'];
         }
 
-        $header = $this->stripBom($header);
+        $header = $this->stripBom($this->textFields($header));
         $noIdColumn = !\in_array(needle: 'ID', haystack: $header, strict: true);
         if ($noIdColumn) {
             $header = \fgetcsv(stream: $handle, escape: '\\');
@@ -106,7 +109,7 @@ class ProductPriceCsv
                 \fclose($handle);
                 return ['error' => 'Could not find header row'];
             }
-            $header = $this->stripBom($header);
+            $header = $this->stripBom($this->textFields($header));
         }
 
         $cols = $this->findColumnIndexes($header);
@@ -121,7 +124,7 @@ class ProductPriceCsv
 
         while (($row = \fgetcsv(stream: $handle, escape: '\\')) !== false) {
             $rowNum++;
-            $result = $this->processImportRow(row: $row, cols: $cols, rowNum: $rowNum, userId: $userId);
+            $result = $this->processImportRow(row: $this->textFields($row), cols: $cols, rowNum: $rowNum, userId: $userId);
             match ($result['result']) {
                 'product' => $stats['productsUpdated']++,
                 'option' => $stats['optionsUpdated']++,
@@ -132,6 +135,17 @@ class ProductPriceCsv
 
         \fclose($handle);
         return ['success' => true] + $stats;
+    }
+
+    /**
+     * A blank CSV line reads as a single null field; every field is text from here on.
+     *
+     * @param array<int, string|null> $fields
+     * @return array<int, string>
+     */
+    private function textFields(array $fields): array
+    {
+        return \array_map(static fn(?string $field): string => $field ?? '', $fields);
     }
 
     /**

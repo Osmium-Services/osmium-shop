@@ -16,6 +16,7 @@ use Osmium\Modules\Checkout\Services\ShopDiscountService;
 use Osmium\Modules\Checkout\Services\ShopOrderService;
 use Osmium\Modules\Checkout\Services\ShopTotalsService;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/core/Osmium.php';
 require_once 'app/core/admin/services/OsmiumAdminModel.php';
@@ -30,6 +31,8 @@ require_once 'app/services/osmium-shop/models/DiscountListView.php';
  */
 class DiscountReportingTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     private OsmiumAdminModel $model;
     private CheckoutBasketService $baskets;
     private ShopOrderService $orders;
@@ -98,7 +101,7 @@ class DiscountReportingTest extends ShopDatabaseTestCase
         $discountId = $this->createDiscount('sitewide', 25.0);
         $orderId = $this->orderFor($this->createTestProduct(['price_exc_tax' => 100.00]), quantity: 2);
 
-        $item = $this->orders->getOrder($orderId)['items'][0];
+        $item = $this->found($this->orders->getOrder($orderId))['items'][0];
 
         $this->assertSame($discountId, (int)$item['discount_id']);
         $this->assertEqualsWithDelta(50.00, (float)$item['discount_amount'], 0.001);
@@ -108,7 +111,7 @@ class DiscountReportingTest extends ShopDatabaseTestCase
     {
         $orderId = $this->orderFor($this->createTestProduct(['price_exc_tax' => 100.00]), quantity: 1);
 
-        $item = $this->orders->getOrder($orderId)['items'][0];
+        $item = $this->found($this->orders->getOrder($orderId))['items'][0];
 
         $this->assertNull($item['discount_id']);
         $this->assertEqualsWithDelta(0.0, (float)$item['discount_amount'], 0.001);

@@ -7,6 +7,7 @@ namespace Tests\Unit\Modules\Admin\Services;
 use Osmium\Modules\Admin\Services\DiscountListView;
 use Osmium\Modules\Admin\Services\DiscountLiveSummary;
 use PHPUnit\Framework\TestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/services/osmium-shop/models/DiscountListView.php';
 require_once 'app/services/osmium-shop/models/DiscountLiveSummary.php';
@@ -16,6 +17,8 @@ require_once 'app/services/osmium-shop/models/DiscountLiveSummary.php';
  */
 class DiscountLiveSummaryTest extends TestCase
 {
+    use AssertsRowFound;
+
     /**
      * @param array<string, mixed> $overrides
      * @return array<string, mixed>
@@ -60,7 +63,7 @@ class DiscountLiveSummaryTest extends TestCase
             $this->row(['id' => 2, 'name' => 'Big', 'value' => '20.00']),
         ]);
 
-        $this->assertSame('Big', $summary['sitewide']['name']);
+        $this->assertSame('Big', $this->found($summary['sitewide'])['name']);
         $this->assertSame(1, $summary['shadowedSitewide']);
     }
 

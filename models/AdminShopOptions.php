@@ -106,7 +106,7 @@ class AdminShopOptions
             pattern: '/[^a-zA-Z0-9]+/',
             replacement: '-',
             subject: $typeLabel,
-        );
+        ) ?? '';
         $typeSlug = \strtolower($slugified);
         $typeSlug = \trim(string: $typeSlug, characters: '-');
 
@@ -167,7 +167,7 @@ class AdminShopOptions
                 pattern: '/[^a-zA-Z0-9]+/',
                 replacement: '-',
                 subject: $label,
-            );
+            ) ?? '';
             $typeSlug = \strtolower($slugified);
             $typeSlug = \trim(string: $typeSlug, characters: '-');
             $updates[] = 'type_slug = :type_slug';

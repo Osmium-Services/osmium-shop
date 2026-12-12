@@ -6,11 +6,14 @@ namespace Tests\Unit\Modules\Admin\Services;
 
 use Osmium\Modules\Admin\Services\ShopProductList;
 use PHPUnit\Framework\TestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/services/osmium-shop/models/ShopProductList.php';
 
 final class ShopProductListTest extends TestCase
 {
+    use AssertsRowFound;
+
     private const CATEGORIES = [
         1 => ['parent' => null, 'label' => 'Solar Panels', 'sort' => 2],
         5 => ['parent' => 1, 'label' => 'Lithium Batteries', 'sort' => 7],
@@ -23,7 +26,7 @@ final class ShopProductListTest extends TestCase
 
     public function test_a_product_is_shaped_for_another_service_with_its_category_path(): void
     {
-        $product = ShopProductList::shape(self::ROW, self::CATEGORIES, '/assets/images', '/var/www/html/assets/images', static fn(string $path): bool => false);
+        $product = $this->found(ShopProductList::shape(self::ROW, self::CATEGORIES, '/assets/images', '/var/www/html/assets/images', static fn(string $path): bool => false));
 
         $this->assertSame(7, $product['id']);
         $this->assertSame(3, $product['brandId']);
@@ -32,8 +35,8 @@ final class ShopProductListTest extends TestCase
         $this->assertSame(120.5, $product['priceExcTax']);
         $this->assertTrue($product['available']);
         $this->assertFalse($product['hasOptions']);
-        $this->assertSame(['Solar Panels', 'Lithium Batteries'], $product['category']['path']);
-        $this->assertSame([2, 7], $product['category']['order']);
+        $this->assertSame(['Solar Panels', 'Lithium Batteries'], $this->found($product['category'])['path']);
+        $this->assertSame([2, 7], $this->found($product['category'])['order']);
     }
 
     public function test_the_image_is_given_only_when_the_medium_file_exists(): void

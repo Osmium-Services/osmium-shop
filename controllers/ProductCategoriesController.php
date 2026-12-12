@@ -26,10 +26,13 @@ class ProductCategoriesController extends AdminController
 
     private function categories(): AdminShopCategories
     {
+        $strings = $this->osmium->strings;
+        if ($strings === null) throw new \RuntimeException('Strings helper is not loaded');
+
         return $this->categories ??= new AdminShopCategories(
             $this->admin->model->productCategory,
             $this->admin->pages,
-            $this->osmium->strings,
+            $strings,
             $this->categoryImages(),
         );
     }
@@ -72,6 +75,13 @@ class ProductCategoriesController extends AdminController
 
         $currentUserId = $this->admin->auth->getCurrentUserId();
         $currentUserName = $this->admin->auth->getCurrentUser()['username'] ?? 'Unknown';
+
+        if ($currentUserId === null) {
+            \http_response_code(401);
+            $this->admin->jsonError('Not signed in');
+
+            return;
+        }
 
         $input = $this->admin->getJsonInput();
         $action = $input['action'] ?? '';
@@ -539,7 +549,10 @@ class ProductCategoriesController extends AdminController
 
         $products = $this->admin->model->productCategory->getProductsForOrdering($categoryId);
 
-        $imagesPath = $this->osmium->config->site->imagesPath;
+        $config = $this->osmium->config;
+        if ($config === null) throw new \RuntimeException('Site config is not loaded');
+
+        $imagesPath = $config->site->imagesPath;
         foreach ($products as &$product) {
             $brandPath = ShopPaths::brand($product['brand_name'] ?? '');
             $modelPath = ShopPaths::model($product['model_name'] ?? '');

@@ -6,11 +6,14 @@ namespace Tests\Unit\Admin;
 
 use Osmium\Modules\Admin\Services\ShopAdminBar;
 use PHPUnit\Framework\TestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/services/osmium-shop/models/ShopAdminBar.php';
 
 final class ShopAdminBarTest extends TestCase
 {
+    use AssertsRowFound;
+
     public function test_a_product_page_is_announced_by_its_id(): void
     {
         $context = ShopAdminBar::context(['data' => ['product' => ['id' => 42]]]);
@@ -39,7 +42,7 @@ final class ShopAdminBarTest extends TestCase
 
     public function test_the_shop_landing_page_links_to_the_category_editor(): void
     {
-        $links = ShopAdminBar::links(['context' => 'shop-index:all']);
+        $links = $this->found(ShopAdminBar::links(['context' => 'shop-index:all']));
 
         $this->assertSame('shop/categories/', $links[0]['path']);
         $this->assertSame('bx-store', $links[0]['icon']);
@@ -62,7 +65,7 @@ final class ShopAdminBarTest extends TestCase
 
     public function test_the_product_link_opens_that_products_edit_page(): void
     {
-        $links = ShopAdminBar::links(['context' => 'product:42', 'role' => 'editor']);
+        $links = $this->found(ShopAdminBar::links(['context' => 'product:42', 'role' => 'editor']));
 
         $this->assertSame('shop/products/edit/?id=42', $links[0]['path']);
         $this->assertSame('Edit product', $links[0]['label']);
@@ -72,7 +75,7 @@ final class ShopAdminBarTest extends TestCase
 
     public function test_the_category_link_opens_that_categorys_edit_form(): void
     {
-        $links = ShopAdminBar::links(['context' => 'category:7']);
+        $links = $this->found(ShopAdminBar::links(['context' => 'category:7']));
 
         $this->assertSame('shop/categories/?edit=7', $links[0]['path']);
         $this->assertSame('Edit category', $links[0]['label']);

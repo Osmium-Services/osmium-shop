@@ -14,9 +14,12 @@ use Osmium\Modules\Checkout\Services\ShopOrderException;
 use Osmium\Modules\Checkout\Services\ShopOrderService;
 use Osmium\Modules\Checkout\Services\ShopTotalsService;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 class ShopOrderServiceCouponTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     private ShopOrderService $orders;
     private ShopDiscountService $discounts;
     private CheckoutBasketService $baskets;
@@ -101,7 +104,7 @@ class ShopOrderServiceCouponTest extends ShopDatabaseTestCase
             couponCode: 'ORDER10',
         );
 
-        $stored = $this->orders->getOrder($order['id']);
+        $stored = $this->found($this->orders->getOrder($order['id']));
 
         $this->assertSame($discountId, (int)$stored['discount_id']);
         $this->assertSame('ORDER10', $stored['discount_code']);

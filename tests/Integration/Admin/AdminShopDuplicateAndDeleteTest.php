@@ -13,6 +13,7 @@ use Osmium\Modules\Admin\Services\AdminPages;
 use Osmium\Modules\Admin\Services\AdminShop;
 use Tests\Helpers\RouteCountingAdminPages;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/services/osmium-shop/models/AdminShop.php';
 
@@ -23,6 +24,8 @@ require_once 'app/services/osmium-shop/models/AdminShop.php';
  */
 class AdminShopDuplicateAndDeleteTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     private AdminShop $shop;
     private Product $products;
     private Page $pages;
@@ -166,7 +169,7 @@ class AdminShopDuplicateAndDeleteTest extends ShopDatabaseTestCase
         $this->assertSame(1, $this->rows('products_productcategories', 'product_id = :p AND category_id = :c', [':p' => $newId, ':c' => $categoryId]));
 
         $link = $this->one("SELECT page_id FROM {$this->table('products_pages')} WHERE product_id = :id", [':id' => $newId]);
-        $page = $this->pages->getById((int) $link['page_id']);
+        $page = $this->found($this->pages->getById((int) $link['page_id']));
         $this->assertSame("zq-brand-{$this->tag}-model-{$this->tag}-copy", $page['url']);
         $this->assertSame("Model {$this->tag} (Copy)", $page['title'], 'the title is the model name, as when adding a product');
         $this->assertSame(0, (int) $copy['is_published'], 'a duplicate starts as a Draft');
@@ -185,7 +188,7 @@ class AdminShopDuplicateAndDeleteTest extends ShopDatabaseTestCase
         $newId = $this->shop->duplicate($id, "ZQ BRAND {$this->tag}");
 
         $link = $this->one("SELECT page_id FROM {$this->table('products_pages')} WHERE product_id = :id", [':id' => $newId]);
-        $this->assertSame("model-{$this->tag}-copy", $this->pages->getById((int) $link['page_id'])['url']);
+        $this->assertSame("model-{$this->tag}-copy", $this->found($this->pages->getById((int) $link['page_id']))['url']);
     }
 
     public function test_a_draft_is_left_out_of_what_other_services_read_and_comes_back_when_published(): void
@@ -221,7 +224,7 @@ class AdminShopDuplicateAndDeleteTest extends ShopDatabaseTestCase
         $copy = $this->one("SELECT reference FROM {$this->table('products')} WHERE id = :id", [':id' => $newId]);
         $this->assertSame('', $copy['reference'], 'no reference to copy, so none is invented');
         $link = $this->one("SELECT page_id FROM {$this->table('products_pages')} WHERE product_id = :id", [':id' => $newId]);
-        $this->assertNull($this->pages->getById((int) $link['page_id'])['parent_page_id']);
+        $this->assertNull($this->found($this->pages->getById((int) $link['page_id']))['parent_page_id']);
     }
 
     public function test_duplicating_a_product_that_does_not_exist_is_refused(): void
@@ -322,9 +325,9 @@ class AdminShopDuplicateAndDeleteTest extends ShopDatabaseTestCase
 
     private function slugger(string $name): string
     {
-        $path = \preg_replace('/[^a-z0-9-]+/', '-', \str_replace(['/', '\\', '&'], '', \mb_strtolower(\trim($name))));
+        $path = \preg_replace('/[^a-z0-9-]+/', '-', \str_replace(['/', '\\', '&'], '', \mb_strtolower(\trim($name)))) ?? '';
 
-        return \trim(\preg_replace('/-+/', '-', $path), '-');
+        return \trim(\preg_replace('/-+/', '-', $path) ?? '', '-');
     }
 
     public function test_completely_deleting_a_product_with_no_page_or_images_touches_no_pages(): void

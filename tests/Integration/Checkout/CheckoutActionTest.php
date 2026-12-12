@@ -15,6 +15,7 @@ use Osmium\Modules\Checkout\Services\ShopTotalsService;
 use Tests\Helpers\ControllerHarness;
 use Tests\Helpers\FakePaymentProvider;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 /**
  * The checkout endpoint end to end: the real controller file, real services, a real
@@ -24,6 +25,8 @@ use Tests\Helpers\ShopDatabaseTestCase;
  */
 class CheckoutActionTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     private const TOKEN = 'checkout-token-456';
     private const SESSION_EXPIRED = 'Your session has expired. Please reload the page and try again.';
 
@@ -181,7 +184,7 @@ class CheckoutActionTest extends ShopDatabaseTestCase
      */
     private function storedOrder(): array
     {
-        return $this->orders()->getOrder($this->orderId ?? (int) $_SESSION['pending_order_id']);
+        return $this->found($this->orders()->getOrder($this->orderId ?? (int) $_SESSION['pending_order_id']));
     }
 
     /**

@@ -7,6 +7,7 @@ namespace Tests\Integration\Admin;
 use Osmium\Modules\Admin\Services\DashboardView;
 use Osmium\Modules\Admin\Services\ShopDashboardWidgets;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/core/Osmium.php';
 require_once 'app/core/admin/services/DashboardView.php';
@@ -18,6 +19,8 @@ require_once 'app/services/osmium-shop/models/ShopDashboardWidgets.php';
  */
 class ShopDashboardWidgetsTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     /**
      * @return array{osmium: object, role: string}
      */
@@ -32,10 +35,10 @@ class ShopDashboardWidgetsTest extends ShopDatabaseTestCase
 
     public function test_the_quick_stats_count_products_and_users(): void
     {
-        $before = ShopDashboardWidgets::quickStats($this->payload())['data'];
+        $before = $this->found(ShopDashboardWidgets::quickStats($this->payload()))['data'];
         $this->createTestProduct(['model_name' => 'ZQ dashboard widget']);
 
-        $after = ShopDashboardWidgets::quickStats($this->payload())['data'];
+        $after = $this->found(ShopDashboardWidgets::quickStats($this->payload()))['data'];
 
         $this->assertSame($before['productCount'] + 1, $after['productCount']);
         $this->assertSame($before['userCount'], $after['userCount']);
@@ -44,7 +47,7 @@ class ShopDashboardWidgetsTest extends ShopDatabaseTestCase
 
     public function test_the_basket_widget_reports_whole_numbers(): void
     {
-        $data = ShopDashboardWidgets::baskets($this->payload())['data'];
+        $data = $this->found(ShopDashboardWidgets::baskets($this->payload()))['data'];
 
         $this->assertIsInt($data['active_count']);
         $this->assertIsInt($data['converted_24h']);

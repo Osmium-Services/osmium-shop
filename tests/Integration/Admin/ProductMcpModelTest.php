@@ -6,6 +6,7 @@ namespace Tests\Integration\Admin;
 
 use Osmium\Modules\Admin\Models\Product;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 /**
  * The narrow product queries behind the MCP product tools, run against the real tables: the restock date changes
@@ -13,6 +14,8 @@ use Tests\Helpers\ShopDatabaseTestCase;
  */
 class ProductMcpModelTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     private Product $products;
 
     protected function setUp(): void
@@ -82,12 +85,12 @@ class ProductMcpModelTest extends ShopDatabaseTestCase
         $restocking = $this->createTestProduct(['status_id' => $statusId, 'model_name' => 'Panel X']);
         $available = $this->createTestProduct(['status_id' => $this->statusId(true)]);
 
-        $row = $this->products->getForAssistant($restocking);
+        $row = $this->found($this->products->getForAssistant($restocking));
         $this->assertSame('Panel X', $row['model_name']);
         $this->assertArrayHasKey('brand_name', $row);
         $this->assertSame(1, (int) $row['restocking']);
         $this->assertNull($row['deleted_at']);
-        $this->assertSame(0, (int) $this->products->getForAssistant($available)['restocking']);
+        $this->assertSame(0, (int) $this->found($this->products->getForAssistant($available))['restocking']);
         $this->assertNull($this->products->getForAssistant(999999999));
     }
 
@@ -100,7 +103,7 @@ class ProductMcpModelTest extends ShopDatabaseTestCase
             bindings: [':id' => $id],
         )->execute();
 
-        $row = $this->products->getAuditForAssistant($id);
+        $row = $this->found($this->products->getAuditForAssistant($id));
 
         $this->assertSame(\strlen('Secret copy about the product'), (int) $row['descr_length']);
         $this->assertSame(0, (int) $row['descr2_length']);

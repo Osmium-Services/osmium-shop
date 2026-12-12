@@ -19,6 +19,7 @@ use Osmium\Modules\Admin\Services\OsmiumAdminModel;
 use Tests\Helpers\ResponseRecordingAdmin;
 use Tests\Helpers\RecordingAdminMailer;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/core/Osmium.php';
 require_once 'app/core/admin/services/OsmiumAdminModel.php';
@@ -34,6 +35,8 @@ require_once 'app/services/osmium-shop/controllers/BrandsController.php';
  */
 class BrandsControllerTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     private OsmiumAdminModel $model;
     private ResponseRecordingAdmin $admin;
     private AdminAuth $auth;
@@ -207,7 +210,7 @@ class BrandsControllerTest extends ShopDatabaseTestCase
             \restore_error_handler();
         }
 
-        return $this->admin->response;
+        return $this->found($this->admin->response);
     }
 
     /**

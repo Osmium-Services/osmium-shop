@@ -21,7 +21,10 @@ class OsmiumShop
     {
         $this->initAutoloader();
         $this->loadModel(\dirname(__DIR__) . '/config/models/models.json.php');
-        $this->setOsmiumPageID($this->osmium->model->page->id);
+        $modelRegistry = $this->osmium->model;
+        if ($modelRegistry === null) throw new \RuntimeException('Model registry is not loaded');
+
+        $this->setOsmiumPageID($modelRegistry->page->id);
         $this->setCategoryID();
         $this->setBrand();
         $this->setProductID();
@@ -29,9 +32,15 @@ class OsmiumShop
 
     public function loadModel(string $configFilePath): object
     {
+        $dataSource = $this->osmium->dataSource;
+        if ($dataSource === null) throw new \RuntimeException('Database is not connected');
+
+        $fileSystem = $this->osmium->fileSystem;
+        if ($fileSystem === null) throw new \RuntimeException('File system helper is not loaded');
+
         $this->model = new OsmiumShopModel(
-            $this->osmium->dataSource,
-            $this->osmium->fileSystem->readJSONFile($configFilePath)
+            $dataSource,
+            $fileSystem->readJSONFile($configFilePath)
         );
 
         return $this;
@@ -116,9 +125,14 @@ class OsmiumShop
 
     private function setProductID(): static
     {
-        $this->productID = $this->model->productPage->getProductIDByPageID(
-            $this->osmiumPageID
-        );
+        $pageID = $this->osmiumPageID;
+        if ($pageID === null) {
+            $this->productID = null;
+
+            return $this;
+        }
+
+        $this->productID = $this->model->productPage->getProductIDByPageID($pageID);
 
         return $this;
     }

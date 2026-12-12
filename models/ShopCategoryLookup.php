@@ -40,6 +40,8 @@ class ShopCategoryLookup
         $categories = [];
         foreach (\array_keys($map) as $id) {
             $category = ShopProductFiles::category($id, $map);
+            if ($category === null) continue;
+
             $categories[] = ['id' => $id, 'parentId' => $map[$id]['parent'], 'name' => $category['name'], 'path' => $category['path'], 'order' => $category['order']];
         }
 

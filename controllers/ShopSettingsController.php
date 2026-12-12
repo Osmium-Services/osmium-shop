@@ -6,6 +6,7 @@ namespace Osmium\Modules\Admin\Controllers;
 
 use Osmium\Core\Library\CustomerNotifications;
 use Osmium\Core\Library\Input;
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Core\Library\ServiceHooks;
 use Osmium\Core\Library\ServiceLoader;
 use Osmium\Core\Models\ServiceModel;
@@ -120,12 +121,20 @@ class ShopSettingsController extends ShopSettingsBase
         return $matrix;
     }
 
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        if ($database === null) throw new \RuntimeException('Database is not connected');
+
+        return $database;
+    }
+
     /**
      * @return array{id: string, label: string, ready: bool, settingsRoute: ?string}|null
      */
     private function smsProvider(): ?array
     {
-        $hooks = new ServiceHooks(new ServiceLoader(new ServiceModel($this->osmium->dataSource)));
+        $hooks = new ServiceHooks(new ServiceLoader(new ServiceModel($this->database())));
 
         return CustomerNotifications::smsProvider($hooks);
     }
