@@ -250,10 +250,13 @@ class ProductFormData
         $slots = ['main' => '', 'extra1' => 'extra1', 'extra2' => 'extra2', 'extra3' => 'extra3',
             'extra4' => 'extra4', 'extra5' => 'extra5', 'warranty' => 'warranty'];
 
+        $fileSystem = $this->osmium->fileSystem;
+        if ($fileSystem === null) throw new \RuntimeException('File system helper is not loaded');
+
         $available = [];
         foreach ($slots as $slot => $suffix) {
             $thumbPath = $this->osmium->imagePath($product->imagePath('thumb', $suffix));
-            $available[$slot] = $this->osmium->fileSystem->fileExists(\ltrim($thumbPath, '/\\'));
+            $available[$slot] = $fileSystem->fileExists(\ltrim($thumbPath, '/\\'));
         }
 
         return $available;

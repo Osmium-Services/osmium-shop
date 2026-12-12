@@ -8,10 +8,13 @@ use Osmium\Core\Library\McpToolException;
 use Osmium\Modules\Admin\Models\Discount;
 use Osmium\Modules\Admin\Services\DiscountMcp;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 /** discounts_list against the real tables: live rows with product counts, and the bin. */
 class DiscountMcpListTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     /**
      * @return array<string, mixed>
      */
@@ -83,13 +86,13 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
 
         $deleted = DiscountMcp::delete($this->call(['id' => $id, 'expected_name' => 'zz-mcp-del-roundtrip']));
         $this->assertTrue($deleted['deleted']);
-        $this->assertNotNull($discounts->getById($id)['deleted_at']);
+        $this->assertNotNull($this->found($discounts->getById($id))['deleted_at']);
         $this->assertSame(1, $this->changelogCount($id));
 
         $restored = DiscountMcp::restore($this->call(['id' => $id, 'expected_name' => 'zz-mcp-del-roundtrip']));
         $this->assertTrue($restored['restored']);
         $this->assertSame('live', $restored['status']);
-        $this->assertNull($discounts->getById($id)['deleted_at']);
+        $this->assertNull($this->found($discounts->getById($id))['deleted_at']);
         $this->assertSame(2, $this->changelogCount($id));
     }
 
@@ -102,7 +105,7 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
         try {
             DiscountMcp::delete($this->call(['id' => $id, 'expected_name' => 'something else']));
         } finally {
-            $this->assertNull($discounts->getById($id)['deleted_at']);
+            $this->assertNull($this->found($discounts->getById($id))['deleted_at']);
             $this->assertSame(0, $this->changelogCount($id));
         }
     }
@@ -155,7 +158,7 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
 
         $result = $this->created(['name' => 'zz-create-sale', 'type' => 'sitewide', 'value_type' => 'percent', 'value' => 15]);
 
-        $row = $discounts->getById($result['id']);
+        $row = $this->found($discounts->getById($result['id']));
         $this->assertTrue($result['created']);
         $this->assertSame('disabled', $result['status']);
         $this->assertSame(0, (int) $row['active']);
@@ -175,7 +178,7 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
             'starts_at' => '2027-01-01', 'ends_at' => '2027-01-31',
         ]);
 
-        $row = $discounts->getById($result['id']);
+        $row = $this->found($discounts->getById($result['id']));
         $this->assertSame('ZZCREATE5', $row['code']);
         $this->assertSame('fixed', $row['value_type']);
         $this->assertSame(50, (int) $row['usage_limit']);
@@ -192,7 +195,7 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
 
         $result = $this->created(['name' => 'zz-create-fd', 'type' => 'coupon', 'value_type' => 'percent', 'value' => 10, 'free_delivery' => true, 'code' => 'ZZCREATEFD']);
 
-        $row = $discounts->getById($result['id']);
+        $row = $this->found($discounts->getById($result['id']));
         $this->assertSame('percent', $row['value_type']);
         $this->assertSame(1, (int) $row['free_delivery']);
     }
@@ -285,7 +288,7 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
 
         $result = $this->updated(['id' => $id, 'expected_name' => 'zz-upd-coupon', 'value' => 15, 'min_spend_inc_tax' => 45.5, 'code' => 'zzupd1b']);
 
-        $row = $discounts->getById($id);
+        $row = $this->found($discounts->getById($id));
         $this->assertTrue($result['updated']);
         $this->assertSame('disabled', $result['status']);
         $this->assertEqualsCanonicalizing(['value', 'min_spend_inc_tax', 'code'], $result['changed']);
@@ -306,7 +309,7 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
         $id = $discounts->insert($this->fields('zz-upd-live', 'sitewide'));
 
         $this->assertStringContainsString('switched on', $this->refusedUpdate(['id' => $id, 'expected_name' => 'zz-upd-live', 'value' => 50]));
-        $this->assertSame('15.00', $discounts->getById($id)['value']);
+        $this->assertSame('15.00', $this->found($discounts->getById($id))['value']);
     }
 
     public function test_the_wrong_name_a_binned_or_missing_discount_is_refused(): void
@@ -344,7 +347,7 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
 
         $this->updated(['id' => $id, 'expected_name' => 'zz-upd-clear', 'clear' => ['min_spend_inc_tax', 'ends_at']]);
 
-        $row = $discounts->getById($id);
+        $row = $this->found($discounts->getById($id));
         $this->assertNull($row['min_spend_inc_tax']);
         $this->assertNull($row['ends_at']);
         $this->assertSame(10, (int) $row['usage_limit']);
@@ -356,14 +359,14 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
     {
         $discounts = new Discount($this->db, 'discounts');
         $id = $this->switchedOffCoupon('zz-upd-fd', 'ZZUPDFD');
-        $this->assertSame(0, (int) $discounts->getById($id)['free_delivery']);
+        $this->assertSame(0, (int) $this->found($discounts->getById($id))['free_delivery']);
 
         $this->updated(['id' => $id, 'expected_name' => 'zz-upd-fd', 'free_delivery' => true]);
-        $this->assertSame(1, (int) $discounts->getById($id)['free_delivery']);
-        $this->assertSame('10.00', $discounts->getById($id)['value']);
+        $this->assertSame(1, (int) $this->found($discounts->getById($id))['free_delivery']);
+        $this->assertSame('10.00', $this->found($discounts->getById($id))['value']);
 
         $this->updated(['id' => $id, 'expected_name' => 'zz-upd-fd', 'free_delivery' => false]);
-        $this->assertSame(0, (int) $discounts->getById($id)['free_delivery']);
+        $this->assertSame(0, (int) $this->found($discounts->getById($id))['free_delivery']);
     }
 
     public function test_the_admin_rules_apply_to_an_edit_and_nothing_is_saved_when_one_fails(): void
@@ -375,7 +378,7 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
             $this->refusedUpdate(['id' => $id, 'expected_name' => 'zz-upd-rules'] + $change);
         }
 
-        $row = $discounts->getById($id);
+        $row = $this->found($discounts->getById($id));
         $this->assertSame('10.00', $row['value']);
         $this->assertSame('zz-upd-rules', $row['name']);
     }
@@ -397,7 +400,7 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
 
         $result = $this->updated(['id' => $id, 'expected_name' => 'zz-upd-dates', 'name' => 'zz-upd-dates-2']);
 
-        $row = $discounts->getById($id);
+        $row = $this->found($discounts->getById($id));
         $this->assertSame(['name'], $result['changed']);
         $this->assertSame('2027-04-01 00:00:00', $row['starts_at']);
         $this->assertSame('2027-04-30 23:59:59', $row['ends_at']); // Still the end of the day, not 23:59:00

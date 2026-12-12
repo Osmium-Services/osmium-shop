@@ -520,9 +520,9 @@ class ImageProcessor
             pattern: '/[&<>:"\'|?*]+/',
             replacement: '-',
             subject: $noSlashes
-        ); // Replace other problematic characters with dashes
+        ) ?? ''; // Replace other problematic characters with dashes
 
-        $collapsed = \preg_replace(pattern: '/-+/', replacement: '-', subject: $safe); // Collapse multiple dashes into one
+        $collapsed = \preg_replace(pattern: '/-+/', replacement: '-', subject: $safe) ?? ''; // Collapse multiple dashes into one
 
         return \trim(string: $collapsed, characters: '-'); // Trim dashes from ends
     }

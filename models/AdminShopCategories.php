@@ -270,7 +270,8 @@ class AdminShopCategories
         $pageResult = $this->category->getPageByCategory($id);
         $pageId = $pageResult ? (int)$pageResult['page_id'] : null;
 
-        if ($pageResult) {
+        $hasCategoryPage = $pageId !== null;
+        if ($hasCategoryPage) {
             $parentPageId = null;
             $urlPrefix = '';
             if ($parentId) {

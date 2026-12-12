@@ -11,6 +11,7 @@ use Osmium\Modules\Checkout\Services\CheckoutBasketService;
 use Osmium\Modules\Checkout\Services\ShopOrderService;
 use Osmium\Modules\Checkout\Services\ShopTotalsService;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 /**
  * An order keeps, per line, the products that line took stock from, frozen at
@@ -18,6 +19,8 @@ use Tests\Helpers\ShopDatabaseTestCase;
  */
 class ShopOrderServiceKitPartsTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     private ShopOrderService $orders;
     private CheckoutBasketService $baskets;
     private int $kitId;
@@ -91,7 +94,7 @@ class ShopOrderServiceKitPartsTest extends ShopDatabaseTestCase
             userAgent: 'PHPUnit',
         );
 
-        return $this->orders->getOrder($created['id']);
+        return $this->found($this->orders->getOrder($created['id']));
     }
 
     /**
@@ -175,7 +178,7 @@ class ShopOrderServiceKitPartsTest extends ShopDatabaseTestCase
             bindings: [':product' => $replacement, ':id' => $valueId],
         )->execute();
 
-        $stored = $this->orders->getOrder($order['id']);
+        $stored = $this->found($this->orders->getOrder($order['id']));
         $this->assertSame([$this->part($battery, $valueId)], $stored['items'][0]['parts'], 'An old order followed a later edit to the option');
     }
 }

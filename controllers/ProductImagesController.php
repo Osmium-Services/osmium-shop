@@ -50,7 +50,11 @@ class ProductImagesController extends AdminController
             \ob_end_clean();
 
             $unknownAction = $result === null;
-            if ($unknownAction) $this->admin->jsonError('Unknown action');
+            if ($unknownAction) {
+                $this->admin->jsonError('Unknown action');
+
+                return;
+            }
 
             $this->admin->jsonSuccess($result);
         } catch (\Exception $e) {

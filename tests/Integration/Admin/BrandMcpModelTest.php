@@ -6,6 +6,7 @@ namespace Tests\Integration\Admin;
 
 use Osmium\Modules\Admin\Models\Brand;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/services/osmium-shop/models/Brand.php';
 
@@ -15,6 +16,8 @@ require_once 'app/services/osmium-shop/models/Brand.php';
  */
 class BrandMcpModelTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     private Brand $brands;
 
     protected function setUp(): void
@@ -67,10 +70,10 @@ class BrandMcpModelTest extends ShopDatabaseTestCase
     public function test_an_update_changes_only_the_three_editable_fields(): void
     {
         $id = $this->brands->insert('Zed Brand ' . \uniqid(), null, null);
-        $before = $this->brands->getById($id);
+        $before = $this->found($this->brands->getById($id));
 
         $this->brands->update($id, 'Renamed ' . \uniqid(), 'brands/new', 'https://example.com/new');
-        $after = $this->brands->getById($id);
+        $after = $this->found($this->brands->getById($id));
 
         $this->assertSame('brands/new', $after['page_url']);
         $this->assertSame($before['created_at'], $after['created_at']);
@@ -96,6 +99,6 @@ class BrandMcpModelTest extends ShopDatabaseTestCase
 
         $this->brands->update($id, 'Renamed ' . \uniqid(), 'brands/new', null);
 
-        $this->assertSame('<p>Kept</p>', $this->brands->getById($id)['description']);
+        $this->assertSame('<p>Kept</p>', $this->found($this->brands->getById($id))['description']);
     }
 }

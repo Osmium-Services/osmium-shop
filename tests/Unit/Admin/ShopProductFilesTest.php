@@ -6,11 +6,14 @@ namespace Tests\Unit\Modules\Admin\Services;
 
 use Osmium\Modules\Admin\Services\ShopProductFiles;
 use PHPUnit\Framework\TestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/services/osmium-shop/models/ShopProductFiles.php';
 
 final class ShopProductFilesTest extends TestCase
 {
+    use AssertsRowFound;
+
     private const CATEGORIES = [
         1 => ['parent' => null, 'label' => 'Solar Panels', 'sort' => 2],
         5 => ['parent' => 1, 'label' => 'Lithium Batteries', 'sort' => 7],
@@ -35,7 +38,7 @@ final class ShopProductFilesTest extends TestCase
             $base . '/extra/acme-co-panel-200w-extra1.jpg',
         ];
 
-        $product = ShopProductFiles::shape(['id' => '7', 'brand_name' => 'Acme Co', 'model_name' => 'Panel 200W', 'category_id' => '9'], self::CATEGORIES, '/assets/images', $root, $this->has($files));
+        $product = $this->found(ShopProductFiles::shape(['id' => '7', 'brand_name' => 'Acme Co', 'model_name' => 'Panel 200W', 'category_id' => '9'], self::CATEGORIES, '/assets/images', $root, $this->has($files)));
 
         $this->assertSame(7, $product['id']);
         $this->assertSame('Acme Co Panel 200W', $product['title']);
@@ -53,7 +56,7 @@ final class ShopProductFilesTest extends TestCase
         $base = $root . '/shop/a/b';
         $files = [$base . '/extra/a-b-extra1.jpg', $base . '/extra/a-b-extra2.jpg', $base . '/extra/a-b-extra4.jpg'];
 
-        $product = ShopProductFiles::shape(['id' => 1, 'brand_name' => 'A', 'model_name' => 'B', 'category_id' => null], [], '/img', $root, $this->has($files));
+        $product = $this->found(ShopProductFiles::shape(['id' => 1, 'brand_name' => 'A', 'model_name' => 'B', 'category_id' => null], [], '/img', $root, $this->has($files)));
 
         $this->assertSame(['Extra Image 1', 'Extra Image 2'], \array_column($product['images'], 'label'));
         $this->assertNull($product['category']);
@@ -78,8 +81,8 @@ final class ShopProductFilesTest extends TestCase
         $loop = [1 => ['parent' => 2, 'label' => 'A', 'sort' => 1], 2 => ['parent' => 1, 'label' => 'B', 'sort' => 2]];
         $orphan = [3 => ['parent' => 99, 'label' => 'C', 'sort' => 3]];
 
-        $this->assertSame(['B', 'A'], ShopProductFiles::category(1, $loop)['path']);
-        $this->assertSame(['C'], ShopProductFiles::category(3, $orphan)['path']);
+        $this->assertSame(['B', 'A'], $this->found(ShopProductFiles::category(1, $loop))['path']);
+        $this->assertSame(['C'], $this->found(ShopProductFiles::category(3, $orphan))['path']);
     }
 
     public function test_category_rows_become_a_map_and_a_missing_sort_goes_last(): void

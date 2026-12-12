@@ -181,6 +181,7 @@ class DiscountMcp
         self::changelog($call)->log(description: 'Created discount: ' . $fields['name'], recordType: self::RECORD_TYPE, recordId: $id);
 
         $created = $discounts->getById($id);
+        if ($created === null) throw new \RuntimeException('The discount was not found after it was created');
 
         return [
             'created' => true,

@@ -142,7 +142,7 @@ class TechspecParser
     private function textOf(DOMNode $node): string
     {
         $text = $node->textContent;
-        $normalised = \preg_replace('/\s+/u', ' ', $text); // Editor indentation and stray newlines
+        $normalised = \preg_replace('/\s+/u', ' ', $text) ?? ''; // Editor indentation and stray newlines
 
         return \trim($normalised);
     }
@@ -155,7 +155,7 @@ class TechspecParser
     private function keyFor(string $label): string
     {
         $lower = \mb_strtolower($label, 'UTF-8');
-        $ascii = \preg_replace('/[^a-z0-9]+/', '_', $lower);
+        $ascii = \preg_replace('/[^a-z0-9]+/', '_', $lower) ?? '';
 
         return \trim($ascii, '_');
     }

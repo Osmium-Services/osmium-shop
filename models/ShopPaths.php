@@ -47,9 +47,9 @@ class ShopPaths
 
         $path = \str_replace(search: ['/', '\\', '&'], replace: '', subject: $path); // Explicitly strip dangerous filesystem/URL characters
 
-        $path = \preg_replace(pattern: '/[^a-z0-9-]+/', replacement: '-', subject: $path); // Strip any character that isn't a-z, 0-9, or hyphen
+        $path = \preg_replace(pattern: '/[^a-z0-9-]+/', replacement: '-', subject: $path) ?? ''; // Strip any character that isn't a-z, 0-9, or hyphen
 
-        $path = \preg_replace(pattern: '/-+/', replacement: '-', subject: $path); // Collapse consecutive hyphens
+        $path = \preg_replace(pattern: '/-+/', replacement: '-', subject: $path) ?? ''; // Collapse consecutive hyphens
 
         return \trim(string: $path, characters: '-'); // Trim hyphens from edges
     }

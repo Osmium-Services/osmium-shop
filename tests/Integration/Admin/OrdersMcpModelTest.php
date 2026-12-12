@@ -6,6 +6,7 @@ namespace Tests\Integration\Admin;
 
 use Osmium\Modules\Admin\Models\Order;
 use Tests\Integration\DatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 /**
  * The order queries behind orders_summary, run against the real table: test payments never count, the periods
@@ -14,6 +15,8 @@ use Tests\Integration\DatabaseTestCase;
  */
 class OrdersMcpModelTest extends DatabaseTestCase
 {
+    use AssertsRowFound;
+
     private Order $orders;
     private string $runTag;
 
@@ -150,14 +153,14 @@ class OrdersMcpModelTest extends DatabaseTestCase
         $this->order('test', 'paid', '3.00', 0, true);
 
         $this->assertNull($this->orders->getAnonymousByRef("{$this->runTag}-nothing"));
-        $this->assertSame(1, (int) $this->orders->getAnonymousByRef("{$this->runTag}-test")['is_test_payment']);
+        $this->assertSame(1, (int) $this->found($this->orders->getAnonymousByRef("{$this->runTag}-test"))['is_test_payment']);
     }
 
     public function test_the_lines_on_an_order_come_back_in_order_without_customer_data(): void
     {
         $this->order('lines', 'paid', '30.00', 0);
         $prefix = $this->db->tablePrefix();
-        $id = (int) $this->orders->getAnonymousByRef("{$this->runTag}-lines")['id'];
+        $id = (int) $this->found($this->orders->getAnonymousByRef("{$this->runTag}-lines"))['id'];
         foreach ([['A1', 'First', 1], ['B2', 'Second', 3]] as [$ref, $title, $qty]) {
             $this->db->prepare(
                 "INSERT INTO {$prefix}shop_order_items (order_id, product_id, product_ref, product_title, quantity, unit_price_exc_tax, line_total_exc_tax)

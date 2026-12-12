@@ -14,6 +14,8 @@ use Osmium\Core\Library\CustomerNotifications;
 use Osmium\Core\Library\ServiceHooks;
 use Osmium\Core\Library\ServiceLoader;
 use Osmium\Core\Models\ServiceModel;
+use Osmium\Core\Config;
+use Osmium\Core\Library\OsmiumPDO;
 
 require_once \Osmium\Core\Library\AdminPaths::path('core/AdminController.php');
 require_once \Osmium\Core\Library\AdminPaths::path('core/ListView.php');
@@ -140,7 +142,7 @@ class OrdersController extends AdminController
     {
         [$order, $items] = $this->loadOrderForDocument();
 
-        $pdfService = new ShopOrderPdfService($this->osmium->config, \Osmium\Core\Library\StoreFinance::forOsmium($this->osmium), $this->osmium->company());
+        $pdfService = new ShopOrderPdfService($this->siteConfig(), \Osmium\Core\Library\StoreFinance::forOsmium($this->osmium), $this->osmium->company());
         $pdf = $pdfService->buildDespatchNote($order, $items);
 
         $this->streamPdf($pdf, 'DespatchNote-' . $order['order_ref'] . '.pdf');
@@ -154,10 +156,26 @@ class OrdersController extends AdminController
         [$order, $items] = $this->loadOrderForDocument();
         $items = \array_map([$this, 'formatItem'], $items);
 
-        $pdfService = new ShopOrderPdfService($this->osmium->config, \Osmium\Core\Library\StoreFinance::forOsmium($this->osmium), $this->osmium->company());
-        $pdf = $pdfService->buildInvoice($order, $items, (string)$this->osmium->config->site->name);
+        $pdfService = new ShopOrderPdfService($this->siteConfig(), \Osmium\Core\Library\StoreFinance::forOsmium($this->osmium), $this->osmium->company());
+        $pdf = $pdfService->buildInvoice($order, $items, (string)$this->siteConfig()->site->name);
 
         $this->streamPdf($pdf, 'Invoice-' . $order['order_ref'] . '.pdf');
+    }
+
+    private function siteConfig(): Config
+    {
+        $config = $this->osmium->config;
+        if ($config === null) throw new \RuntimeException('Site config is not loaded');
+
+        return $config;
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        if ($database === null) throw new \RuntimeException('Database is not connected');
+
+        return $database;
     }
 
     /**
@@ -267,13 +285,13 @@ class OrdersController extends AdminController
     /** A method so a test can stand in for the installed services */
     protected function serviceHooks(): ServiceHooks
     {
-        return new ServiceHooks(new ServiceLoader(new ServiceModel($this->osmium->dataSource)));
+        return new ServiceHooks(new ServiceLoader(new ServiceModel($this->database())));
     }
 
     /** A method so a test can stand in for the mailer instead of sending */
     protected function mailer(): ShopOrderMailer
     {
-        return new ShopOrderMailer($this->osmium->config, \Osmium\Core\Library\StoreFinance::forOsmium($this->osmium));
+        return new ShopOrderMailer($this->siteConfig(), \Osmium\Core\Library\StoreFinance::forOsmium($this->osmium));
     }
 
     /**
@@ -346,7 +364,7 @@ class OrdersController extends AdminController
             CustomerNotifications::sendSms(
                 event: 'order_dispatched',
                 order: $order,
-                hooks: new ServiceHooks(new ServiceLoader(new ServiceModel($this->osmium->dataSource))),
+                hooks: new ServiceHooks(new ServiceLoader(new ServiceModel($this->database()))),
                 extra: ['tracking_carrier' => $carrier, 'tracking_ref' => $trackingRef],
             );
         } catch (\Throwable $e) {

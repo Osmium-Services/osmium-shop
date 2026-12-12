@@ -7,6 +7,7 @@ namespace Tests\Unit\Modules\Shop\Services;
 use Osmium\Modules\Shop\Models\ShopSearch;
 use Osmium\Modules\Shop\Services\ShopSearchService;
 use PHPUnit\Framework\TestCase;
+use Tests\Helpers\AssertsRowFound;
 
 /**
  * The search from query text to the products a customer is shown: which words
@@ -15,6 +16,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class ShopSearchServiceFlowTest extends TestCase
 {
+    use AssertsRowFound;
+
     private function service(ShopSearch $model): ShopSearchService
     {
         return new ShopSearchService($model, ['panel' => ['module']]);
@@ -73,6 +76,7 @@ final class ShopSearchServiceFlowTest extends TestCase
         });
 
         $this->service($model)->search('panel victron', 1.2);
+        $this->assertNotNull($captured);
 
         $groups = \explode(' AND ', $captured['where']);
         $this->assertCount(2, $groups); // One group per typed word
@@ -97,6 +101,7 @@ final class ShopSearchServiceFlowTest extends TestCase
         });
 
         $this->service($model)->search("x' OR 1=1 --", 1.2);
+        $this->assertNotNull($captured);
 
         $this->assertStringNotContainsString('1=1', $captured['where']);
         $this->assertStringNotContainsString('1=1', $captured['relevance']);
@@ -115,7 +120,7 @@ final class ShopSearchServiceFlowTest extends TestCase
 
     public function test_a_live_product_is_formatted_for_the_results_list(): void
     {
-        $result = $this->format($this->product(), [5 => ['id' => 5, 'url' => 'victron-mppt', 'deleted_at' => null]]);
+        $result = $this->found($this->format($this->product(), [5 => ['id' => 5, 'url' => 'victron-mppt', 'deleted_at' => null]]));
 
         $this->assertSame(12, $result['id']);
         $this->assertSame('Victron Energy MPPT 100.30', $result['title']);
@@ -128,10 +133,10 @@ final class ShopSearchServiceFlowTest extends TestCase
 
     public function test_an_unavailable_product_carries_its_status_text(): void
     {
-        $result = $this->format(
+        $result = $this->found($this->format(
             $this->product(['product_available' => 0, 'descr_short' => 'Out of stock']),
             [5 => ['id' => 5, 'url' => 'p', 'deleted_at' => null]],
-        );
+        ));
 
         $this->assertFalse($result['available']);
         $this->assertSame('Out of stock', $result['status']);
@@ -145,10 +150,10 @@ final class ShopSearchServiceFlowTest extends TestCase
 
     public function test_large_prices_have_no_thousands_separator(): void
     {
-        $result = $this->format(
+        $result = $this->found($this->format(
             $this->product(['price_exc_tax' => '1200.00']),
             [5 => ['id' => 5, 'url' => 'p', 'deleted_at' => null]],
-        );
+        ));
 
         $this->assertSame('1440.00', $result['price']);
     }

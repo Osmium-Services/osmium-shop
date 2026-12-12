@@ -20,6 +20,7 @@ use Osmium\Modules\Admin\Services\OsmiumAdminModel;
 use Tests\Helpers\ResponseRecordingAdmin;
 use Tests\Helpers\RecordingAdminMailer;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/core/Osmium.php';
 require_once 'app/core/admin/services/OsmiumAdminModel.php';
@@ -33,6 +34,8 @@ require_once 'app/services/osmium-shop/controllers/ProductImagesController.php';
  */
 class ProductImagesControllerTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     private OsmiumAdminModel $model;
     private ResponseRecordingAdmin $admin;
     private string $root;
@@ -245,7 +248,7 @@ class ProductImagesControllerTest extends ShopDatabaseTestCase
         } catch (ResponseSentException) {
         }
 
-        $this->assertTrue($this->admin->response['ok']);
+        $this->assertTrue($this->found($this->admin->response)['ok']);
     }
 
     public function test_an_empty_session_token_never_matches_an_empty_posted_one(): void

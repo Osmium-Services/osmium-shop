@@ -12,6 +12,7 @@ use Osmium\Modules\Checkout\Services\ShopOrderException;
 use Osmium\Modules\Checkout\Services\ShopOrderService;
 use Osmium\Modules\Checkout\Services\ShopTotalsService;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 /**
  * Order creation rules and the status lifecycle: what is stored, what is
@@ -19,6 +20,8 @@ use Tests\Helpers\ShopDatabaseTestCase;
  */
 class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     private ShopOrderService $orders;
     private CheckoutBasketService $baskets;
     private int $productId;
@@ -92,7 +95,7 @@ class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
 
     private function statusOf(int $orderId): string
     {
-        return $this->orders->getOrder($orderId)['status'];
+        return $this->found($this->orders->getOrder($orderId))['status'];
     }
 
     // ── creation ─────────────────────────────────────────────────────────────
@@ -125,7 +128,7 @@ class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
     {
         $order = $this->createOrder(quantity: 2);
 
-        $stored = $this->orders->getOrder($order['id']);
+        $stored = $this->found($this->orders->getOrder($order['id']));
 
         $this->assertEqualsWithDelta(200.00, (float) $stored['subtotal_exc_tax'], 0.001);
         $this->assertEqualsWithDelta(4.99, (float) $stored['shipping_amount'], 0.001);
@@ -187,7 +190,7 @@ class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
         $unreadable->failReads = false;
 
         $this->assertNotNull($invoice);
-        $this->assertSame('paid', $this->orders->getOrder($order['id'])['status']);
+        $this->assertSame('paid', $this->found($this->orders->getOrder($order['id']))['status']);
     }
 
     public function test_the_order_ref_is_derived_from_the_order_id(): void
@@ -195,14 +198,14 @@ class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
         $order = $this->createOrder();
 
         $this->assertSame('ORD-' . (1000 + $order['id']), $order['order_ref']);
-        $this->assertSame($order['order_ref'], $this->orders->getOrder($order['id'])['order_ref']);
+        $this->assertSame($order['order_ref'], $this->found($this->orders->getOrder($order['id']))['order_ref']);
     }
 
     public function test_the_basket_lines_become_order_items_with_their_own_totals(): void
     {
         $order = $this->createOrder(quantity: 3);
 
-        $items = $this->orders->getOrder($order['id'])['items'];
+        $items = $this->found($this->orders->getOrder($order['id']))['items'];
 
         $this->assertCount(1, $items);
         $this->assertSame('Lifecycle Panel', $items[0]['product_title']);
@@ -214,7 +217,7 @@ class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
 
     public function test_the_delivery_postcode_is_stored_uppercase_and_billing_falls_back_to_delivery(): void
     {
-        $stored = $this->orders->getOrder($this->createOrder()['id']);
+        $stored = $this->found($this->orders->getOrder($this->createOrder()['id']));
 
         $this->assertSame('BS1 1AA', $stored['delivery_postcode']);
         $this->assertSame('1 Test Street', $stored['billing_address1']);
@@ -225,12 +228,12 @@ class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
 
     public function test_a_separate_billing_address_and_recipient_are_kept(): void
     {
-        $stored = $this->orders->getOrder($this->createOrder([
+        $stored = $this->found($this->orders->getOrder($this->createOrder([
             'delivery_name' => 'Sam Recipient',
             'billing_address1' => '9 Billing Road',
             'billing_city' => 'Leeds',
             'billing_postcode' => 'LS1 1AA',
-        ])['id']);
+        ])['id']));
 
         $this->assertSame('Sam Recipient', $stored['delivery_name']);
         $this->assertSame('9 Billing Road', $stored['billing_address1']);
@@ -240,7 +243,7 @@ class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
 
     public function test_a_new_order_is_pending_with_acceptance_and_request_details_recorded(): void
     {
-        $stored = $this->orders->getOrder($this->createOrder()['id']);
+        $stored = $this->found($this->orders->getOrder($this->createOrder()['id']));
 
         $this->assertSame('pending', $stored['status']);
         $this->assertNull($stored['invoice_number']);
@@ -259,7 +262,7 @@ class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
             userAgent: \str_repeat('x', 400),
         );
 
-        $this->assertSame(255, \strlen($this->orders->getOrder($order['id'])['user_agent']));
+        $this->assertSame(255, \strlen($this->found($this->orders->getOrder($order['id']))['user_agent']));
     }
 
     // ── payment references ───────────────────────────────────────────────────
@@ -270,7 +273,7 @@ class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
 
         $this->orders->setPaymentReference(orderId: $order['id'], provider: 'stripe', paymentOrderRef: 'pi_123', isTestPayment: true);
 
-        $found = $this->orders->findByPaymentReference('pi_123');
+        $found = $this->found($this->orders->findByPaymentReference('pi_123'));
         $this->assertSame($order['id'], (int) $found['id']);
         $this->assertSame('stripe', $found['payment_provider']);
         $this->assertSame(1, (int) $found['is_test_payment']);
@@ -289,7 +292,7 @@ class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
 
         $this->orders->setPaymentReference(orderId: $order['id'], provider: 'paypal', paymentOrderRef: 'PP-SECOND', isTestPayment: true);
 
-        $stored = $this->orders->getOrder($order['id']);
+        $stored = $this->found($this->orders->getOrder($order['id']));
         $this->assertSame('pi_first', $stored['payment_order_ref']);
         $this->assertSame('stripe', $stored['payment_provider']);
         $this->assertSame(0, (int) $stored['is_test_payment']);
@@ -327,7 +330,7 @@ class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
 
         $this->orders->markPaid(orderId: $order['id'], captureRef: 'ch_1', payerEmail: 'a@example.com');
 
-        $this->assertNotNull($this->orders->getOrder($order['id'])['paid_at']);
+        $this->assertNotNull($this->found($this->orders->getOrder($order['id']))['paid_at']);
     }
 
     // ── non-payment states ───────────────────────────────────────────────────

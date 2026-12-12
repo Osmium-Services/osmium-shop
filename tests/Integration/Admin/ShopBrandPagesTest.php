@@ -10,6 +10,7 @@ use Osmium\Modules\Admin\Models\Page;
 use Osmium\Modules\Admin\Services\AdminPages;
 use Osmium\Modules\Admin\Services\ShopBrandPages;
 use Tests\Integration\DatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/core/admin/models/AdminModel.php';
 require_once 'app/core/admin/models/Page.php';
@@ -23,6 +24,8 @@ require_once 'app/services/osmium-shop/models/ShopBrandPages.php';
  */
 class ShopBrandPagesTest extends DatabaseTestCase
 {
+    use AssertsRowFound;
+
     private Brand $brands;
     private Page $page;
     private ShopBrandPages $brandPages;
@@ -63,10 +66,10 @@ class ShopBrandPagesTest extends DatabaseTestCase
 
         $pageId = $this->brandPages->create($brand, 'brands');
 
-        $page = $this->page->getById($pageId);
+        $page = $this->found($this->page->getById($pageId));
         $this->assertStringStartsWith('brands/acme-power-', $page['url']);
         $this->assertSame('index,follow', $page['robots']);
-        $this->assertSame($pageId, (int) $this->brands->getById((int) $brand['id'])['page_id']);
+        $this->assertSame($pageId, (int) $this->found($this->brands->getById((int) $brand['id']))['page_id']);
     }
 
     public function test_a_brand_that_has_a_page_cannot_get_a_second(): void
@@ -111,15 +114,15 @@ class ShopBrandPagesTest extends DatabaseTestCase
         $brand = $this->newBrand('Acme Power');
         $pageId = $this->brandPages->create($brand, 'brands');
 
-        $before = $this->brandPages->rename($this->page->getById($pageId), $brand['name'], 'Bolt Energy ' . \uniqid());
+        $before = $this->found($this->brandPages->rename($this->found($this->page->getById($pageId)), $brand['name'], 'Bolt Energy ' . \uniqid()));
 
-        $page = $this->page->getById($pageId);
+        $page = $this->found($this->page->getById($pageId));
         $this->assertStringStartsWith('brands/bolt-energy-', $page['url']);
         $this->assertStringStartsWith('Bolt Energy ', $page['title']);
         $this->assertStringStartsWith('brands/acme-power-', $before['url']);
 
         $this->brandPages->restore($pageId, $before);
-        $back = $this->page->getById($pageId);
+        $back = $this->found($this->page->getById($pageId));
         $this->assertSame($before['url'], $back['url']);
         $this->assertSame($brand['name'], $back['title']);
     }
@@ -130,10 +133,10 @@ class ShopBrandPagesTest extends DatabaseTestCase
         $pageId = $this->brandPages->create($brand, 'brands');
         $this->pagesUpdate($pageId, 'brands/my-own-address', 'My own title');
 
-        $result = $this->brandPages->rename($this->page->getById($pageId), $brand['name'], 'Renamed Co');
+        $result = $this->brandPages->rename($this->found($this->page->getById($pageId)), $brand['name'], 'Renamed Co');
 
         $this->assertNull($result);
-        $page = $this->page->getById($pageId);
+        $page = $this->found($this->page->getById($pageId));
         $this->assertSame(['brands/my-own-address', 'My own title'], [$page['url'], $page['title']]);
     }
 

@@ -620,6 +620,7 @@ class OrdersControllerScreensTest extends DatabaseTestCase
 
         $this->assertTrue($claimed['ok']);
         $this->assertSame(['success' => true, 'booked' => $id], $claimed['body']);
+        $this->assertNotNull($payload);
         $this->assertSame(['book_courier', $id, 'dpd'], [$payload['action'], $payload['orderId'], $payload['input']['service']]);
 
         $unclaimed = $this->act(['action' => 'something_else', 'id' => $id]);

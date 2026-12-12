@@ -7,6 +7,7 @@ namespace Tests\Unit\Modules\Shop\Services;
 use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Modules\Shop\Services\ShopProductService;
 use PHPUnit\Framework\TestCase;
+use Tests\Helpers\AssertsRowFound;
 
 /**
  * Tests for ShopProductService
@@ -22,6 +23,8 @@ use PHPUnit\Framework\TestCase;
  */
 class ShopProductServiceTest extends TestCase
 {
+    use AssertsRowFound;
+
     private function createService(float $taxRate = 20.0): ShopProductService
     {
         $mockDb = $this->createMock(OsmiumPDO::class);
@@ -168,7 +171,7 @@ class ShopProductServiceTest extends TestCase
             ],
         ];
 
-        $result = $service->loadKitProduct(kitId: 42, loadProductFn: $loadFn);
+        $result = $this->found($service->loadKitProduct(kitId: 42, loadProductFn: $loadFn));
 
         $this->assertEquals('Victron MultiPlus', $result['name']);
         $this->assertEquals('/shop/victron/multiplus', $result['url']);

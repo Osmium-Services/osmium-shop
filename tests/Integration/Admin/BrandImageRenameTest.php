@@ -7,6 +7,7 @@ namespace Tests\Integration\Admin;
 use Osmium\Modules\Admin\Models\Brand;
 use Osmium\Modules\Admin\Services\BrandImageRename;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/core/admin/models/ListRows.php';
 require_once 'app/services/osmium-shop/models/Brand.php';
@@ -20,6 +21,8 @@ require_once 'app/services/osmium-shop/models/BrandImageRename.php';
  */
 class BrandImageRenameTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     private Brand $brands;
     private string $root;
     private int $brandId;
@@ -98,7 +101,7 @@ class BrandImageRenameTest extends ShopDatabaseTestCase
         $this->assertFileExists($this->shop('zq-bolt/widget/thumb/webp/zq-bolt-widget@2x.webp'));
         $this->assertFileExists($this->shop('zq-bolt/widget/notes.txt'), 'files not named after the brand are kept');
         $this->assertSame('<img src="/assets/images/shop/zq-bolt/widget/large/zq-bolt-widget.jpg" alt="x">', $this->descr($id)['descr_image']);
-        $this->assertSame('Zq Bolt', $this->brands->getById($this->brandId)['name']);
+        $this->assertSame('Zq Bolt', $this->found($this->brands->getById($this->brandId))['name']);
     }
 
     public function test_a_name_with_the_same_folder_just_saves(): void
@@ -130,7 +133,7 @@ class BrandImageRenameTest extends ShopDatabaseTestCase
         $this->assertStringContainsString('already exists', (string) $error);
         $this->assertFalse($saved);
         $this->assertFileExists($this->shop('zq-acme/widget/large/zq-acme-widget.jpg'));
-        $this->assertSame('Zq Acme', $this->brands->getById($this->brandId)['name']);
+        $this->assertSame('Zq Acme', $this->found($this->brands->getById($this->brandId))['name']);
     }
 
     public function test_a_failing_save_puts_the_images_and_descriptions_back(): void

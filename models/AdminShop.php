@@ -241,7 +241,7 @@ class AdminShop
             subject: $combinedName,
         );
         $baseUrlStub = \strtolower($replaced);
-        $baseUrlStub = \preg_replace(pattern: '/-+/', replacement: '-', subject: $baseUrlStub);
+        $baseUrlStub = \preg_replace(pattern: '/-+/', replacement: '-', subject: $baseUrlStub) ?? '';
         $baseUrlStub = \trim(string: $baseUrlStub, characters: '-');
 
         $urlStub = $baseUrlStub;

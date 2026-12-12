@@ -14,6 +14,7 @@ use Osmium\Core\Osmium;
 use Osmium\Core\Config;
 use Osmium\Modules\Admin\Models\Page;
 use Tests\Helpers\ShopDatabaseTestCase;
+use Tests\Helpers\AssertsRowFound;
 
 require_once 'app/core/Osmium.php';
 require_once 'app/core/library/Autoload.php';
@@ -26,6 +27,8 @@ require_once 'app/core/library/Autoload.php';
  */
 class SearchActionControllerTest extends ShopDatabaseTestCase
 {
+    use AssertsRowFound;
+
     /** @var object[] Every connection stays referenced: freeing an earlier test's would roll back a later test's transaction */
     private static array $keepAlive = []; // @phpstan-ignore property.onlyWritten (holds each connection so it outlives the test)
 
@@ -208,7 +211,7 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
     {
         $id = $this->product('Alpha Panel', ['price_exc_tax' => 100]);
 
-        $results = $this->search($this->word)['success']['results'];
+        $results = $this->found($this->search($this->word)['success'])['results'];
 
         $this->assertCount(1, $results);
         $this->assertSame($id, $results[0]['id']);
@@ -225,14 +228,14 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
         $this->product('Taxed', ['price_exc_tax' => 100]);
         $this->shopConfig['taxRatePercent'] = '5';
 
-        $this->assertSame('105.00', $this->search($this->word)['success']['results'][0]['price']);
+        $this->assertSame('105.00', $this->found($this->search($this->word)['success'])['results'][0]['price']);
     }
 
     public function test_the_search_ignores_case_and_spaces_around_the_words(): void
     {
         $this->product('Beta');
 
-        $results = $this->search('  ' . \strtoupper($this->word) . '  ')['success']['results'];
+        $results = $this->found($this->search('  ' . \strtoupper($this->word) . '  ')['success'])['results'];
 
         $this->assertCount(1, $results);
     }
@@ -242,7 +245,7 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
         $unavailable = $this->statusId(false);
         $this->product('Gone Soon', ['status_id' => $unavailable]);
 
-        $result = $this->search($this->word)['success']['results'][0];
+        $result = $this->found($this->search($this->word)['success'])['results'][0];
 
         $this->assertFalse($result['available']);
         $this->assertNotNull($result['status']);
@@ -253,7 +256,7 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
         $unavailable = $this->product('Aaa Unavailable', ['status_id' => $this->statusId(false)]);
         $available = $this->product('Zzz Available');
 
-        $ids = \array_column($this->search($this->word)['success']['results'], 'id');
+        $ids = \array_column($this->found($this->search($this->word)['success'])['results'], 'id');
 
         $this->assertSame([$available, $unavailable], $ids);
     }
@@ -265,7 +268,7 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
         $this->db->prepare(sql: "UPDATE {$this->db->tablePrefix()}products SET deleted_at = NOW() WHERE id = :id", bindings: [':id' => $binned])->execute();
         $this->product('No Page', withPage: false);
 
-        $results = $this->search($this->word)['success']['results'];
+        $results = $this->found($this->search($this->word)['success'])['results'];
 
         $this->assertSame(["{$this->word} Brand Shown"], \array_column($results, 'title'));
     }
@@ -276,7 +279,7 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
         $this->product('Deleted Page', pageState: 'deleted');
         $this->product('Unrouted Page', pageState: 'unrouted');
 
-        $results = $this->search($this->word)['success']['results'];
+        $results = $this->found($this->search($this->word)['success'])['results'];
 
         $this->assertSame(["{$this->word} Brand Alive"], \array_column($results, 'title'));
     }
@@ -285,7 +288,7 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
     {
         $this->product('Dot 1.5 Panel');
 
-        $image = $this->search($this->word)['success']['results'][0]['image'];
+        $image = $this->found($this->search($this->word)['success'])['results'][0]['image'];
 
         $this->assertSame("/images/shop/{$this->word}-brand/dot-1-5-panel/thumb/{$this->word}-brand-dot-1-5-panel.webp", $image);
     }
@@ -295,8 +298,8 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
         $id = $this->product('Qz', ['reference' => "QZ-{$this->tag}"]);
         $this->shopConfig['taxRatePercent'] = 20;
 
-        $two = \array_column($this->search('qz')['success']['results'], 'id');
-        $one = $this->search('q')['success']['results'];
+        $two = \array_column($this->found($this->search('qz')['success'])['results'], 'id');
+        $one = $this->found($this->search('q')['success'])['results'];
 
         $this->assertContains($id, $two);
         $this->assertSame([], $one);
@@ -322,7 +325,7 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
             $this->product("Item {$i}");
         }
 
-        $this->assertCount(10, $this->search($this->word)['success']['results']);
+        $this->assertCount(10, $this->found($this->search($this->word)['success'])['results']);
     }
 
     // ---- the result cache ---------------------------------------------------------
@@ -330,11 +333,11 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
     public function test_a_repeated_search_is_answered_from_the_cache_for_a_minute(): void
     {
         $id = $this->product('Cached', ['price_exc_tax' => 100]);
-        $first = $this->search($this->word)['success']['results'];
+        $first = $this->found($this->search($this->word)['success'])['results'];
         $this->db->prepare(sql: "UPDATE {$this->db->tablePrefix()}products SET price_exc_tax = 200 WHERE id = :id", bindings: [':id' => $id])->execute();
 
-        $second = $this->search($this->word)['success']['results'];
-        $upper = $this->search(\strtoupper($this->word))['success']['results'];
+        $second = $this->found($this->search($this->word)['success'])['results'];
+        $upper = $this->found($this->search(\strtoupper($this->word))['success'])['results'];
 
         $this->assertSame('120.00', $first[0]['price']);
         $this->assertSame('120.00', $second[0]['price'], 'the stored result is reused');
@@ -352,6 +355,6 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
                 $this->assertStringNotContainsString('.webp', (string) \file_get_contents($file), 'the cache holds the path without its extension');
             }
         }
-        $this->assertStringEndsWith('.webp', $this->search($this->word)['success']['results'][0]['image']);
+        $this->assertStringEndsWith('.webp', $this->found($this->search($this->word)['success'])['results'][0]['image']);
     }
 }

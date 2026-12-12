@@ -35,6 +35,7 @@ class PaymentSettingsViewTest extends TestCase
 
         $warning = PaymentSettingsView::readinessWarning('paypal', $external);
 
+        $this->assertNotNull($warning);
         $this->assertStringContainsString('<strong>Pay&lt;Pal&gt;</strong>', $warning, 'the label is escaped');
         $this->assertStringContainsString('not ready', $warning);
     }
