@@ -57,11 +57,11 @@ class ShopOrderServiceTest extends ShopDatabaseTestCase
             userAgent: 'PHPUnit',
         );
 
-        $this->assertStringStartsWith(prefix: 'ORD-', string: $order['order_ref']);
+        $this->assertStringStartsWith('ORD-', $order['order_ref']);
 
         $stored = $this->orders->getOrder($order['id']);
-        $this->assertSame(expected: 'pending', actual: $stored['status']);
-        $this->assertCount(expectedCount: 1, haystack: $stored['items']);
+        $this->assertSame('pending', $stored['status']);
+        $this->assertCount(1, $stored['items']);
     }
 
     public function test_a_product_discontinued_after_it_was_added_cannot_be_ordered(): void
@@ -113,10 +113,10 @@ class ShopOrderServiceTest extends ShopDatabaseTestCase
         $invoiceNumber = $this->orders->markPaid(orderId: $orderId, captureRef: 'CAP-STORE', payerEmail: 'payer@example.com');
 
         $stored = $this->orders->getOrder($orderId);
-        $this->assertSame(expected: 'paid', actual: $stored['status']);
-        $this->assertSame(expected: $invoiceNumber, actual: (int)$stored['invoice_number']);
-        $this->assertSame(expected: 'CAP-STORE', actual: $stored['payment_capture_ref']);
-        $this->assertSame(expected: 'payer@example.com', actual: $stored['payment_payer_email']);
+        $this->assertSame('paid', $stored['status']);
+        $this->assertSame($invoiceNumber, (int)$stored['invoice_number']);
+        $this->assertSame('CAP-STORE', $stored['payment_capture_ref']);
+        $this->assertSame('payer@example.com', $stored['payment_payer_email']);
     }
 
     public function test_how_the_customer_paid_is_stored_with_the_payment(): void
@@ -127,7 +127,7 @@ class ShopOrderServiceTest extends ShopDatabaseTestCase
         $this->orders->markPaid(orderId: $withMethod, captureRef: 'CAP-M', payerEmail: null, paymentMethod: 'PayPal account');
         $this->orders->markPaid(orderId: $without, captureRef: 'CAP-N', payerEmail: null);
 
-        $this->assertSame(expected: 'PayPal account', actual: $this->orders->getOrder($withMethod)['payment_method']);
+        $this->assertSame('PayPal account', $this->orders->getOrder($withMethod)['payment_method']);
         $this->assertNull($this->orders->getOrder($without)['payment_method']);
     }
 
@@ -136,6 +136,6 @@ class ShopOrderServiceTest extends ShopDatabaseTestCase
         $first = $this->orders->markPaid(orderId: $this->pendingOrderId(), captureRef: 'CAP-A', payerEmail: null);
         $second = $this->orders->markPaid(orderId: $this->pendingOrderId(), captureRef: 'CAP-B', payerEmail: null);
 
-        $this->assertSame(expected: $first + 1, actual: $second);
+        $this->assertSame($first + 1, $second);
     }
 }

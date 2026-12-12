@@ -123,7 +123,7 @@ class CheckoutStockGuardHooksTest extends ShopDatabaseTestCase
         $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 2);
 
         $payloads = FakeStockGuard::payloads('basket.line.check');
-        $this->assertCount(expectedCount: 1, haystack: $payloads);
+        $this->assertCount(1, $payloads);
         $this->assertSame('add', $payloads[0]['action']);
         $this->assertSame($basketId, $payloads[0]['basketId']);
         $this->assertSame($this->productId, $payloads[0]['productId']);
@@ -194,7 +194,7 @@ class CheckoutStockGuardHooksTest extends ShopDatabaseTestCase
         $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1);
 
         $otherLines = FakeStockGuard::payloads('basket.line.check')[0]['otherLines'];
-        $this->assertCount(expectedCount: 1, haystack: $otherLines);
+        $this->assertCount(1, $otherLines);
         $this->assertSame($other, $otherLines[0]['product_id']);
         $this->assertSame(4, $otherLines[0]['quantity']);
         $this->assertSame([], $otherLines[0]['parts']);
@@ -258,10 +258,10 @@ class CheckoutStockGuardHooksTest extends ShopDatabaseTestCase
         $this->orders->createPendingOrder(basketId: $basketId, customer: $this->customer(), ipAddress: '127.0.0.1', userAgent: 'PHPUnit');
 
         $payloads = FakeStockGuard::payloads('order.check');
-        $this->assertCount(expectedCount: 1, haystack: $payloads);
+        $this->assertCount(1, $payloads);
         $this->assertSame($basketId, $payloads[0]['basketId']);
         $lines = $payloads[0]['lines'];
-        $this->assertCount(expectedCount: 2, haystack: $lines);
+        $this->assertCount(2, $lines);
         $this->assertSame($this->productId, $lines[0]['product_id']);
         $this->assertSame(2, $lines[0]['quantity']);
         $this->assertSame([['product_id' => $battery, 'option_value_id' => $valueId, 'quantity' => 1]], $lines[0]['parts']);

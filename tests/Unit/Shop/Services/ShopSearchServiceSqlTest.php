@@ -40,15 +40,15 @@ final class ShopSearchServiceSqlTest extends TestCase
             args: ['P.model_name', $scores, 1.0, 5]
         );
 
-        $this->assertCount(expectedCount: 4, haystack: $result);
-        $this->assertStringContainsString(needle: 'P.model_name = :exact5', haystack: $result[0]);
-        $this->assertStringContainsString(needle: 'THEN 100', haystack: $result[0]);
-        $this->assertStringContainsString(needle: 'P.model_name LIKE :starts5', haystack: $result[1]);
-        $this->assertStringContainsString(needle: 'THEN 50', haystack: $result[1]);
-        $this->assertStringContainsString(needle: 'P.model_name LIKE :word5', haystack: $result[2]);
-        $this->assertStringContainsString(needle: 'THEN 30', haystack: $result[2]);
-        $this->assertStringContainsString(needle: 'P.model_name LIKE :search5', haystack: $result[3]);
-        $this->assertStringContainsString(needle: 'THEN 10', haystack: $result[3]);
+        $this->assertCount(4, $result);
+        $this->assertStringContainsString('P.model_name = :exact5', $result[0]);
+        $this->assertStringContainsString('THEN 100', $result[0]);
+        $this->assertStringContainsString('P.model_name LIKE :starts5', $result[1]);
+        $this->assertStringContainsString('THEN 50', $result[1]);
+        $this->assertStringContainsString('P.model_name LIKE :word5', $result[2]);
+        $this->assertStringContainsString('THEN 30', $result[2]);
+        $this->assertStringContainsString('P.model_name LIKE :search5', $result[3]);
+        $this->assertStringContainsString('THEN 10', $result[3]);
     }
 
     public function test_buildRelevanceExpressions_applies_multiplier_for_synonyms(): void
@@ -59,10 +59,10 @@ final class ShopSearchServiceSqlTest extends TestCase
             args: ['P.model_name', $scores, 0.5, 0]
         );
 
-        $this->assertStringContainsString(needle: 'THEN 50', haystack: $result[0]);
-        $this->assertStringContainsString(needle: 'THEN 25', haystack: $result[1]);
-        $this->assertStringContainsString(needle: 'THEN 15', haystack: $result[2]);
-        $this->assertStringContainsString(needle: 'THEN 5', haystack: $result[3]);
+        $this->assertStringContainsString('THEN 50', $result[0]);
+        $this->assertStringContainsString('THEN 25', $result[1]);
+        $this->assertStringContainsString('THEN 15', $result[2]);
+        $this->assertStringContainsString('THEN 5', $result[3]);
     }
 
     public function test_buildRelevanceExpressions_skips_zero_scored_fields(): void
@@ -73,11 +73,11 @@ final class ShopSearchServiceSqlTest extends TestCase
             args: ['P.features', $scores, 1.0, 0]
         );
 
-        $this->assertCount(expectedCount: 2, haystack: $result);
-        $this->assertStringContainsString(needle: 'P.features LIKE :word0', haystack: $result[0]);
-        $this->assertStringContainsString(needle: 'THEN 15', haystack: $result[0]);
-        $this->assertStringContainsString(needle: 'P.features LIKE :search0', haystack: $result[1]);
-        $this->assertStringContainsString(needle: 'THEN 3', haystack: $result[1]);
+        $this->assertCount(2, $result);
+        $this->assertStringContainsString('P.features LIKE :word0', $result[0]);
+        $this->assertStringContainsString('THEN 15', $result[0]);
+        $this->assertStringContainsString('P.features LIKE :search0', $result[1]);
+        $this->assertStringContainsString('THEN 3', $result[1]);
     }
 
     // ============================================================
@@ -92,13 +92,13 @@ final class ShopSearchServiceSqlTest extends TestCase
         );
 
         $whereParts = $result['where'];
-        $this->assertCount(expectedCount: 6, haystack: $whereParts);
-        $this->assertContains(needle: 'PB.name LIKE :search0', haystack: $whereParts);
-        $this->assertContains(needle: 'P.model_name LIKE :search0', haystack: $whereParts);
-        $this->assertContains(needle: 'P.reference LIKE :search0', haystack: $whereParts);
-        $this->assertContains(needle: 'P.barcode LIKE :search0', haystack: $whereParts);
-        $this->assertContains(needle: 'P.features LIKE :search0', haystack: $whereParts);
-        $this->assertContains(needle: 'P.descr LIKE :search0', haystack: $whereParts);
+        $this->assertCount(6, $whereParts);
+        $this->assertContains('PB.name LIKE :search0', $whereParts);
+        $this->assertContains('P.model_name LIKE :search0', $whereParts);
+        $this->assertContains('P.reference LIKE :search0', $whereParts);
+        $this->assertContains('P.barcode LIKE :search0', $whereParts);
+        $this->assertContains('P.features LIKE :search0', $whereParts);
+        $this->assertContains('P.descr LIKE :search0', $whereParts);
     }
 
     public function test_buildWordQueryParts_creates_four_binding_types_per_word(): void
@@ -109,11 +109,11 @@ final class ShopSearchServiceSqlTest extends TestCase
         );
 
         $bindings = $result['bindings'];
-        $this->assertCount(expectedCount: 4, haystack: $bindings);
-        $this->assertSame(expected: 'panel', actual: $bindings[':exact3']);
-        $this->assertSame(expected: 'panel%', actual: $bindings[':starts3']);
-        $this->assertSame(expected: '% panel%', actual: $bindings[':word3']);
-        $this->assertSame(expected: '%panel%', actual: $bindings[':search3']);
+        $this->assertCount(4, $bindings);
+        $this->assertSame('panel', $bindings[':exact3']);
+        $this->assertSame('panel%', $bindings[':starts3']);
+        $this->assertSame('% panel%', $bindings[':word3']);
+        $this->assertSame('%panel%', $bindings[':search3']);
     }
 
     public function test_buildWordQueryParts_synonym_uses_half_multiplier(): void
@@ -125,7 +125,7 @@ final class ShopSearchServiceSqlTest extends TestCase
 
         $relevanceParts = $result['relevance'];
         $firstExpression = $relevanceParts[0];
-        $this->assertStringContainsString(needle: 'THEN 50', haystack: $firstExpression);
+        $this->assertStringContainsString('THEN 50', $firstExpression);
     }
 
     // ============================================================
@@ -140,7 +140,7 @@ final class ShopSearchServiceSqlTest extends TestCase
         );
 
         $expected = '/shop/tesla-power/model-x/thumb/tesla-power-model-x';
-        $this->assertSame(expected: $expected, actual: $result);
+        $this->assertSame($expected, $result);
     }
 
     public function test_buildImagePath_matches_the_product_page_slug(): void
@@ -151,7 +151,7 @@ final class ShopSearchServiceSqlTest extends TestCase
         );
 
         $expected = '/shop/renogy/rng-100d-30-test/thumb/renogy-rng-100d-30-test';
-        $this->assertSame(expected: $expected, actual: $result);
+        $this->assertSame($expected, $result);
     }
 
     public function test_buildImagePath_trims_whitespace(): void
@@ -162,7 +162,7 @@ final class ShopSearchServiceSqlTest extends TestCase
         );
 
         $expected = '/shop/tesla/model-s/thumb/tesla-model-s';
-        $this->assertSame(expected: $expected, actual: $result);
+        $this->assertSame($expected, $result);
     }
 
     // ============================================================
@@ -176,7 +176,7 @@ final class ShopSearchServiceSqlTest extends TestCase
             args: [100.00, 1.2]
         );
 
-        $this->assertSame(expected: '120.00', actual: $result);
+        $this->assertSame('120.00', $result);
     }
 
     public function test_formatPrice_uses_dot_separator(): void
@@ -186,8 +186,8 @@ final class ShopSearchServiceSqlTest extends TestCase
             args: [1234.56, 1.2]
         );
 
-        $this->assertSame(expected: '1481.47', actual: $result);
-        $this->assertStringNotContainsString(needle: ',', haystack: $result);
+        $this->assertSame('1481.47', $result);
+        $this->assertStringNotContainsString(',', $result);
     }
 
     public function test_formatPrice_handles_zero_price(): void
@@ -197,6 +197,6 @@ final class ShopSearchServiceSqlTest extends TestCase
             args: [0.0, 1.2]
         );
 
-        $this->assertSame(expected: '0.00', actual: $result);
+        $this->assertSame('0.00', $result);
     }
 }

@@ -34,7 +34,7 @@ class AdminShopOptionsDefaultLinkTest extends ShopDatabaseTestCase
     private function onlyType(int $productId): array
     {
         $types = $this->options->getProductOptions($productId);
-        $this->assertCount(expectedCount: 1, haystack: $types);
+        $this->assertCount(1, $types);
 
         return $types[0];
     }

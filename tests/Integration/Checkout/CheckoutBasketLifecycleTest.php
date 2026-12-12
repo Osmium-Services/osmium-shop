@@ -93,7 +93,7 @@ class CheckoutBasketLifecycleTest extends ShopDatabaseTestCase
         $this->assertTrue($converted);
         $this->assertNotSame($old, $new);
         $this->assertSame([], $this->baskets->getLines($new)['lines']);
-        $this->assertCount(expectedCount: 1, haystack: $this->baskets->getLines($old)['lines']); // The order's lines survive conversion
+        $this->assertCount(1, $this->baskets->getLines($old)['lines']); // The order's lines survive conversion
     }
 
     public function test_mark_converted_is_false_when_the_session_has_no_active_basket(): void
@@ -279,7 +279,7 @@ class CheckoutBasketLifecycleTest extends ShopDatabaseTestCase
         $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, optionValueIds: [$premium]);
 
         $lines = $this->baskets->getLines($basketId)['lines'];
-        $this->assertCount(expectedCount: 2, haystack: $lines, message: 'The premium unit was merged into the plain line and priced at the plain price');
+        $this->assertCount(2, $lines, 'The premium unit was merged into the plain line and priced at the plain price');
     }
 
     public function test_a_blank_option_label_merges_with_a_line_that_has_none(): void
@@ -290,7 +290,7 @@ class CheckoutBasketLifecycleTest extends ShopDatabaseTestCase
         $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, productOptions: '');
 
         $lines = $this->baskets->getLines($basketId)['lines'];
-        $this->assertCount(expectedCount: 1, haystack: $lines);
+        $this->assertCount(1, $lines);
         $this->assertSame(2, (int) $lines[0]['quantity']);
     }
 
@@ -303,7 +303,7 @@ class CheckoutBasketLifecycleTest extends ShopDatabaseTestCase
         $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 2, optionValueIds: [$premium]);
 
         $lines = $this->baskets->getLines($basketId)['lines'];
-        $this->assertCount(expectedCount: 1, haystack: $lines);
+        $this->assertCount(1, $lines);
         $this->assertSame(3, (int) $lines[0]['quantity']);
         $this->assertEqualsWithDelta(140.00, $lines[0]['unit_price_exc_tax'], 0.001);
     }
@@ -349,7 +349,7 @@ class CheckoutBasketLifecycleTest extends ShopDatabaseTestCase
         $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, optionValueIds: [$one]);
         $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, optionValueIds: [$two]);
 
-        $this->assertCount(expectedCount: 2, haystack: $this->baskets->getLines($basketId)['lines'], message: 'Two different option rows were merged because their label text matched, so one row\'s linked product would be lost');
+        $this->assertCount(2, $this->baskets->getLines($basketId)['lines'], 'Two different option rows were merged because their label text matched, so one row\'s linked product would be lost');
     }
 
     public function test_the_order_the_options_are_chosen_in_does_not_split_a_line(): void
@@ -362,7 +362,7 @@ class CheckoutBasketLifecycleTest extends ShopDatabaseTestCase
         $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, optionValueIds: [$second, $first]);
 
         $lines = $this->baskets->getLines($basketId)['lines'];
-        $this->assertCount(expectedCount: 1, haystack: $lines);
+        $this->assertCount(1, $lines);
         $this->assertSame(2, (int) $lines[0]['quantity']);
     }
 }

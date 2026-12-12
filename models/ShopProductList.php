@@ -84,7 +84,7 @@ class ShopProductList
     private static function categorySorts(string $pairs): array
     {
         $sorts = [];
-        foreach (\array_filter(\explode(',', $pairs), 'strlen') as $pair) {
+        foreach (\array_filter(\explode(',', $pairs), static fn(string $part): bool => $part !== '') as $pair) {
             [$id, $sort] = \array_pad(\explode(':', $pair, 2), 2, '9999');
             $sorts[(int) $id] = (int) $sort;
         }
@@ -101,7 +101,7 @@ class ShopProductList
     private static function allCategories(string $ids, array $map): array
     {
         $found = [];
-        foreach (\array_filter(\explode(',', $ids), 'strlen') as $id) {
+        foreach (\array_filter(\explode(',', $ids), static fn(string $part): bool => $part !== '') as $id) {
             $category = ShopProductFiles::category((int) $id, $map);
             if ($category !== null) $found[] = $category;
         }

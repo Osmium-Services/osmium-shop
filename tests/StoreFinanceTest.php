@@ -37,11 +37,11 @@ class StoreFinanceTest extends TestCase
     {
         $finance = $this->uk();
 
-        $this->assertSame(expected: 'GBP', actual: $finance->currencyCode());
-        $this->assertSame(expected: '£', actual: $finance->currencySign());
-        $this->assertSame(expected: 'VAT', actual: $finance->taxName());
-        $this->assertSame(expected: 20.0, actual: $finance->taxRatePercent());
-        $this->assertSame(expected: 'GB', actual: $finance->country());
+        $this->assertSame('GBP', $finance->currencyCode());
+        $this->assertSame('£', $finance->currencySign());
+        $this->assertSame('VAT', $finance->taxName());
+        $this->assertSame(20.0, $finance->taxRatePercent());
+        $this->assertSame('GB', $finance->country());
     }
 
     public function test_from_config_reads_the_shop_block(): void
@@ -54,25 +54,25 @@ class StoreFinanceTest extends TestCase
             'country' => 'de',
         ]);
 
-        $this->assertSame(expected: 'EUR', actual: $finance->currencyCode()); // Normalised to upper case
-        $this->assertSame(expected: '€', actual: $finance->currencySign());
-        $this->assertSame(expected: 'MwSt', actual: $finance->taxName());
-        $this->assertSame(expected: 19.0, actual: $finance->taxRatePercent()); // Config stores it as a string
-        $this->assertSame(expected: 'DE', actual: $finance->country());
+        $this->assertSame('EUR', $finance->currencyCode()); // Normalised to upper case
+        $this->assertSame('€', $finance->currencySign());
+        $this->assertSame('MwSt', $finance->taxName());
+        $this->assertSame(19.0, $finance->taxRatePercent()); // Config stores it as a string
+        $this->assertSame('DE', $finance->country());
     }
 
     public function test_from_config_accepts_an_array_and_a_numeric_rate(): void
     {
         $finance = StoreFinance::fromConfig($this->validConfig(['taxRatePercent' => 5]));
 
-        $this->assertSame(expected: 5.0, actual: $finance->taxRatePercent());
+        $this->assertSame(5.0, $finance->taxRatePercent());
     }
 
     public function test_a_zero_tax_rate_is_valid(): void
     {
         $finance = StoreFinance::fromConfig($this->validConfig(['taxRatePercent' => '0']));
 
-        $this->assertSame(expected: 0.0, actual: $finance->taxRatePercent());
+        $this->assertSame(0.0, $finance->taxRatePercent());
     }
 
     /** @dataProvider requiredKeys */
@@ -142,32 +142,32 @@ class StoreFinanceTest extends TestCase
     {
         $finance = $this->uk();
 
-        $this->assertSame(expected: '£12.50', actual: $finance->format(12.5));
-        $this->assertSame(expected: '£0.00', actual: $finance->format(0.0));
-        $this->assertSame(expected: '£1,234.57', actual: $finance->format(1234.567));
+        $this->assertSame('£12.50', $finance->format(12.5));
+        $this->assertSame('£0.00', $finance->format(0.0));
+        $this->assertSame('£1,234.57', $finance->format(1234.567));
     }
 
     public function test_format_puts_the_minus_before_the_symbol(): void
     {
-        $this->assertSame(expected: '-£1.20', actual: $this->uk()->format(-1.2));
+        $this->assertSame('-£1.20', $this->uk()->format(-1.2));
     }
 
     public function test_format_does_not_show_negative_zero(): void
     {
-        $this->assertSame(expected: '£0.00', actual: $this->uk()->format(-0.001));
+        $this->assertSame('£0.00', $this->uk()->format(-0.001));
     }
 
     public function test_format_in_currency_uses_the_symbol_for_the_store_currency(): void
     {
         $finance = $this->uk();
 
-        $this->assertSame(expected: '£12.50', actual: $finance->formatInCurrency(amount: 12.5, currencyCode: 'GBP'));
-        $this->assertSame(expected: '£12.50', actual: $finance->formatInCurrency(amount: 12.5, currencyCode: 'gbp'));
+        $this->assertSame('£12.50', $finance->formatInCurrency(amount: 12.5, currencyCode: 'GBP'));
+        $this->assertSame('£12.50', $finance->formatInCurrency(amount: 12.5, currencyCode: 'gbp'));
     }
 
     public function test_format_in_currency_shows_the_code_for_any_other_currency(): void
     {
         // An old order must not pick up the store's symbol if the store currency has since changed
-        $this->assertSame(expected: 'EUR 12.50', actual: $this->uk()->formatInCurrency(amount: 12.5, currencyCode: 'EUR'));
+        $this->assertSame('EUR 12.50', $this->uk()->formatInCurrency(amount: 12.5, currencyCode: 'EUR'));
     }
 }
