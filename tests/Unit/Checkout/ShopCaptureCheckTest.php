@@ -15,11 +15,18 @@ require_once __DIR__ . '/../../../models/ShopCaptureCheck.php';
  */
 class ShopCaptureCheckTest extends TestCase
 {
+    /**
+     * @return array<string, mixed>
+     */
     private function order(string $total = '245.99', string $currency = 'GBP'): array
     {
         return ['total_inc_tax' => $total, 'currency' => $currency];
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function payment(array $overrides = []): array
     {
         return $overrides + ['amount' => 245.99, 'currency' => 'GBP', 'status' => 'completed'];

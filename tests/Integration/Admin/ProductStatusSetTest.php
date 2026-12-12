@@ -28,6 +28,9 @@ class ProductStatusSetTest extends ShopDatabaseTestCase
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function makeStatus(bool $restocking, bool $enabled = true): array
     {
         $prefix = $this->db->tablePrefix();
@@ -40,6 +43,9 @@ class ProductStatusSetTest extends ShopDatabaseTestCase
         return ['id' => (int) $this->db->lastInsertId(), 'label' => $label];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function call(int $productId, string $name, int $statusId, string $label): array
     {
         $osmium = (object) ['config' => (object) ['site' => (object) ['urlTrailingSlash' => false]]];
@@ -48,11 +54,18 @@ class ProductStatusSetTest extends ShopDatabaseTestCase
         return ['dataSource' => $this->db, 'osmium' => $osmium, 'arguments' => $arguments, 'actor' => 'Tester via MCP'];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function row(int $id): array
     {
         return $this->db->prepare(sql: "SELECT * FROM {$this->db->tablePrefix()}products WHERE id = :id", bindings: [':id' => $id])->single();
     }
 
+    /**
+     * @param array<string, mixed> $status
+     * @return array<string, mixed>
+     */
     private function set(int $productId, array $status): array
     {
         $name = \trim((string) $this->db->prepare(

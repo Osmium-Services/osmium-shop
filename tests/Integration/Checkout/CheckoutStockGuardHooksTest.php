@@ -285,6 +285,9 @@ class CheckoutStockGuardHooksTest extends ShopDatabaseTestCase
         $this->assertSame($ordersBefore, $this->orderTotal());
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function customer(): array
     {
         return [

@@ -41,11 +41,11 @@ class ShopOrderService
      * Create a pending order from a basket.
      *
      * @param int $basketId Basket to convert
-     * @param array $customer Validated customer and address fields
+     * @param array<string, mixed> $customer Validated customer and address fields
      * @param string|null $ipAddress Client IP, stored for fraud questions later
      * @param string|null $userAgent Browser user agent
      * @param string|null $couponCode Coupon code applied on the basket, if any
-     * @return array{id: int, order_ref: string, totals: array}
+     * @return array{id: int, order_ref: string, totals: array<string, mixed>}
      * @throws ShopOrderException When the basket or the delivery destination
      *                            makes an order impossible, or a coupon has
      *                            already been used the maximum number of
@@ -236,7 +236,7 @@ class ShopOrderService
      * The webhook knows the provider's ids and nothing about ours.
      *
      * @param string $paymentOrderRef The provider's order id
-     * @return array|null The order, or null when it is not ours
+     * @return array<string, mixed>|null The order, or null when it is not ours
      */
     public function findByPaymentReference(string $paymentOrderRef): ?array
     {
@@ -247,7 +247,7 @@ class ShopOrderService
      * Load an order with its line items.
      *
      * @param int $orderId Order to load
-     * @return array|null Order with an 'items' key, or null when not found
+     * @return array<string, mixed>|null Order with an 'items' key, or null when not found
      */
     public function getOrder(int $orderId): ?array
     {
@@ -289,7 +289,7 @@ class ShopOrderService
     /**
      * Refuse to create an order we cannot price delivery for.
      *
-     * @param array $totals Output of ShopTotalsService::calculate()
+     * @param array<string, mixed> $totals Output of ShopTotalsService::calculate()
      */
     private function assertDeliverable(array $totals): void
     {
@@ -308,6 +308,8 @@ class ShopOrderService
      * resolved (ShopDiscountService::activeCouponByCode), before the
      * customer's email was even known. This is the per-customer half of that
      * check, only possible here once the checkout form supplies an email.
+     *
+     * @param array<string, mixed> $totals
      */
     private function assertCouponNotExhaustedByCustomer(array $totals, string $customerEmail): void
     {
@@ -373,6 +375,10 @@ class ShopOrderService
         }
     }
 
+    /**
+     * @param array<string, mixed> $customer
+     * @param array<string, mixed> $totals
+     */
     private function insertOrder(
         int $basketId,
         array $customer,
@@ -425,7 +431,11 @@ class ShopOrderService
         $this->orders->setRef($orderId, $orderRef);
     }
 
-    /** Freeze the products this line takes stock from, so a later edit to an option never rewrites an old order. */
+    /**
+     * Freeze the products this line takes stock from, so a later edit to an option never rewrites an old order.
+     *
+     * @param array<string, mixed> $line
+     */
     private function insertOrderItemParts(int $itemId, array $line): void
     {
         $parts = $this->basket->partsForLine(
@@ -443,6 +453,9 @@ class ShopOrderService
         }
     }
 
+    /**
+     * @param array<string, mixed> $line
+     */
     private function insertOrderItem(int $orderId, array $line): int
     {
         return $this->orders->insertItem([
@@ -463,7 +476,11 @@ class ShopOrderService
         ]);
     }
 
-    /** Everything the line's discount took off it, before VAT. */
+    /**
+     * Everything the line's discount took off it, before VAT.
+     *
+     * @param array<string, mixed> $line
+     */
     private function lineDiscountAmount(array $line): float
     {
         $perUnit = (float)($line['unit_price_before_discount_exc_tax'] ?? $line['unit_price_exc_tax']) - (float)$line['unit_price_exc_tax'];
@@ -471,6 +488,9 @@ class ShopOrderService
         return \round($perUnit * (int)$line['quantity'], 2);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function value(array $input, string $key): string
     {
         return \trim((string)($input[$key] ?? ''));

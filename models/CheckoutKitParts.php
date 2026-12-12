@@ -76,7 +76,10 @@ class CheckoutKitParts
         return $grouped;
     }
 
-    /** @param array<int> $triggerValueIds @param array<int> $chosenIds */
+    /**
+     * @param array<int> $triggerValueIds
+     * @param array<int> $chosenIds
+     */
     private function typeApplies(array $triggerValueIds, array $chosenIds): bool
     {
         $alwaysShown = $triggerValueIds === [];

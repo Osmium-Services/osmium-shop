@@ -14,6 +14,10 @@ require_once 'app/services/osmium-shop/models/DiscountListView.php';
  */
 class DiscountListViewTest extends TestCase
 {
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function discount(array $overrides = []): array
     {
         return $overrides + [

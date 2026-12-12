@@ -16,6 +16,9 @@ require_once __DIR__ . '/../../../../modules/shop/services/ShopProductDiscounts.
  */
 final class ShopProductDiscountsTest extends TestCase
 {
+    /**
+     * @return array<string, mixed>
+     */
     private function percent(float $value = 15.0): array
     {
         return ['id' => 7, 'name' => 'Spring bolts', 'value_type' => 'percent', 'value' => $value];

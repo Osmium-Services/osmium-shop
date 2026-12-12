@@ -99,8 +99,9 @@ class TechspecParser
     }
 
     /**
-     * @param array{section: ?string, specs: array, notes: array} $section
+     * @param array{section: ?string, specs: array<int, array{key: string, label: string, value: string}>, notes: array<int, string>} $section
      * @param array<int, DOMElement> $cells
+     * @return array{section: ?string, specs: array<int, array{key: string, label: string, value: string}>, notes: array<int, string>}
      */
     private function addRow(array $section, array $cells): array
     {
@@ -158,6 +159,9 @@ class TechspecParser
         return \trim($ascii, '_');
     }
 
+    /**
+     * @return array{section: ?string, specs: array<int, array{key: string, label: string, value: string}>, notes: array<int, string>}
+     */
     private function newSection(?string $label): array
     {
         return ['section' => $label, 'specs' => [], 'notes' => []];
@@ -167,6 +171,10 @@ class TechspecParser
      * Sections with no rows at all are dropped - an editor artefact, not content.
      * The leading unlabelled section only survives if the table opened with rows
      * before its first heading.
+     *
+     * @param array<int, array<string, mixed>> $sections
+     * @param array{section: ?string, specs: array<int, array{key: string, label: string, value: string}>, notes: array<int, string>} $section
+     * @return array<int, array<string, mixed>>
      */
     private function pushSection(array $sections, array $section): array
     {

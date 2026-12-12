@@ -17,6 +17,10 @@ final class ShopProductCardTest extends TestCase
 {
     private const NOW = 1790000000; // 2026-09-21
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function row(array $overrides = []): array
     {
         return $overrides + [
@@ -36,6 +40,10 @@ final class ShopProductCardTest extends TestCase
         ];
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function card(array $overrides = [], float $rate = 20.0): array
     {
         return ShopProductCard::fromRow(productData: $this->row($overrides), productId: 7, taxRatePercent: $rate, now: self::NOW);

@@ -51,6 +51,9 @@ class ShopProductOptionDefaultLinkTest extends ShopDatabaseTestCase
         )->execute();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function onlyType(): array
     {
         $types = $this->service->buildOptionTypes($this->options->getAllOptionsForProduct($this->kitId), '£');

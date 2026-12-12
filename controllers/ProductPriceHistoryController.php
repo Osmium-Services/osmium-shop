@@ -150,11 +150,17 @@ class ProductPriceHistoryController extends AdminController
     // INDEX ROUTE HELPERS
     // =====================================================================
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     private function loadImportBatches(int $productId): array
     {
         return $this->admin->model->productPriceHistory->getImportBatches($productId);
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     private function loadManualChanges(int $productId): array
     {
         return $this->admin->model->productPriceHistory->getManualChanges($productId);
@@ -174,6 +180,8 @@ class ProductPriceHistoryController extends AdminController
     /**
      * A batch's exact changed_at, from the list's row id (its unix time). Looked up among the live batches so the
      * timestamp is the stored one, whatever the timezone rounding.
+     *
+     * @param array<string, mixed> $input
      */
     private function batchTimestamp(array $input): string
     {
@@ -189,6 +197,9 @@ class ProductPriceHistoryController extends AdminController
         return ''; // Never reached: jsonError ends the request
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionGetItems(array $input): void
     {
         $timestamp = $this->batchTimestamp($input);
@@ -201,6 +212,9 @@ class ProductPriceHistoryController extends AdminController
         $this->admin->jsonSuccess(['success' => true, 'items' => \array_map($this->formatDetail(...), \array_values($details))]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionUndoBatch(array $input): void
     {
         $timestamp = $this->batchTimestamp($input);
@@ -231,6 +245,9 @@ class ProductPriceHistoryController extends AdminController
         $this->admin->jsonSuccess(['success' => true, 'reverted' => $revertedCount]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionGetProductHistory(array $input): void
     {
         $productId = $input['product_id'] ?? null;
@@ -240,6 +257,9 @@ class ProductPriceHistoryController extends AdminController
         $this->admin->jsonSuccess(['success' => true, 'history' => $history]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionUndoManual(array $input): void
     {
         $id = (int)($input['id'] ?? 0);
@@ -266,11 +286,18 @@ class ProductPriceHistoryController extends AdminController
     // HELPERS
     // =====================================================================
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     private function getBatchRecords(string $timestamp): array
     {
         return $this->admin->model->productPriceHistory->getBatch($timestamp);
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $records
+     * @return array<int, array<string, mixed>>
+     */
     private function checkForNewerChanges(array $records, string $timestamp): array
     {
         $productIds = \array_column(array: $records, column_key: 'product_id');
@@ -282,6 +309,9 @@ class ProductPriceHistoryController extends AdminController
         $this->admin->model->productPriceHistory->markBatchAsUndone($timestamp);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     private function getHistoryRecord(int $id): ?array
     {
         return $this->admin->model->productPriceHistory->getManualRecord($id);
@@ -297,6 +327,9 @@ class ProductPriceHistoryController extends AdminController
         $this->admin->model->productPriceHistory->markRecordAsUndone($id);
     }
 
+    /**
+     * @param array<string, mixed> $record
+     */
     private function revertProductPrice(array $record): void
     {
         $this->admin->model->product->revertPrice(
@@ -306,6 +339,9 @@ class ProductPriceHistoryController extends AdminController
         );
     }
 
+    /**
+     * @param array<string, mixed> $c
+     */
     private function buildProductName(array $c): string
     {
         $brand = $c['brand_name'] ?? '';
@@ -313,6 +349,9 @@ class ProductPriceHistoryController extends AdminController
         return \trim($brand . ' ' . $model);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function validateCsrf(array $input): void
     {
         $csrfValid = $this->admin->auth->validateCsrfJson($input);

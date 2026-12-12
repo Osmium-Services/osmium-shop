@@ -24,8 +24,8 @@ class ShopCaptureCheck
     private const AMOUNT_TOLERANCE = 0.005;
 
     /**
-     * @param array $order The stored order (total_inc_tax, currency)
-     * @param array $payment The provider's normalised answer (amount, currency, status)
+     * @param array<string, mixed> $order The stored order (total_inc_tax, currency)
+     * @param array<string, mixed> $payment The provider's normalised answer (amount, currency, status)
      * @return string One of the class constants
      */
     public static function outcome(array $order, array $payment): string
@@ -44,7 +44,12 @@ class ShopCaptureCheck
         return $completed ? self::COMPLETED : self::FAILED;
     }
 
-    /** True when the captured money is not the order's total in the order's currency. */
+    /**
+     * True when the captured money is not the order's total in the order's currency.
+     *
+     * @param array<string, mixed> $order The stored order (total_inc_tax, currency)
+     * @param array<string, mixed> $payment The provider's normalised answer (amount, currency, status)
+     */
     public static function amountOrCurrencyDiffers(array $order, array $payment): bool
     {
         $amountDiffers = \abs((float)($payment['amount'] ?? 0) - (float)($order['total_inc_tax'] ?? 0)) >= self::AMOUNT_TOLERANCE;

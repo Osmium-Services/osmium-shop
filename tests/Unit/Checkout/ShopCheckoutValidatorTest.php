@@ -37,6 +37,8 @@ class ShopCheckoutValidatorTest extends TestCase
     /**
      * A complete, valid submission. Individual tests override one field at a
      * time so each test isolates a single rule.
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
      */
     private function validInput(array $overrides = []): array
     {

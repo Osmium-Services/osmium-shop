@@ -40,6 +40,9 @@ class ProductCategoryAssignmentController extends AdminController
     // ACTION HANDLERS
     // =====================================================================
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionAdd(array $input): void
     {
         $productId = (int)($input['product_id'] ?? 0);
@@ -54,6 +57,9 @@ class ProductCategoryAssignmentController extends AdminController
         $this->admin->jsonSuccess(['success' => true]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionRemove(array $input): void
     {
         $productId = (int)($input['product_id'] ?? 0);
@@ -90,6 +96,9 @@ class ProductCategoryAssignmentController extends AdminController
         if ($notPost) $this->admin->jsonError('Method not allowed');
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function validateCsrf(array $input): void
     {
         $csrfValid = $this->admin->auth->validateCsrfJson($input);

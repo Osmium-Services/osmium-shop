@@ -66,6 +66,9 @@ class CheckoutKitPartsTest extends ShopDatabaseTestCase
         )->execute();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function part(int $productId, ?int $valueId): array
     {
         return ['product_id' => $productId, 'option_value_id' => $valueId, 'quantity' => 1];

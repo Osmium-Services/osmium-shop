@@ -17,6 +17,7 @@ use Osmium\Modules\Admin\Models\Product;
 class ShopSpecRebuild
 {
     /**
+     * @param array<string, mixed> $payload
      * @return array<string, string> the button: action, label, icon and the handler that runs it
      */
     public static function action(array $payload): array
@@ -61,6 +62,8 @@ class ShopSpecRebuild
     /**
      * A product whose techspec holds no parseable table - placeholder copy, or an empty editor - is written back as
      * NULL rather than an empty array, so the front end sees "nothing here" and falls back to rendering the HTML.
+     *
+     * @param array<int, array<string, mixed>> $sections
      */
     private static function encode(array $sections): ?string
     {
@@ -72,6 +75,11 @@ class ShopSpecRebuild
         return \json_encode($sections, $flags) ?: null;
     }
 
+    /**
+     * @param array<string, mixed> $counts
+     * @param array<int, array<string, mixed>> $sections
+     * @return array<string, mixed>
+     */
     private static function tally(array $counts, array $sections): array
     {
         $specCount = 0;

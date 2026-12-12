@@ -62,7 +62,10 @@ class ShopOrderServiceKitPartsTest extends ShopDatabaseTestCase
         return (int) $this->db->lastInsertId();
     }
 
-    /** @param array<int, array{product_id?: int, quantity: int, optionValueIds?: array<int>}> $lines */
+    /**
+     * @param array<int, array{product_id?: int, quantity: int, optionValueIds?: array<int>}> $lines
+     * @return array<string, mixed>
+     */
     private function orderFor(array $lines): array
     {
         $basketId = $this->baskets->getOrCreateBasket('kit-parts-' . \uniqid());
@@ -91,6 +94,9 @@ class ShopOrderServiceKitPartsTest extends ShopDatabaseTestCase
         return $this->orders->getOrder($created['id']);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function part(int $productId, ?int $valueId): array
     {
         return ['product_id' => $productId, 'option_value_id' => $valueId, 'quantity' => 1];

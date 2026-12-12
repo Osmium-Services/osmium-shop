@@ -19,16 +19,25 @@ class ProductFormData
     }
 
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function fetchBrands(): array
     {
         return $this->admin->model->brand->getActive();
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function fetchStatuses(): array
     {
         return $this->admin->model->status->getAll();
     }
 
+    /**
+     * @return list<array{id: mixed, label: mixed, path: string}>
+     */
     public function fetchCategoriesWithPaths(): array
     {
         $allCategoriesRaw = $this->admin->model->productCategory->getSimpleList();
@@ -42,6 +51,11 @@ class ProductFormData
         return $allCategories;
     }
 
+    /**
+     * @param array<string, mixed> $cat
+     * @param array<int|string, array<string, mixed>> $categoryLookup
+     * @return array{id: mixed, label: mixed, path: string}
+     */
     private function buildCategoryPath(array $cat, array $categoryLookup): array
     {
         $path = [];
@@ -53,6 +67,9 @@ class ProductFormData
         return ['id' => $cat['id'], 'label' => $cat['label'], 'path' => \implode(separator: ' › ', array: $path)];
     }
 
+    /**
+     * @return list<array{id: int, url: string, title: string}>
+     */
     public function fetchParentPages(): array
     {
         $productPageIds = $this->admin->model->product->getProductPageIds();
@@ -73,6 +90,9 @@ class ProductFormData
         return $parentPages;
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function fetchAllProducts(): array
     {
         $products = $this->admin->model->product->getAllWithBrand();
@@ -99,11 +119,17 @@ class ProductFormData
         return $thumbnailPath;
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function fetchProductCategories(int $productId): array
     {
         return $this->admin->model->productCategory->getByProduct($productId);
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     public function fetchProductPages(int $productId): array
     {
         $productPagesRaw = $this->admin->model->product->getPages($productId);
@@ -143,6 +169,10 @@ class ProductFormData
         return $productPages;
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $productPages
+     * @return array<string, mixed>|null
+     */
     public function findPrimaryProductPage(array $productPages): ?array
     {
         foreach ($productPages as $pp) {
@@ -152,16 +182,26 @@ class ProductFormData
         return null;
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function fetchProductsWithTechspec(): array
     {
         return $this->admin->model->product->getWithTechspec();
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function fetchProductsWithFaq(): array
     {
         return $this->admin->model->product->getWithFaq();
     }
 
+    /**
+     * @param \Osmium\Modules\Shop\Models\ShopProduct $product
+     * @return array<string, string|null>
+     */
     public function buildPdfPaths($product): array
     {
         $pdfPaths = [];
@@ -176,6 +216,10 @@ class ProductFormData
         return $pdfPaths;
     }
 
+    /**
+     * @param \Osmium\Modules\Shop\Models\ShopProduct $product
+     * @return array<string, string>
+     */
     public function buildImageUrls($product): array
     {
         $cacheBust = function (string $partial): string {
@@ -197,6 +241,9 @@ class ProductFormData
     /**
      * Which of the fixed gallery slots actually have an uploaded image, so
      * the option-value "linked image" picker only offers real choices.
+     *
+     * @param \Osmium\Modules\Shop\Models\ShopProduct $product
+     * @return array<string, bool>
      */
     public function buildAvailableImageSlots($product): array
     {
@@ -212,11 +259,18 @@ class ProductFormData
         return $available;
     }
 
+    /**
+     * @param \Osmium\Modules\Shop\Models\ShopProduct $product
+     * @return array{large: bool, medium: bool, thumb: bool, webp: bool, avif: bool}
+     */
     public function checkImageDerivations($product): array
     {
         return ProductImageFiles::derivations(brandPath: $product->brandPath, modelPath: $product->modelPath);
     }
 
+    /**
+     * @param array{large: bool, medium: bool, thumb: bool, webp: bool, avif: bool} $imageDerivations
+     */
     public function shouldShowRegenerateButton(array $imageDerivations): bool
     {
         $hasLarge = $imageDerivations['large'];
@@ -226,6 +280,10 @@ class ProductFormData
         return $hasLarge && ($missingSizes || $missingWebp || $missingAvif);
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $items
+     * @return array<string, mixed>|null
+     */
     public function findById(array $items, int $targetId, string $idKey = 'id'): ?array
     {
         foreach ($items as $item) {

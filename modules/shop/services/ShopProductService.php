@@ -25,9 +25,9 @@ class ShopProductService
      * Each option type contains values with price adjustments (premiums),
      * weights, and RRPs. Also generates CSV strings for JavaScript.
      *
-     * @param array $rawOptions Raw options from ShopProductOption model
+     * @param array<int, array<string, mixed>> $rawOptions Raw options from ShopProductOption model
      * @param string $currencySign Currency symbol (e.g., '£')
-     * @return array Structured option types with formatted values
+     * @return array<int, array<string, mixed>> Structured option types with formatted values
      */
     public function buildOptionTypes(array $rawOptions, string $currencySign): array
     {
@@ -50,7 +50,7 @@ class ShopProductService
     /**
      * Build JSON config for JavaScript price calculator.
      *
-     * @param array $optionTypes Processed option types from buildOptionTypes()
+     * @param array<int, array<string, mixed>> $optionTypes Processed option types from buildOptionTypes()
      * @return string JSON-encoded config
      */
     public function buildOptionTypesJson(array $optionTypes): string
@@ -75,8 +75,8 @@ class ShopProductService
      *
      * Maps new multi-level options to old single/sub option format.
      *
-     * @param array $optionTypes Processed option types
-     * @return array Legacy format arrays (options, suboptions)
+     * @param array<int, array<string, mixed>> $optionTypes Processed option types
+     * @return array<string, mixed> Legacy format arrays (options, suboptions)
      */
     public function buildLegacyOptions(array $optionTypes): array
     {
@@ -159,7 +159,7 @@ class ShopProductService
      *
      * @param int|null $kitId Kit product ID (null if no kit)
      * @param callable $loadProductFn Function to load product by ID
-     * @return array|null Kit product data or null
+     * @return array<string, mixed>|null Kit product data or null
      */
     public function loadKitProduct(?int $kitId, callable $loadProductFn): ?array
     {
@@ -222,7 +222,7 @@ class ShopProductService
      *
      * @param float $priceExcTax Selling price excluding tax
      * @param float $rrpExcTax RRP excluding tax
-     * @return array Savings amount and percentage
+     * @return array<string, mixed> Savings amount and percentage
      */
     public function calculateSavings(float $priceExcTax, float $rrpExcTax): array
     {
@@ -251,6 +251,10 @@ class ShopProductService
         return $priceExcTax * (1 + ($this->taxRatePercent / 100));
     }
 
+    /**
+     * @param array<string, mixed> $optionType
+     * @return array<string, mixed>
+     */
     private function processOptionType(array $optionType, int $index, string $currencySign): array
     {
         $typeData = [
@@ -302,6 +306,10 @@ class ShopProductService
         return $typeData;
     }
 
+    /**
+     * @param array<string, mixed> $value
+     * @return array<string, mixed>
+     */
     private function processOptionValue(array $value, string $currencySign): array
     {
         $priceIncTax = $this->addSalesTax((float)$value['option_premium']);
@@ -317,6 +325,10 @@ class ShopProductService
         return $value;
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $values
+     * @return array<int, array<string, mixed>>
+     */
     private function mapValuesForJson(array $values): array
     {
         return \array_map(

@@ -11,6 +11,9 @@ use Tests\Helpers\ShopDatabaseTestCase;
 
 class ShopDiscountServiceTest extends ShopDatabaseTestCase
 {
+    /**
+     * @param array<string, mixed> $overrides
+     */
     private function createDiscount(array $overrides = []): int
     {
         $defaults = [
@@ -83,6 +86,10 @@ class ShopDiscountServiceTest extends ShopDatabaseTestCase
         $this->db->insert(tableName: $this->db->tablePrefix() . $table, data: ['discount_id' => $discountId, $column => $id]);
     }
 
+    /**
+     * @param list<int> $productIds
+     * @return array<int|string, mixed>
+     */
     private function productDiscountsFor(array $productIds): array
     {
         return (new ShopDiscountService(new CheckoutDiscount($this->db, 'discounts')))->activeProductDiscounts($productIds);

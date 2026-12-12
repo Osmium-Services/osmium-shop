@@ -39,6 +39,9 @@ class ShopBrandPagesTest extends DatabaseTestCase
         $this->brandPages = new ShopBrandPages($this->brands, $pages, new Strings());
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function newBrand(string $name): array
     {
         $id = $this->brands->insert($name . ' ' . \uniqid(), null, null);

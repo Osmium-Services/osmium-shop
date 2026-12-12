@@ -12,6 +12,9 @@ require_once 'app/services/osmium-shop/models/ShopDashboardLinks.php';
 
 class ShopDashboardLinksTest extends TestCase
 {
+    /**
+     * @return array<string, mixed>
+     */
     private function osmium(string $delivery = ''): array
     {
         return ['osmium' => new class ($delivery) {

@@ -44,7 +44,7 @@ class ShopDiscountService
      * whichever is worth more.
      *
      * @param array<int> $productIds
-     * @return array<int, array>
+     * @return array<int, array<string, mixed>>
      */
     public function activeProductDiscounts(array $productIds): array
     {
@@ -77,6 +77,7 @@ class ShopDiscountService
      * separately once the customer's email is available (checkout).
      *
      * @param string|null $code Customer-entered code, null/blank means none applied
+     * @return array<string, mixed>|null
      */
     public function activeCouponByCode(?string $code): ?array
     {

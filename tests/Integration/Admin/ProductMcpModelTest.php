@@ -22,6 +22,9 @@ class ProductMcpModelTest extends ShopDatabaseTestCase
         $this->products = new Product($this->db, 'products');
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function row(int $id): array
     {
         $prefix = $this->db->tablePrefix();

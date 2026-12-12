@@ -44,6 +44,7 @@ class ProductsControllerActionTest extends ShopDatabaseTestCase
     private OsmiumAdminModel $model;
     private object $admin;
     private AdminAuth $auth;
+    /** @var array<string, mixed> */
     private array $savedServer;
     private string $savedDisplayErrors;
 
@@ -69,6 +70,7 @@ class ProductsControllerActionTest extends ShopDatabaseTestCase
             new RecordingAdminMailer(),
             new Password(),
         ) extends AdminAuth {
+            /** @var array<string, mixed> */
             public array $input = [];
 
             public function getJsonInput(): array
@@ -86,6 +88,7 @@ class ProductsControllerActionTest extends ShopDatabaseTestCase
         );
 
         $this->admin = new class ($this->model, $this->auth, $shop) extends OsmiumAdmin {
+            /** @var array<string, mixed> */
             public ?array $response = null;
 
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth, AdminShop $shop)
@@ -134,7 +137,10 @@ class ProductsControllerActionTest extends ShopDatabaseTestCase
         $_SESSION['admin_user_username'] = "{$role}-tester";
     }
 
-    /** @return array{ok: bool, body?: array, error?: string} */
+    /**
+     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @param array<string, mixed> $input
+     */
     private function call(array $input): array
     {
         $this->auth->input = $input + ['csrf_token' => 'good-token']; // @phpstan-ignore property.notFound (the anonymous subclass declares input)
@@ -164,6 +170,9 @@ class ProductsControllerActionTest extends ShopDatabaseTestCase
         return (int) $this->db->lastInsertId();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function stored(int $id): array
     {
         $table = $this->db->tablePrefix() . 'products';
@@ -171,6 +180,9 @@ class ProductsControllerActionTest extends ShopDatabaseTestCase
         return $this->db->prepare(sql: "SELECT * FROM {$table} WHERE id = :id", bindings: [':id' => $id])->single() ?: [];
     }
 
+    /**
+     * @return list<string>
+     */
     private function changelogFor(int $id): array
     {
         $table = $this->db->tablePrefix() . 'changelog';

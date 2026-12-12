@@ -33,6 +33,7 @@ class ProductPriceCsvTest extends ShopDatabaseTestCase
     private OsmiumAdminModel $model;
     private ProductPriceCsv $csv;
     private string $runTag;
+    /** @var list<string> */
     private array $tempFiles = [];
     private int $brandId;
 
@@ -81,6 +82,9 @@ class ProductPriceCsvTest extends ShopDatabaseTestCase
         parent::tearDown();
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     */
     private function product(array $overrides = []): int
     {
         $weight = $overrides['packed_weight'] ?? 0;
@@ -94,6 +98,9 @@ class ProductPriceCsvTest extends ShopDatabaseTestCase
         return $id;
     }
 
+    /**
+     * @param array<int|string, mixed> $values
+     */
     private function option(int $productId, array $values = []): int
     {
         $prefix = $this->db->tablePrefix();
@@ -107,16 +114,25 @@ class ProductPriceCsvTest extends ShopDatabaseTestCase
         return (int) $this->db->lastInsertId();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function productRow(int $id): array
     {
         return $this->db->prepare(sql: 'SELECT * FROM ' . $this->db->tablePrefix() . 'products WHERE id = :id', bindings: [':id' => $id])->single();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function optionRow(int $id): array
     {
         return $this->db->prepare(sql: 'SELECT * FROM ' . $this->db->tablePrefix() . 'productoptionvalues WHERE id = :id', bindings: [':id' => $id])->single();
     }
 
+    /**
+     * @return array<int|string, mixed>
+     */
     private function history(int $productId): array
     {
         return $this->db->prepare(
@@ -143,7 +159,10 @@ class ProductPriceCsvTest extends ShopDatabaseTestCase
         return $rows;
     }
 
-    /** Runs the import over CSV text as an uploaded file */
+    /**
+     * Runs the import over CSV text as an uploaded file
+     * @return array<string, mixed>
+     */
     private function import(string $csv, string $name = 'prices.csv', string $type = 'text/csv', int $error = UPLOAD_ERR_OK): array
     {
         $path = \tempnam(\sys_get_temp_dir(), 'osmium-csv');

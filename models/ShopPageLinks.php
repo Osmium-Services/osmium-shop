@@ -83,6 +83,9 @@ class ShopPageLinks
         return ['ids' => \array_map('intval', \array_merge(\array_column($product->getPageLinks(), 'page_id'), $brandPageIds))];
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     */
     private static function dataSource(array $payload): object
     {
         return $payload['dataSource'] ?? $payload['osmium']->dataSource; // The Pages list passes the framework, the page editor the connection
@@ -109,7 +112,10 @@ class ShopPageLinks
         return null;
     }
 
-    /** @param array<int, array{name: string, page_id: int}> $brandsWithPages */
+    /**
+     * @param array<int, array{name: string, page_id: int}> $brandsWithPages
+     * @return array{name: string, page_id: int}|null
+     */
     private static function brandOfPage(array $brandsWithPages, int $pageId): ?array
     {
         foreach ($brandsWithPages as $brand) {

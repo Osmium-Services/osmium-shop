@@ -162,6 +162,8 @@ class OrdersController extends AdminController
 
     /**
      * Shared order + items lookup for the PDF-generating actions above.
+     *
+     * @return array{0: array<string, mixed>, 1: array<int, array<string, mixed>>}
      */
     private function loadOrderForDocument(): array
     {
@@ -200,7 +202,7 @@ class OrdersController extends AdminController
     /**
      * Action endpoint - dispatch, refund and notes.
      */
-    public function action()
+    public function action(): void
     {
         \header('Content-Type: application/json');
 
@@ -228,6 +230,10 @@ class OrdersController extends AdminController
     // Action Handling
     // =========================================================================
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function handleAction(string $action, int $id, array $input): array
     {
         return match ($action) {
@@ -241,6 +247,9 @@ class OrdersController extends AdminController
     /**
      * Offers an unrecognised action to installed services (order.action).
      * A service's own exceptions propagate so the admin sees the real error.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
      */
     private function serviceAction(string $action, int $id, array $input): array
     {
@@ -270,6 +279,9 @@ class OrdersController extends AdminController
     /**
      * Mark an order dispatched, with carrier and tracking, and email the
      * customer. A failure to send is reported back rather than assumed sent.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
      */
     private function markDispatched(int $id, array $input): array
     {
@@ -325,6 +337,8 @@ class OrdersController extends AdminController
     /**
      * The dispatch text, when SMS is ticked for it in Shop settings. Best-effort:
      * a failure is logged by CustomerNotifications and never undoes the dispatch.
+     *
+     * @param array<string, mixed> $order
      */
     private function textDispatched(array $order, string $carrier, string $trackingRef): void
     {
@@ -340,6 +354,9 @@ class OrdersController extends AdminController
         }
     }
 
+    /**
+     * @return array{success: bool, action: string, id: int}
+     */
     private function recordRefund(int $id): array
     {
         if (!$id) throw new \InvalidArgumentException('Missing order ID');
@@ -357,6 +374,10 @@ class OrdersController extends AdminController
         return ['success' => true, 'action' => 'record_refund', 'id' => $id];
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function addNote(int $id, array $input): array
     {
         if (!$id) throw new \InvalidArgumentException('Missing order ID');
@@ -380,6 +401,9 @@ class OrdersController extends AdminController
 
     /**
      * Pre-compute display values so templates carry no formatting logic.
+     *
+     * @param array<string, mixed> $order
+     * @return array<string, mixed>
      */
     private function formatOrder(array $order): array
     {
@@ -411,6 +435,10 @@ class OrdersController extends AdminController
         return $order;
     }
 
+    /**
+     * @param array<string, mixed> $item
+     * @return array<string, mixed>
+     */
     private function formatItem(array $item): array
     {
         $item['unit_price_formatted'] = $this->money($item['unit_price_exc_tax'] ?? 0);
@@ -420,6 +448,10 @@ class OrdersController extends AdminController
         return $item;
     }
 
+    /**
+     * @param array<string, mixed> $stats
+     * @return array<string, int|string>
+     */
     private function formatStats(array $stats): array
     {
         return [

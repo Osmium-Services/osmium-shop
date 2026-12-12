@@ -83,7 +83,11 @@ class ShopBrandPages
         return $before;
     }
 
-    /** Put a page back as rename() found it. @param array<string, mixed> $before */
+    /**
+     * Put a page back as rename() found it.
+     *
+     * @param array<string, mixed> $before
+     */
     public function restore(int $pageId, array $before): void
     {
         $this->pages->update($pageId, $before);

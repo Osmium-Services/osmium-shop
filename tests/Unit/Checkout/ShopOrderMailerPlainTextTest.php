@@ -19,6 +19,9 @@ class ShopOrderMailerPlainTextTest extends TestCase
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function order(): array
     {
         return [
@@ -45,6 +48,7 @@ class ShopOrderMailerPlainTextTest extends TestCase
     private function textMailer(): object
     {
         return new class implements PlainTextMailer {
+            /** @var list<array<string, mixed>> */
             public array $sent = [];
 
             public function send(array $recipients, string $subject, string $htmlBody, ?string $textBody = null): array
@@ -78,6 +82,7 @@ class ShopOrderMailerPlainTextTest extends TestCase
     public function test_html_only_transport_still_gets_the_confirmation_html(): void
     {
         $mailer = new class implements MailerInterface {
+            /** @var list<string> */
             public array $sent = [];
 
             public function send(array $recipients, string $subject, string $htmlBody): array

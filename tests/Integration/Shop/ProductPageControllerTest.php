@@ -36,11 +36,15 @@ class ProductPageControllerTest extends ShopDatabaseTestCase
     private int $brandId;
     private string $tag;
     private string $brand;
+    /** @var list<string> */
     public array $existingFiles = [];
+    /** @var array<string, mixed> */
     private array $shopConfig;
+    /** @var array<string, mixed> */
     private array $checkoutConfig;
     private AdminShopOptions $options;
     private mixed $savedPagesById;
+    /** @var array<int|string, mixed> */
     private array $routedPages = [];
 
     protected function setUp(): void
@@ -77,6 +81,9 @@ class ProductPageControllerTest extends ShopDatabaseTestCase
         parent::tearDown();
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     */
     private function product(array $overrides = []): int
     {
         $id = $this->createTestProduct($overrides + [
@@ -105,7 +112,11 @@ class ProductPageControllerTest extends ShopDatabaseTestCase
         $this->db->prepare(sql: "UPDATE {$table} SET {$column} = :v WHERE id = :id", bindings: [':v' => $value, ':id' => $id])->execute();
     }
 
-    /** Runs the controller script for one product and returns the page data it built. */
+    /**
+     * Runs the controller script for one product and returns the page data it built.
+     * @param array<string, mixed> $template
+     * @return array<string, mixed>
+     */
     private function page(int $productId, array $template = []): array
     {
         $test = $this;
@@ -121,6 +132,10 @@ class ProductPageControllerTest extends ShopDatabaseTestCase
         };
 
         $osmium = new class ($db, $this->shopConfig, $this->checkoutConfig, $files) extends Osmium {
+            /**
+             * @param array<string, mixed> $checkout
+             * @param array<string, mixed> $shop
+             */
             public function __construct(OsmiumPDO $db, array $shop, array $checkout, FileSystem $files)
             {
                 $this->dataSource = $db;
@@ -144,8 +159,9 @@ class ProductPageControllerTest extends ShopDatabaseTestCase
         $shop->productID = $productId;
 
         $context = new class {
-            public $shop;
-            public $osmium;
+            public OsmiumShop $shop;
+            public Osmium $osmium;
+            /** @var array<string, mixed> */
             public array $data = [];
         };
         $context->shop = $shop;

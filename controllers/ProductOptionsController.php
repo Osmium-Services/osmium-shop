@@ -63,6 +63,9 @@ class ProductOptionsController extends AdminController
         $this->admin->jsonSuccess(['success' => true, 'optionTypes' => $optionTypes]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionAddType(int $productId, array $input): void
     {
         $result = ShopAdminServices::options($this->admin)->addOptionType(
@@ -72,6 +75,9 @@ class ProductOptionsController extends AdminController
         $this->admin->jsonSuccess(['success' => true] + $result);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionUpdateType(array $input): void
     {
         $typeId = (int)($input['type_id'] ?? 0);
@@ -79,6 +85,9 @@ class ProductOptionsController extends AdminController
         $this->admin->jsonSuccess(['success' => true]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionDeleteType(array $input): void
     {
         $typeId = (int)($input['type_id'] ?? 0);
@@ -86,6 +95,9 @@ class ProductOptionsController extends AdminController
         $this->admin->jsonSuccess(['success' => true]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionAddValue(array $input): void
     {
         $typeId = (int)($input['type_id'] ?? 0);
@@ -93,6 +105,9 @@ class ProductOptionsController extends AdminController
         $this->admin->jsonSuccess(['success' => true, 'id' => $newId]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionUpdateValue(array $input): void
     {
         $valueId = (int)($input['value_id'] ?? 0);
@@ -100,6 +115,9 @@ class ProductOptionsController extends AdminController
         $this->admin->jsonSuccess(['success' => true]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionDeleteValue(array $input): void
     {
         $valueId = (int)($input['value_id'] ?? 0);
@@ -107,18 +125,27 @@ class ProductOptionsController extends AdminController
         $this->admin->jsonSuccess(['success' => true]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionReorderTypes(array $input): void
     {
         ShopAdminServices::options($this->admin)->reorderOptionTypes($input['items'] ?? []);
         $this->admin->jsonSuccess(['success' => true]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionReorderValues(array $input): void
     {
         ShopAdminServices::options($this->admin)->reorderOptionValues($input['items'] ?? []);
         $this->admin->jsonSuccess(['success' => true]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionCopyFromProduct(array $input): void
     {
         $sourceProductId = (int)($input['source_product_id'] ?? 0);
@@ -152,6 +179,9 @@ class ProductOptionsController extends AdminController
         if (!$userId) $this->admin->jsonError('Not authenticated');
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function validateCsrfForAction(string $action, array $input): void
     {
         $readOnlyActions = ['get_options', 'get_types'];

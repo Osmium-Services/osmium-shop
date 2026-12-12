@@ -33,6 +33,9 @@ class ProductAttentionSqlTest extends ShopDatabaseTestCase
         return (int) $this->db->lastInsertId();
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     */
     private function liveProduct(array $overrides = [], bool $withPage = true, bool $qrPageOnly = false): int
     {
         $id = $this->createTestProduct($overrides + ['brand_id' => $this->liveBrandId(), 'status_id' => $this->statusId(true)]);
@@ -63,7 +66,10 @@ class ProductAttentionSqlTest extends ShopDatabaseTestCase
         return $this->products->getAttentionReport(100000);
     }
 
-    /** @return array<int, int> ids in one of the report's lists */
+    /**
+     * @return array<int, int> ids in one of the report's lists
+     * @param array<string, mixed> $report
+     */
     private function ids(array $report, string $list): array
     {
         return \array_map(static fn(array $item): int => (int) $item['id'], $report[$list]['items']);

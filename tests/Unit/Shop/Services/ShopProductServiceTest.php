@@ -322,6 +322,10 @@ class ShopProductServiceTest extends TestCase
     // buildOptionTypes()
     // =========================================================================
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function rawValue(array $overrides = []): array
     {
         return $overrides + [
@@ -335,6 +339,10 @@ class ShopProductServiceTest extends TestCase
         ];
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function rawType(array $overrides = []): array
     {
         return $overrides + [

@@ -136,6 +136,10 @@ class PaymentProvidersTest extends TestCase
         }
     }
 
+    /**
+     * @param array<string, mixed> $paymentUrl
+     * @return array<string, mixed>
+     */
     private function providersWithUrls(array $paymentUrl): array
     {
         return PaymentProviders::fromDescriptors([['id' => 'square', 'paymentUrl' => $paymentUrl]]);

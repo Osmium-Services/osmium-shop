@@ -12,6 +12,9 @@ use Tests\Helpers\ShopDatabaseTestCase;
 /** discounts_list against the real tables: live rows with product counts, and the bin. */
 class DiscountMcpListTest extends ShopDatabaseTestCase
 {
+    /**
+     * @return array<string, mixed>
+     */
     private function fields(string $name, string $type, ?string $code = null): array
     {
         return [
@@ -20,6 +23,9 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function listed(bool $deleted = false): array
     {
         $result = DiscountMcp::discountsList(['dataSource' => $this->db, 'arguments' => ['deleted' => $deleted]]);
@@ -51,6 +57,10 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
         $this->assertArrayHasKey('deleted_at', $this->listed(deleted: true)['zz-mcp-list-binned']);
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     * @return array<string, mixed>
+     */
     private function call(array $arguments): array
     {
         return ['dataSource' => $this->db, 'arguments' => $arguments, 'actor' => 'Claude via MCP'];
@@ -130,6 +140,10 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
         $this->assertSame('disabled', $restored['status']);
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     * @return array<string, mixed>
+     */
     private function created(array $arguments): array
     {
         return DiscountMcp::create($this->call($arguments));
@@ -233,11 +247,18 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
         }
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     * @return array<string, mixed>
+     */
     private function updated(array $arguments): array
     {
         return DiscountMcp::update($this->call($arguments));
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     */
     private function refusedUpdate(array $arguments): string
     {
         try {
@@ -249,6 +270,9 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
         $this->fail('Expected a refusal for ' . \json_encode($arguments));
     }
 
+    /**
+     * @param array<string, mixed> $extra
+     */
     private function switchedOffCoupon(string $name, string $code, array $extra = []): int
     {
         return $this->created(['name' => $name, 'type' => 'coupon', 'value_type' => 'percent', 'value' => 10, 'code' => $code] + $extra)['id'];

@@ -86,6 +86,9 @@ class BrandsController extends AdminController
         $this->setView('brands/edit.phtml');
     }
 
+    /**
+     * @param array<string, mixed>|null $brand
+     */
     private function prepareFormData(int $brandId, ?array $brand): void
     {
         $this->data['admin']['brand'] = $brand ?? $this->getEmptyBrand();
@@ -102,7 +105,7 @@ class BrandsController extends AdminController
     /**
      * Handle AJAX actions (delete, restore, permanently delete, presence).
      */
-    public function action()
+    public function action(): void
     {
         \header('Content-Type: application/json');
 
@@ -194,7 +197,11 @@ class BrandsController extends AdminController
         return $error;
     }
 
-    /** The address of the brand's own page, or null when it has none */
+    /**
+     * The address of the brand's own page, or null when it has none
+     *
+     * @param array<string, mixed>|null $brand
+     */
     private function brandPageUrl(?array $brand): ?string
     {
         $pageId = (int) ($brand['page_id'] ?? 0);
@@ -322,6 +329,9 @@ class BrandsController extends AdminController
         return $hasWebScheme && $isValidUrl;
     }
 
+    /**
+     * @param array{upload: array<string, mixed>|null, remove: bool} $logoChange
+     */
     private function updateBrand(
         int $brandId,
         string $name,
@@ -373,13 +383,16 @@ class BrandsController extends AdminController
         }
     }
 
+    /**
+     * @param array{upload: array<string, mixed>|null, remove: bool} $logoChange
+     */
     private function insertBrand(
         string $name,
         ?string $pageUrl,
         ?string $infoExternal,
         ?string $description,
         array $logoChange,
-    ) {
+    ): void {
         $newBrandId = $this->admin->model->brand->insert($name, $pageUrl, $infoExternal);
         $this->admin->model->brand->setDescription($newBrandId, $description);
         $this->applyLogoChange($newBrandId, $logoChange);

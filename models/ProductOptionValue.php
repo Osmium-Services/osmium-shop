@@ -42,6 +42,9 @@ class ProductOptionValue extends AdminModel
         return (int)($row['next_sort'] ?? 0);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function insert(array $data): int
     {
         $sql = $this->loadSqlFile('option-value-insert.sql');
@@ -59,6 +62,10 @@ class ProductOptionValue extends AdminModel
         return (int)$this->database->lastInsertId();
     }
 
+    /**
+     * @param array<int, string> $updates
+     * @param array<string, mixed> $bindings
+     */
     public function update(int $id, array $updates, array $bindings): void
     {
         $updateStr = \implode(', ', $updates);

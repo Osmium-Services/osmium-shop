@@ -58,6 +58,7 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
     private OsmiumAdminModel $model;
     private object $admin;
     private AdminAuth $auth;
+    /** @var array<string, mixed> */
     private array $savedServer;
     private string $runTag;
 
@@ -94,7 +95,9 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
         };
 
         $this->admin = new class ($this->model, $this->auth, $pages) extends OsmiumAdmin {
+            /** @var array<string, mixed> */
             public ?array $response = null;
+            /** @var array<string, mixed> */
             public array $input = [];
 
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth, AdminPages $pages)
@@ -133,6 +136,9 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
         parent::tearDown();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function signInAs(string $role, int $userId = 1): array
     {
         $_SESSION['admin_user_id'] = $userId;
@@ -142,6 +148,9 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
         return ['admin' => ['basePath' => '/admin/', 'avatarPath' => '/a/']];
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function controller(array &$data): ProductCategoriesController
     {
         $osmium = new class ($this->db) extends Osmium {
@@ -163,7 +172,10 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
         return new ProductCategoriesController($osmium, $this->admin, $data);
     }
 
-    /** @return array{ok: bool, body?: array, error?: string} */
+    /**
+     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @param array<string, mixed> $input
+     */
     private function act(array $input, string $role = 'admin', int $userId = 1, bool $validToken = true): array
     {
         $data = $this->signInAs($role, $userId);
@@ -199,6 +211,9 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
         return (int) $this->db->lastInsertId();
     }
 
+    /**
+     * @param array<string, mixed> $extra
+     */
     private function addCategory(string $label, ?int $parentId = null, array $extra = []): int
     {
         $response = $this->act(['action' => 'add', 'label' => "{$this->runTag} {$label}", 'parent_id' => $parentId] + $extra);
@@ -207,6 +222,9 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
         return (int) $response['body']['id'];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function row(int $id): array
     {
         return $this->db->prepare(
@@ -215,6 +233,9 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
         )->single() ?: [];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function pageRow(int $id): array
     {
         return $this->db->prepare(
@@ -223,6 +244,9 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
         )->single() ?: [];
     }
 
+    /**
+     * @return list<string>
+     */
     private function changelogFor(int $id): array
     {
         return \array_column($this->db->prepare(

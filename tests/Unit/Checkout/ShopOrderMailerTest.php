@@ -37,6 +37,10 @@ final class ShopOrderMailerTest extends TestCase
         ];
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function order(array $overrides = []): array
     {
         return $overrides + [
@@ -63,6 +67,7 @@ final class ShopOrderMailerTest extends TestCase
     private function recorder(bool $succeeds = true): object
     {
         return new class ($succeeds) implements MailerInterface {
+            /** @var list<array<string, mixed>> */
             public array $sent = [];
 
             public function __construct(private bool $succeeds) {}
@@ -76,6 +81,10 @@ final class ShopOrderMailerTest extends TestCase
         };
     }
 
+    /**
+     * @param array<string, mixed> $order
+     * @return array<string, mixed>
+     */
     private function send(array $order, ?object $mailer = null): array
     {
         $mailer ??= $this->recorder();

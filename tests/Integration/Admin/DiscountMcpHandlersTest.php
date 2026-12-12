@@ -27,12 +27,19 @@ class DiscountMcpHandlersTest extends ShopDatabaseTestCase
         $this->runTag = 'ZQ' . \strtoupper(\substr(\uniqid(), -6));
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     * @return array<string, mixed>
+     */
     private function call(array $arguments): array
     {
         return ['dataSource' => $this->db, 'arguments' => $arguments, 'actor' => 'tester'];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     * @param array<string, mixed> $arguments
+     */
     private function create(array $arguments): array
     {
         return DiscountMcp::create($this->call($arguments));
@@ -84,11 +91,19 @@ class DiscountMcpHandlersTest extends ShopDatabaseTestCase
         return $this->createTestProduct();
     }
 
+    /**
+     * @param array<string, mixed> $more
+     * @return array<string, mixed>
+     */
     private function sitewide(string $suffix, array $more = []): array
     {
         return $this->create(\array_merge(['name' => $this->discountName($suffix), 'type' => 'sitewide', 'value_type' => 'percent', 'value' => 10], $more));
     }
 
+    /**
+     * @param array<string, mixed> $more
+     * @return array<string, mixed>
+     */
     private function coupon(string $suffix, array $more = []): array
     {
         return $this->create(\array_merge(['name' => $this->discountName($suffix), 'type' => 'coupon', 'code' => $this->couponCode($suffix), 'value_type' => 'percent', 'value' => 10], $more));

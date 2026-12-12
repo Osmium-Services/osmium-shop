@@ -80,7 +80,7 @@ final class StoreFinance
     }
 
     /**
-     * @param object|array $shopConfig The 'shop' block from shop.json.php
+     * @param object|array<string, mixed> $shopConfig The 'shop' block from shop.json.php
      * @throws \InvalidArgumentException if a financial setting is missing or invalid
      */
     public static function fromConfig(object|array $shopConfig): self

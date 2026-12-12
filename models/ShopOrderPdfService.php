@@ -26,6 +26,10 @@ class ShopOrderPdfService
     {
     }
 
+    /**
+     * @param array<string, mixed> $order
+     * @param array<int, array<string, mixed>> $items
+     */
     public function buildDespatchNote(array $order, array $items): string
     {
         $pdf = new \TCPDF('P', 'mm', 'A4', true, 'UTF-8');
@@ -55,6 +59,10 @@ class ShopOrderPdfService
         return $pdf->Output('', 'S');
     }
 
+    /**
+     * @param array<string, mixed> $order
+     * @param array<int, array<string, mixed>> $items
+     */
     public function buildInvoice(array $order, array $items, string $siteName): string
     {
         $pdf = new \TCPDF('P', 'mm', 'A4', true, 'UTF-8');
@@ -142,6 +150,9 @@ class ShopOrderPdfService
         $pdf->Ln(6);
     }
 
+    /**
+     * @param array<string, mixed> $order
+     */
     private function renderInvoiceMeta(\TCPDF $pdf, array $order): void
     {
         $pdf->SetFont('helvetica', '', 10);
@@ -154,6 +165,8 @@ class ShopOrderPdfService
     /**
      * A bordered box with a small-caps heading, matching the admin
      * despatch-note/invoice screens' "Deliver To" styling.
+     *
+     * @param array<int, string> $lines
      */
     private function renderBox(\TCPDF $pdf, float $x, float $width, string $heading, array $lines): void
     {
@@ -183,6 +196,9 @@ class ShopOrderPdfService
         $pdf->SetY($y + $height);
     }
 
+    /**
+     * @param array<int, string> $lines
+     */
     private function boxHeight(array $lines): float
     {
         $padding = 4;
@@ -192,11 +208,19 @@ class ShopOrderPdfService
         return $headingHeight + (\count($lines) * $lineHeight) + (2 * $padding);
     }
 
+    /**
+     * @param array<string, mixed> $order
+     * @return array<int, string>
+     */
     private function deliveryAddressLines(array $order): array
     {
         return $this->addressLines($order, 'delivery', (string)$order['delivery_name']);
     }
 
+    /**
+     * @param array<string, mixed> $order
+     * @return array<int, string>
+     */
     private function billingAddressLines(array $order): array
     {
         return $this->addressLines($order, 'billing', null);
@@ -211,6 +235,9 @@ class ShopOrderPdfService
      * too - customers sometimes paste a whole address into one field - and
      * the result is de-duplicated, since a comma-packed address1 often
      * already repeats the town given separately in the city field.
+     *
+     * @param array<string, mixed> $order
+     * @return array<int, string>
      */
     private function addressLines(array $order, string $prefix, ?string $nameLine): array
     {
@@ -234,6 +261,9 @@ class ShopOrderPdfService
         return $this->deduplicateCaseInsensitive($lines);
     }
 
+    /**
+     * @return array<int, string>
+     */
     private function splitAddressPart(string $part): array
     {
         $pieces = \array_map('trim', \explode(',', $part));
@@ -241,6 +271,10 @@ class ShopOrderPdfService
         return \array_values(\array_filter($pieces, fn ($piece) => $piece !== ''));
     }
 
+    /**
+     * @param array<int, string> $lines
+     * @return array<int, string>
+     */
     private function deduplicateCaseInsensitive(array $lines): array
     {
         $seen = [];
@@ -258,6 +292,9 @@ class ShopOrderPdfService
         return $deduplicated;
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $items
+     */
     private function renderItemsTable(\TCPDF $pdf, array $items, bool $includePrices): void
     {
         $taxName = $this->finance->taxName();
@@ -301,6 +338,8 @@ class ShopOrderPdfService
     /**
      * Draw the column headings at $y and return the y the first row starts at.
      * Repeated at the top of every continuation page.
+     *
+     * @param array<int, array{0: string, 1: float|int, 2?: string}> $columns
      */
     private function renderTableHeader(\TCPDF $pdf, array $columns, float $y): float
     {
@@ -330,6 +369,10 @@ class ShopOrderPdfService
         $pdf->SetXY($x + $width, $y);
     }
 
+    /**
+     * @param array<string, mixed> $item
+     * @param array<int, array{0: string, 1: float|int, 2?: string}> $columns
+     */
     private function renderDespatchRow(\TCPDF $pdf, array $item, array $columns, float $rowHeight): void
     {
         $pdf->Cell($columns[0][1], $rowHeight, '', 1, 0, 'C');
@@ -338,6 +381,10 @@ class ShopOrderPdfService
         $pdf->Cell($columns[3][1], $rowHeight, (string)(int)$item['quantity'], 1, 0, 'C');
     }
 
+    /**
+     * @param array<string, mixed> $item
+     * @param array<int, array{0: string, 1: float|int, 2?: string}> $columns
+     */
     private function renderInvoiceRow(\TCPDF $pdf, array $item, array $columns, float $rowHeight): void
     {
         $this->renderItemCell($pdf, (string)$item['product_title'], $columns[0][1], $rowHeight);
@@ -348,6 +395,9 @@ class ShopOrderPdfService
         $pdf->Cell($columns[5][1], $rowHeight, $item['line_tax_formatted'], 1, 0, 'R');
     }
 
+    /**
+     * @param array<string, mixed> $order
+     */
     private function renderTotals(\TCPDF $pdf, array $order): void
     {
         $y = $pdf->GetY() + 6;

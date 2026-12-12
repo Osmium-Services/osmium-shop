@@ -33,6 +33,9 @@ class ShopTotalsServiceTest extends TestCase
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function line(float $unitPrice, int $quantity): array
     {
         return ['unit_price_exc_tax' => $unitPrice, 'quantity' => $quantity];

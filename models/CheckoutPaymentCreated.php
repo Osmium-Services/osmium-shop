@@ -16,7 +16,7 @@ require_once __DIR__ . '/ShopPaymentException.php';
 class CheckoutPaymentCreated
 {
     /**
-     * @param array|null $created The hook result (ref, optional client_secret, optional test_mode)
+     * @param array<string, mixed>|null $created The hook result (ref, optional client_secret, optional test_mode)
      * @return array{ref: string, client_secret: ?string, test_mode: bool}
      * @throws ShopPaymentException When no service answered, or the answer has no reference
      */

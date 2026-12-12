@@ -8,31 +8,49 @@ class ProductCategory extends AdminModel
 {
     protected ?string $sqlDir = __DIR__ . '/../admin/sql';
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function getAll(): array
     {
         return $this->fetchAll('category-list-with-counts.sql');
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function getRecent(): array
     {
         return $this->fetchAll('category-list-recent.sql');
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function getDeleted(): array
     {
         return $this->fetchAll('category-list-deleted.sql');
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function getPageLinks(): array
     {
         return $this->fetchAll('category-pages-list.sql');
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getLatestLock(): ?array
     {
         return $this->fetchOne('category-lock-get-latest.sql');
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function getExpiredLocks(): array
     {
         return $this->fetchAll('category-lock-select-expired.sql');
@@ -53,6 +71,9 @@ class ProductCategory extends AdminModel
         $this->run('category-assoc-snapshot-truncate.sql');
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function getProductsForOrdering(int $categoryId): array
     {
         return $this->fetchAll('category-products-for-ordering.sql', [':category_id' => $categoryId]);
@@ -91,6 +112,9 @@ class ProductCategory extends AdminModel
         return $row ? ((int)$row['page_id'] ?: null) : null;
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getCurrentLock(): ?array
     {
         return $this->fetchOne('category-lock-get-current.sql');
@@ -142,6 +166,9 @@ class ProductCategory extends AdminModel
         $this->run('system-fk-enable.sql');
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getById(int $id): ?array
     {
         return $this->fetchOne('category-get-by-id.sql', [':id' => $id]);
@@ -159,11 +186,17 @@ class ProductCategory extends AdminModel
         return (int)($row['next_sort'] ?? 0);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getPageByCategory(int $categoryId): ?array
     {
         return $this->fetchOne('category-page-get-by-category.sql', [':category_id' => $categoryId]);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function insert(array $data): int
     {
         $sql = $this->loadSqlFile('category-insert.sql');
@@ -191,6 +224,9 @@ class ProductCategory extends AdminModel
         return (bool)$this->fetchOne('category-check-descendant.sql', [':id' => $id, ':parent_id' => $parentId]);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function update(array $data): void
     {
         $this->run('category-update.sql', [

@@ -21,13 +21,17 @@ class ShopProductCategoryTest extends TestCase
 {
     /**
      * Create a test instance with overridden pagesById for testing
+     * @param OsmiumPDO&MockObject $mockDb
+     * @param array<int, array<string, mixed>> $mockPages
      */
     private function createCategoryWithPages(MockObject $mockDb, array $mockPages): ShopProductCategory
     {
         return new class($mockDb, 'product_categories', $mockPages) extends ShopProductCategory {
+            /** @var array<int, array<string, mixed>> */
             private static array $testPagesById;
 
-            public function __construct($database, $tableName, $mockPages)
+            /** @param array<int, array<string, mixed>> $mockPages */
+            public function __construct(OsmiumPDO $database, string $tableName, array $mockPages)
             {
                 parent::__construct($database, $tableName);
                 self::$testPagesById = $mockPages;
@@ -278,6 +282,9 @@ class ShopProductCategoryTest extends TestCase
     // topLevel(), hasProductsBeneath() - home page cards and category tree
     // =========================================================================
 
+    /**
+     * @return OsmiumPDO&MockObject
+     */
     private function mockDbWithSql(): MockObject
     {
         $mockDb = $this->createMock(OsmiumPDO::class);

@@ -16,6 +16,10 @@ require_once 'app/services/osmium-shop/models/DiscountLiveSummary.php';
  */
 class DiscountLiveSummaryTest extends TestCase
 {
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function row(array $overrides = []): array
     {
         return DiscountListView::row($overrides + [

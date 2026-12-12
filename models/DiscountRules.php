@@ -15,6 +15,9 @@ class DiscountRules
 
     /**
      * @param callable(string): bool $codeInUse whether another discount already uses this coupon code
+     * @param array<int, int> $productIds
+     * @param array<int, int> $categoryIds
+     * @param array<int, int> $brandIds
      */
     public static function validate(
         string $name,

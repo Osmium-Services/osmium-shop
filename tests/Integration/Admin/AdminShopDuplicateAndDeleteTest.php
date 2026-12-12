@@ -59,7 +59,7 @@ class AdminShopDuplicateAndDeleteTest extends ShopDatabaseTestCase
             false,
             $pagesService,
         ) extends AdminShop {
-            public function __construct($p, $b, $t, $v, $slash, private object $fake)
+            public function __construct(Product $p, Brand $b, ProductOptionType $t, ProductOptionValue $v, bool $slash, private object $fake)
             {
                 parent::__construct($p, $b, $t, $v, $slash);
             }
@@ -124,11 +124,18 @@ class AdminShopDuplicateAndDeleteTest extends ShopDatabaseTestCase
         $this->db->insert(tableName: $this->table('products_productcategories'), data: ['product_id' => $productId, 'category_id' => $categoryId]);
     }
 
+    /**
+     * @param array<string, mixed> $bindings
+     * @return array<string, mixed>
+     */
     private function one(string $sql, array $bindings = []): array
     {
         return $this->db->prepare(sql: $sql, bindings: $bindings)->single() ?: [];
     }
 
+    /**
+     * @param array<string, mixed> $bindings
+     */
     private function rows(string $table, string $where, array $bindings): int
     {
         return (int) $this->one("SELECT COUNT(*) AS c FROM {$this->table($table)} WHERE {$where}", $bindings)['c'];

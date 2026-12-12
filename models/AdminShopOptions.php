@@ -24,6 +24,8 @@ class AdminShopOptions
 
     /**
      * Get option types and values for a product
+     *
+     * @return list<array<string, mixed>>
      */
     public function getProductOptions(int $productId): array
     {
@@ -36,6 +38,9 @@ class AdminShopOptions
         return $this->assembleTypesWithValues($types, $valuesByType, $dependenciesByType);
     }
 
+    /**
+     * @return array<int, list<array<string, mixed>>>
+     */
     private function fetchAllValuesGroupedByType(int $productId): array
     {
         $allValues = $this->optionValue->listByProduct($productId);
@@ -50,6 +55,9 @@ class AdminShopOptions
         return $grouped;
     }
 
+    /**
+     * @return array<int, list<int>>
+     */
     private function fetchDependenciesGroupedByType(int $productId): array
     {
         $rows = $this->optionType->listDependenciesByProduct($productId);
@@ -62,6 +70,12 @@ class AdminShopOptions
         return $grouped;
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $types
+     * @param array<int, list<array<string, mixed>>> $valuesByType
+     * @param array<int, list<int>> $dependenciesByType
+     * @return list<array<string, mixed>>
+     */
     private function assembleTypesWithValues(array $types, array $valuesByType, array $dependenciesByType = []): array
     {
         $result = [];
@@ -76,7 +90,9 @@ class AdminShopOptions
 
     /**
      * Add a new option type
-     * @return array ['id' => int, 'type_slug' => string]
+     *
+     * @param array<string, mixed> $input
+     * @return array{id: int, type_slug: string}
      */
     public function addOptionType(int $productId, array $input): array
     {
@@ -131,6 +147,8 @@ class AdminShopOptions
 
     /**
      * Update an option type
+     *
+     * @param array<string, mixed> $input
      */
     public function updateOptionType(int $typeId, array $input): void
     {
@@ -220,6 +238,8 @@ class AdminShopOptions
 
     /**
      * Replace an option type's trigger-value dependencies wholesale
+     *
+     * @param array<int, int> $valueIds
      */
     private function setOptionTypeDependencies(int $typeId, array $valueIds): void
     {
@@ -245,6 +265,7 @@ class AdminShopOptions
 
     /**
      * Add a new option value
+     * @param array<string, mixed> $input
      * @return int New value ID
      */
     public function addOptionValue(int $typeId, array $input): int
@@ -282,6 +303,8 @@ class AdminShopOptions
 
     /**
      * Update an option value
+     *
+     * @param array<string, mixed> $input
      */
     public function updateOptionValue(int $valueId, array $input): void
     {
@@ -361,6 +384,8 @@ class AdminShopOptions
 
     /**
      * Reorder option types
+     *
+     * @param array<int, array<string, mixed>> $items
      */
     public function reorderOptionTypes(array $items): void
     {
@@ -374,6 +399,8 @@ class AdminShopOptions
 
     /**
      * Reorder option values
+     *
+     * @param array<int, array<string, mixed>> $items
      */
     public function reorderOptionValues(array $items): void
     {
@@ -403,6 +430,12 @@ class AdminShopOptions
         if ($hasMarkup) throw new \Exception("{$field} cannot contain < > \" ' & or `");
     }
 
+    /**
+     * @param array<string, mixed> $def
+     * @param array<string, mixed> $input
+     * @param array<int, string> $updates
+     * @param array<int|string, mixed> $bindings
+     */
     private function processNullableField(
         string $inputKey,
         array $def,
@@ -440,6 +473,8 @@ class AdminShopOptions
 
     /**
      * Get all products that have at least one option type (for copy dropdown)
+     *
+     * @return array<int, array<string, mixed>>
      */
     public function getProductsWithOptions(): array
     {
@@ -448,6 +483,8 @@ class AdminShopOptions
 
     /**
      * Copy all options from source product to target (replaces existing)
+     *
+     * @return array<string, mixed>
      */
     public function copyOptionsFromProduct(int $sourceProductId, int $targetProductId): array
     {

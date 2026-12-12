@@ -14,11 +14,17 @@ require_once 'app/services/osmium-shop/models/StoreFinance.php';
  */
 class StoreFinanceForOsmiumTest extends TestCase
 {
+    /**
+     * @param array<string, mixed> $shop
+     */
     private function osmium(array $shop = []): object
     {
         return new class ($shop) {
             public object $config;
 
+            /**
+             * @param array<string, mixed> $shop
+             */
             public function __construct(array $shop)
             {
                 $this->config = (object) ['shop' => (object) $shop];

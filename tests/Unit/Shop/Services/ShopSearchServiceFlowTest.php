@@ -20,6 +20,10 @@ final class ShopSearchServiceFlowTest extends TestCase
         return new ShopSearchService($model, ['panel' => ['module']]);
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function product(array $overrides = []): array
     {
         return $overrides + [
@@ -34,6 +38,11 @@ final class ShopSearchServiceFlowTest extends TestCase
         ];
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $pagesById
+     * @param array<string, mixed> $product
+     * @return array<string, mixed>
+     */
     private function format(array $product, array $pagesById, float $taxRate = 1.2): ?array
     {
         $method = new \ReflectionMethod(ShopSearchService::class, 'formatProduct');

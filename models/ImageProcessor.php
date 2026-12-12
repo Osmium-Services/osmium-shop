@@ -36,6 +36,8 @@ class ImageProcessor
 
     /**
      * Process an uploaded product image and generate all variants
+     *
+     * @return array<string, mixed>
      */
     public function processProductImage(
         string $tempPath,
@@ -80,6 +82,8 @@ class ImageProcessor
 
     /**
      * Delete all variants of an image
+     *
+     * @return array{success: bool, deleted: array<int, string>, errors: array<int, string>}
      */
     public function deleteImageVariants(
         string $brandPath,
@@ -142,6 +146,8 @@ class ImageProcessor
 
     /**
      * Get all existing images for a product
+     *
+     * @return array<string, string|null> Keyed by slot ('main', 'extra1' to 'extra5')
      */
     public function getProductImages(string $brandPath, string $modelPath): array
     {
@@ -192,7 +198,7 @@ class ImageProcessor
     /**
      * Regenerate thumb and medium sizes from existing large image
      *
-     * @return array{success: bool, error?: string, files?: array, source?: string}
+     * @return array<string, mixed>
      */
     public function regenerateFromLarge(
         string $brandPath,
@@ -303,6 +309,9 @@ class ImageProcessor
     /**
      * Create size/webp/avif directories and process all scale variants for one size.
      * Returns array of generated file paths for this size.
+     *
+     * @param array{width: int, height: int} $dimensions
+     * @return array<int, string>
      */
     private function processSizeVariant(
         \GdImage $source,
@@ -351,6 +360,8 @@ class ImageProcessor
     /**
      * Save JPG (optional), WebP, and AVIF variants for one scale of one size.
      * Returns array of successfully saved file paths.
+     *
+     * @return array<int, string>
      */
     private function saveImageFormats(
         \GdImage $resized,
@@ -470,6 +481,9 @@ class ImageProcessor
 
     /**
      * Try to delete a file and track result
+     *
+     * @param array<int, string> $deleted
+     * @param array<int, string> $errors
      */
     private function tryDeleteFile(string $path, array &$deleted, array &$errors): void
     {

@@ -35,7 +35,8 @@ final class ControllerHarness
      * @param array<string, mixed> $input JSON body the controller reads
      * @param array<string, mixed> $checkout The 'checkout' config block
      * @param array<string, mixed> $site The 'site' config block
-     * @return array{ok: bool, body: array, status: int}
+     * @return array{ok: bool, body: array<string, mixed>, status: int}
+     * @param array<string, mixed> $extraConfig
      */
     public static function run(
         string $controllerFile,
@@ -54,8 +55,12 @@ final class ControllerHarness
             (object) ($extraConfig + ['checkout' => (object) $checkout, 'site' => (object) $site, 'shop' => (object) [], 'notifications' => (object) []]),
             $finance ?? new StoreFinance('GBP', '£', 'VAT', 20.0, 'GB'),
         ) {
+            /** @var array<string, mixed> */
             public ?array $response = null;
 
+            /**
+             * @param array<string, mixed> $input
+             */
             public function __construct(
                 private array $input,
                 public OsmiumPDO $dataSource,
@@ -65,17 +70,26 @@ final class ControllerHarness
                 StoreFinance::useFor($this, $finance);
             }
 
+            /**
+             * @return array<string, mixed>
+             */
             public function getJsonInput(): array
             {
                 return $this->input;
             }
 
+            /**
+             * @param array<string, mixed> $result
+             */
             public function jsonSuccess(array $result, int $code = 200): void
             {
                 $this->response = ['ok' => true, 'body' => $result, 'status' => $code];
                 throw new ResponseSentException();
             }
 
+            /**
+             * @param array<string, mixed> $extra
+             */
             public function jsonError(string $message, int $code = 200, array $extra = []): void
             {
                 $this->response = ['ok' => false, 'body' => ['success' => false, 'error' => $message] + $extra, 'status' => $code];
@@ -112,7 +126,7 @@ final class ControllerHarness
      * Give the controller a PHP session with the given CSRF token. A session another test left started is
      * closed first, since its id cannot be changed while it is active.
      *
-     * @return array{id: string, data: array} what endSession() needs to put things back
+     * @return array{id: string, data: array<string, mixed>} what endSession() needs to put things back
      */
     public static function beginSession(string $token): array
     {
@@ -125,14 +139,19 @@ final class ControllerHarness
         return $state;
     }
 
-    /** @param array{id: string, data: array} $state from beginSession() */
+    /**
+     * @param array{id: string, data: array<string, mixed>} $state from beginSession()
+     */
     public static function endSession(array $state): void
     {
         $_SESSION = $state['data'];
         \session_id($state['id']);
     }
 
-    /** Forget the provider list PaymentProviders::external() keeps for the rest of a request. */
+    /**
+     * Forget the provider list PaymentProviders::external() keeps for the rest of a request.
+     * @param array<string, mixed> $providers
+     */
     public static function resetProviderMemo(?array $providers = null): void
     {
         $memo = new \ReflectionProperty(PaymentProviders::class, 'externalMemo');

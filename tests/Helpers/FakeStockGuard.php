@@ -10,7 +10,7 @@ namespace Tests\Helpers;
  */
 final class FakeStockGuard
 {
-    /** @var array<int, array{hook: string, payload: array}> */
+    /** @var array<int, array{hook: string, payload: array<string, mixed>}> */
     public static array $calls = [];
     public static ?\Throwable $throw = null;
 
@@ -20,16 +20,25 @@ final class FakeStockGuard
         self::$throw = null;
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     */
     public static function basketLine(array $payload): null
     {
         return self::answer(hook: 'basket.line.check', payload: $payload);
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     */
     public static function order(array $payload): null
     {
         return self::answer(hook: 'order.check', payload: $payload);
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     */
     private static function answer(string $hook, array $payload): null
     {
         self::$calls[] = ['hook' => $hook, 'payload' => $payload];
@@ -38,7 +47,9 @@ final class FakeStockGuard
         return null; // A guard that is happy claims nothing
     }
 
-    /** @return array<int, array> payloads the guard received for one hook */
+    /**
+     * @return array<int, array<string, mixed>> payloads the guard received for one hook
+     */
     public static function payloads(string $hook): array
     {
         return \array_values(\array_map(

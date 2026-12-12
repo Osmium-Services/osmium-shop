@@ -65,7 +65,7 @@ class BasketsController extends AdminController
     /**
      * Action endpoint - handles get_items, delete, delete_old actions.
      */
-    public function action()
+    public function action(): void
     {
         \header('Content-Type: application/json');
 
@@ -98,6 +98,9 @@ class BasketsController extends AdminController
     /**
      * Format a basket array with pre-computed display values.
      * Keeps formatting logic out of templates (SOC).
+     *
+     * @param array<string, mixed> $basket
+     * @return array<string, mixed>
      */
     private function formatBasket(array $basket): array
     {
@@ -119,6 +122,10 @@ class BasketsController extends AdminController
     // Action Handling
     // =========================================================================
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function handleAction(string $action, int $id, array $input): array
     {
         return match ($action) {
@@ -129,6 +136,9 @@ class BasketsController extends AdminController
         };
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function getBasketItems(int $id): array
     {
         if (!$id) throw new \InvalidArgumentException('Missing basket ID');
@@ -142,6 +152,9 @@ class BasketsController extends AdminController
         return ['success' => true, 'items' => $items];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function deleteBasket(int $id): array
     {
         if (!$id) throw new \InvalidArgumentException('Missing basket ID');
@@ -151,6 +164,10 @@ class BasketsController extends AdminController
         return ['success' => true, 'action' => 'delete', 'id' => $id];
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function deleteOldBaskets(array $input): array
     {
         $days = (int)($input['days'] ?? 30);

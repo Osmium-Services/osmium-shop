@@ -38,11 +38,18 @@ class BrandMcpHandlersTest extends ShopDatabaseTestCase
         $this->tag = 'Zq' . \substr(\md5(\uniqid()), 0, 8);
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     * @return array<string, mixed>
+     */
     private function call(array $arguments): array
     {
         return ['dataSource' => $this->db, 'arguments' => $arguments, 'actor' => 'Tester via MCP'];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function row(int $id): array
     {
         return $this->db->prepare(sql: "SELECT * FROM {$this->db->tablePrefix()}productbrands WHERE id = :id", bindings: [':id' => $id])->single();
@@ -58,6 +65,9 @@ class BrandMcpHandlersTest extends ShopDatabaseTestCase
         return "{$this->tag} {$suffix}";
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     private function changes(int $id): array
     {
         return $this->db->prepare(

@@ -48,11 +48,17 @@ class ShopSpecRebuildTest extends ShopDatabaseTestCase
         $this->admin = (object) ['model' => $this->model];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function rebuild(): array
     {
         return ShopSpecRebuild::rebuild(['osmium' => $this->osmium, 'admin' => $this->admin]);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function lastChangelog(string $type): ?array
     {
         return $this->db->prepare(

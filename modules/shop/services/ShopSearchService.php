@@ -51,7 +51,7 @@ class ShopSearchService
      *
      * @param string $query Search query (min 2 chars)
      * @param float $taxRate Tax multiplier (e.g., 1.2 for 20% VAT)
-     * @return array Search results with product data
+     * @return array<int, array<string, mixed>> Search results with product data
      */
     public function search(string $query, float $taxRate): array
     {
@@ -74,6 +74,9 @@ class ShopSearchService
     // Query parsing
     // ─────────────────────────────────────────────────────────────────────────
 
+    /**
+     * @return array<int, string>
+     */
     private function parseQueryWords(string $query): array
     {
         $words = \preg_split(pattern: '/\s+/', subject: \substr($query, 0, 100));
@@ -106,6 +109,9 @@ class ShopSearchService
      *
      * Each input word expands to: [original, singular form, synonyms]
      * Results are ORed within groups, ANDed between groups.
+     *
+     * @param array<int, string> $inputWords
+     * @return array<int, array<int, string>>
      */
     private function buildWordGroups(array $inputWords): array
     {
@@ -118,6 +124,9 @@ class ShopSearchService
         return $wordGroups;
     }
 
+    /**
+     * @return array<int, string>
+     */
     private function expandWord(string $word): array
     {
         $group = [$word];
@@ -150,6 +159,9 @@ class ShopSearchService
 
     /**
      * Build WHERE clauses and relevance scoring expressions.
+     *
+     * @param array<int, array<int, string>> $wordGroups
+     * @return array{where: string, relevance: string, bindings: array<string, string>}
      */
     private function buildQueryParts(array $wordGroups): array
     {
@@ -177,6 +189,10 @@ class ShopSearchService
         ];
     }
 
+    /**
+     * @param array<int, string> $group
+     * @return array{where: array<int, string>, relevance: array<int, string>, bindings: array<string, string>, nextIndex: int}
+     */
     private function buildGroupQueryParts(array $group, int $bindIndex): array
     {
         $whereParts = [];
@@ -204,6 +220,9 @@ class ShopSearchService
         ];
     }
 
+    /**
+     * @return array{where: array<int, string>, relevance: array<int, string>, bindings: array<string, string>}
+     */
     private function buildWordQueryParts(string $word, bool $isOriginal, int $index): array
     {
         $whereParts = [];
@@ -239,6 +258,10 @@ class ShopSearchService
         ];
     }
 
+    /**
+     * @param array<string, int|float> $scores
+     * @return array<int, string>
+     */
     private function buildRelevanceExpressions(
         string $field,
         array $scores,
@@ -275,6 +298,10 @@ class ShopSearchService
     // Query execution
     // ─────────────────────────────────────────────────────────────────────────
 
+    /**
+     * @param array{where: string, relevance: string, bindings: array<string, string>} $queryParts
+     * @return array<int, array<string, mixed>>
+     */
     private function executeSearch(array $queryParts): array
     {
         return $this->search->searchProducts(
@@ -289,6 +316,10 @@ class ShopSearchService
     // Result formatting
     // ─────────────────────────────────────────────────────────────────────────
 
+    /**
+     * @param array<int, array<string, mixed>> $products
+     * @return array<int, array<string, mixed>>
+     */
     private function formatResults(array $products, float $taxRate): array
     {
         $pagesById = \Osmium\Core\Models\Model::pagesById(); // The PAGES constant indexed by ID (loaded in Routes.php)
@@ -308,6 +339,11 @@ class ShopSearchService
         return $results;
     }
 
+    /**
+     * @param array<string, mixed> $product
+     * @param array<int, array<string, mixed>> $pagesById
+     * @return array<string, mixed>|null
+     */
     private function formatProduct(array $product, array $pagesById, float $taxRate): ?array
     {
         $pageId = $product['page_id'];

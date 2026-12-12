@@ -30,6 +30,7 @@ class AiProductSpecControllerTest extends ShopDatabaseTestCase
 
     private string $tag;
     private int $brandId;
+    /** @var array<string, mixed> */
     private array $savedServer;
     private mixed $savedPagesById;
 
@@ -58,7 +59,10 @@ class AiProductSpecControllerTest extends ShopDatabaseTestCase
         parent::tearDown();
     }
 
-    /** @return array{id: int, slug: string} */
+    /**
+     * @return array{id: int, slug: string}
+     * @param array<string, mixed> $columns
+     */
     private function product(array $columns = []): array
     {
         $id = $this->createTestProduct([
@@ -84,10 +88,13 @@ class AiProductSpecControllerTest extends ShopDatabaseTestCase
         return ['id' => $id, 'slug' => $slug];
     }
 
-    /** @return array{output: string, error: ?array, finished: bool} */
+    /**
+     * @return array{output: string, error: ?array<string, mixed>, finished: bool}
+     */
     private function request(string $slug, string $format): array
     {
         $osmium = new class ($this->db) extends Osmium {
+            /** @var array<string, mixed> */
             public ?array $error = null;
 
             public function __construct(\Osmium\Core\Library\OsmiumPDO $db)
@@ -106,6 +113,9 @@ class AiProductSpecControllerTest extends ShopDatabaseTestCase
             }
         };
         $context = new class ($osmium, ['slug' => $slug, 'format' => $format]) {
+            /**
+             * @param array<string, mixed> $routeParams
+             */
             public function __construct(public Osmium $osmium, public array $routeParams) {}
         };
         $script = function (): void {
@@ -127,6 +137,10 @@ class AiProductSpecControllerTest extends ShopDatabaseTestCase
         return ['output' => $output, 'error' => $osmium->error, 'finished' => $finished];
     }
 
+    /**
+     * @param array<string, mixed> $columns
+     * @return array<string, mixed>
+     */
     private function json(array $columns = [], ?string $slug = null): array
     {
         $product = $this->product($columns);
@@ -136,6 +150,9 @@ class AiProductSpecControllerTest extends ShopDatabaseTestCase
         return \json_decode($result['output'], true, flags: JSON_THROW_ON_ERROR);
     }
 
+    /**
+     * @param array<string, mixed> $columns
+     */
     private function markdown(array $columns = []): string
     {
         $product = $this->product($columns);

@@ -40,6 +40,10 @@ class ShopOrderServiceCouponTest extends ShopDatabaseTestCase
         $this->testProductId = $this->createTestProduct();
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function validCustomer(array $overrides = []): array
     {
         return \array_merge([
@@ -51,6 +55,9 @@ class ShopOrderServiceCouponTest extends ShopDatabaseTestCase
         ], $overrides);
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     */
     private function createCoupon(array $overrides = []): int
     {
         $defaults = [

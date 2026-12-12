@@ -34,9 +34,11 @@ class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
 
     private OsmiumAdminModel $model;
     private object $admin;
+    /** @var array<string, mixed> */
     private array $savedServer;
     private string $runTag;
     private int $brandId;
+    /** @var array<string, mixed> */
     private array $stashed = [];
 
     protected function setUp(): void
@@ -64,7 +66,9 @@ class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
         ) extends AdminAuth {};
 
         $this->admin = new class ($this->model, $auth) extends OsmiumAdmin {
+            /** @var array<string, mixed> */
             public array $input = [];
+            /** @var array<string, mixed> */
             public ?array $response = null;
 
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth)
@@ -102,11 +106,17 @@ class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
         parent::tearDown();
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function controller(array &$data): ProductPriceHistoryController
     {
         $osmium = new class ($this->db, $this->stashed) extends Osmium {
             public bool $cleared = false;
 
+            /**
+             * @param array<string, mixed> $stashed
+             */
             public function __construct(OsmiumPDO $db, private array $stashed)
             {
                 $this->dataSource = $db;
@@ -126,7 +136,10 @@ class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
         return new ProductPriceHistoryController($osmium, $this->admin, $data);
     }
 
-    /** @return array{ok: bool, body?: array, error?: string} */
+    /**
+     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @param array<string, mixed> $input
+     */
     private function act(array $input, bool $validToken = true): array
     {
         $this->admin->input = $input + ['csrf_token' => $validToken ? 'good-token' : 'forged'];
@@ -144,6 +157,10 @@ class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
         return $this->admin->response ?? ['ok' => false, 'error' => 'The controller sent no response'];
     }
 
+    /**
+     * @param array<string, mixed> $stashed
+     * @return array<string, mixed>
+     */
     private function page(array $stashed = []): array
     {
         $this->stashed = $stashed;
@@ -181,6 +198,9 @@ class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
         return (int) $this->db->lastInsertId();
     }
 
+    /**
+     * @return array<int|string, mixed>
+     */
     private function price(int $productId): array
     {
         $row = $this->db->prepare(sql: 'SELECT price_exc_tax, rrp_exc_tax FROM ' . $this->db->tablePrefix() . 'products WHERE id = :id', bindings: [':id' => $productId])->single();

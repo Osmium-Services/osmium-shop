@@ -59,6 +59,9 @@ abstract class ShopDatabaseTestCase extends DatabaseTestCase
         return (int) $this->db->lastInsertId();
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     */
     protected function createTestProduct(array $overrides = []): int
     {
         $defaults = [

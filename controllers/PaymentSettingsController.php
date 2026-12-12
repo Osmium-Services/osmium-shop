@@ -39,7 +39,7 @@ class PaymentSettingsController extends ShopSettingsBase
         $this->setView('settings/payments.phtml');
     }
 
-    private function handlePaymentsSubmit()
+    private function handlePaymentsSubmit(): void
     {
         $this->validateCsrfOrRedirect('settings/payments/');
 

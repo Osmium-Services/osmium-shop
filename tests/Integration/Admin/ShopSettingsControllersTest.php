@@ -59,6 +59,7 @@ class ShopSettingsControllersTest extends DatabaseTestCase
     private OsmiumAdminModel $model;
     private object $admin;
     private string $dir;
+    /** @var array<string, mixed> */
     private array $savedServer;
 
     protected function setUp(): void
@@ -113,11 +114,17 @@ class ShopSettingsControllersTest extends DatabaseTestCase
         parent::tearDown();
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function writeConfig(string $name, array $data): void
     {
         \file_put_contents("{$this->dir}/{$name}", "<?php exit(); ?>\n" . \json_encode($data, JSON_PRETTY_PRINT));
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function readConfig(string $name): array
     {
         $raw = (string) \file_get_contents("{$this->dir}/{$name}");
@@ -152,6 +159,9 @@ class ShopSettingsControllersTest extends DatabaseTestCase
         };
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function controller(string $class, array &$data): object
     {
         $dir = $this->dir;
@@ -160,7 +170,10 @@ class ShopSettingsControllersTest extends DatabaseTestCase
         return new $subclass($this->osmium(), $this->admin, $data, $dir);
     }
 
-    /** @return array{redirect: ?string, data: array} */
+    /**
+     * @return array{redirect: ?string, data: array<string, mixed>}
+     * @param array<string, mixed> $fields
+     */
     private function request(string $class, array $fields, string $method = 'POST', bool $validToken = true): array
     {
         $_SERVER['REQUEST_METHOD'] = $method;

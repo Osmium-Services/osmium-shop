@@ -51,16 +51,26 @@ class OrdersControllerScreensTest extends DatabaseTestCase
     private OsmiumAdminModel $model;
     private object $admin;
     private AdminAuth $auth;
+    /** @var array<string, mixed> */
     private array $savedServer;
     private string $runTag;
+    /** @var array<string, mixed> */
     private array $stashed = [];
+    /** @var array<int|string, mixed> */
     private array $savedProviders = [];
 
-    /** What the stand-in mailer was asked, and what it answers */
+    /**
+     * What the stand-in mailer was asked, and what it answers
+     * @var list<array<string, mixed>>
+     */
     public array $emails = [];
+    /** @var array<string, mixed> */
     public array $emailAnswer = ['success' => true];
 
-    /** Handlers the stand-in services offer: event => callable(payload) */
+    /**
+     * Handlers the stand-in services offer: event => callable(payload)
+     * @var array<string, mixed>
+     */
     public array $serviceHandlers = [];
 
     protected function setUp(): void
@@ -92,6 +102,7 @@ class OrdersControllerScreensTest extends DatabaseTestCase
             new RecordingAdminMailer(),
             new Password(),
         ) extends AdminAuth {
+            /** @var array<string, mixed> */
             public array $input = [];
 
             public function getJsonInput(): array
@@ -102,6 +113,7 @@ class OrdersControllerScreensTest extends DatabaseTestCase
         $this->model->changelog->setGetUser(fn () => $this->auth->getCurrentUser());
 
         $this->admin = new class ($this->model, $this->auth) extends OsmiumAdmin {
+            /** @var array<string, mixed> */
             public ?array $response = null;
 
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth)
@@ -132,9 +144,15 @@ class OrdersControllerScreensTest extends DatabaseTestCase
         parent::tearDown();
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function controller(array &$data): OrdersController
     {
         $osmium = new class ($this->db, $this->stashed) extends Osmium {
+            /**
+             * @param array<string, mixed> $stashed
+             */
             public function __construct(OsmiumPDO $db, private array $stashed)
             {
                 $this->dataSource = $db;
@@ -211,6 +229,9 @@ class OrdersControllerScreensTest extends DatabaseTestCase
         };
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function signIn(): array
     {
         $_SESSION['admin_user_id'] = 1;
@@ -222,7 +243,10 @@ class OrdersControllerScreensTest extends DatabaseTestCase
         ];
     }
 
-    /** @return array{redirect: ?string, data: array} */
+    /**
+     * @return array{redirect: ?string, data: array<string, mixed>}
+     * @param array<string, mixed> $stashed
+     */
     private function screen(string $method, array $stashed = []): array
     {
         $this->stashed = $stashed;
@@ -242,7 +266,10 @@ class OrdersControllerScreensTest extends DatabaseTestCase
         return ['redirect' => $redirect, 'data' => $data];
     }
 
-    /** @return array{ok: bool, body?: array, error?: string} */
+    /**
+     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @param array<string, mixed> $input
+     */
     private function act(array $input): array
     {
         $this->auth->input = $input + ['csrf_token' => 'good-token']; // @phpstan-ignore property.notFound (the anonymous subclass declares input)
@@ -261,6 +288,9 @@ class OrdersControllerScreensTest extends DatabaseTestCase
         return $this->admin->response ?? ['ok' => false, 'error' => 'The controller sent no response'];
     }
 
+    /**
+     * @param array<string, mixed> $extra
+     */
     private function createOrder(string $status, array $extra = []): int
     {
         static $n = 0;
@@ -273,6 +303,9 @@ class OrdersControllerScreensTest extends DatabaseTestCase
         return (int) $this->db->lastInsertId();
     }
 
+    /**
+     * @param array<string, mixed> $extra
+     */
     private function addItem(int $orderId, array $extra = []): void
     {
         $this->db->insert(tableName: $this->db->tablePrefix() . 'shop_order_items', data: $extra + [
@@ -281,6 +314,9 @@ class OrdersControllerScreensTest extends DatabaseTestCase
         ]);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function stats(): array
     {
         return $this->screen('index')['data']['admin']['orderStats'];
