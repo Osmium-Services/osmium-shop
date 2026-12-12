@@ -23,7 +23,10 @@ class AdminShopImages
 
     /**
      * Upload a product image
-     * @return array ['slot' => string, 'imagePath' => string]
+     *
+     * @param array<string, mixed> $file
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
      */
     public function upload(int $productId, array $file, array $input): array
     {
@@ -70,6 +73,8 @@ class AdminShopImages
 
     /**
      * Validate PHP upload error code, throw on any failure
+     *
+     * @param array<string, mixed> $file
      */
     private function validateUploadError(array $file): void
     {
@@ -86,6 +91,8 @@ class AdminShopImages
 
     /**
      * Validate MIME type against allowed image types, throw on invalid
+     *
+     * @param array<string, mixed> $file
      */
     private function validateMimeType(array $file): void
     {
@@ -105,6 +112,8 @@ class AdminShopImages
 
     /**
      * Validate file size against the admin upload cap, throw if too large
+     *
+     * @param array<string, mixed> $file
      */
     private function validateFileSize(array $file): void
     {
@@ -118,6 +127,8 @@ class AdminShopImages
 
     /**
      * Validate image dimensions — must be exactly 900×900, throw otherwise
+     *
+     * @param array<string, mixed> $file
      */
     private function validateDimensions(array $file): void
     {
@@ -142,7 +153,9 @@ class AdminShopImages
 
     /**
      * Run ImageProcessor to save all image variants, throw on failure
-     * @return array ['success' => bool, 'imagePath' => string, ...]
+     *
+     * @param array<string, mixed> $file
+     * @return array<string, mixed>
      */
     private function processImage(
         array $file,
@@ -190,7 +203,9 @@ class AdminShopImages
 
     /**
      * Delete a product image
-     * @return array ['slot' => string, 'deleted' => int]
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
      */
     public function delete(int $productId, array $input): array
     {
@@ -225,7 +240,9 @@ class AdminShopImages
 
     /**
      * Update a description image path in the database
-     * @return array ['field' => string, 'value' => string, 'html' => string|null]
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
      */
     public function updateDescrImage(int $productId, array $input): array
     {
@@ -263,6 +280,8 @@ class AdminShopImages
 
     /**
      * Get all images for a product
+     *
+     * @return array<string, mixed>
      */
     public function getAll(int $productId, string $brandPath, string $modelPath): array
     {
@@ -288,6 +307,8 @@ class AdminShopImages
 
     /**
      * Regenerate image variants from the large image
+     *
+     * @return array<string, mixed>
      */
     public function regenerate(int $productId, string $brandPath, string $modelPath): array
     {
@@ -308,7 +329,7 @@ class AdminShopImages
      * @param string $brandName The brand name (used for path calculation)
      * @param string $oldModelName The old model name
      * @param string $newModelName The new model name
-     * @return array ['success' => bool, 'renamed' => int, 'error' => string|null]
+     * @return array<string, mixed>
      */
     public function renameProductImages(
         string $brandName,

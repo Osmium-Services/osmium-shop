@@ -18,6 +18,7 @@ use ReflectionClass;
  */
 class AdminShopImagesPureTest extends TestCase
 {
+    /** @var ReflectionClass<AdminShopImages> */
     private ReflectionClass $reflection;
 
     protected function setUp(): void
@@ -25,6 +26,9 @@ class AdminShopImagesPureTest extends TestCase
         $this->reflection = new ReflectionClass(AdminShopImages::class);
     }
 
+    /**
+     * @param array<int, mixed> $args
+     */
     private function callMethod(string $methodName, array $args): mixed
     {
         $instance = $this->reflection->newInstanceWithoutConstructor();

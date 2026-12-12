@@ -10,6 +10,10 @@ namespace Osmium\Modules\Admin\Services;
  */
 class ProductListView
 {
+    /**
+     * @param array<string, mixed> $product
+     * @return array<string, mixed>
+     */
     public static function product(array $product, float|int $taxRate): array
     {
 
@@ -87,6 +91,10 @@ class ProductListView
         ];
     }
 
+    /**
+     * @param array<string, mixed> $product
+     * @return array<string, mixed>
+     */
     public static function deletedProduct(array $product): array
     {
         $deletedFormatted = $product['deleted_at'] ?? null;

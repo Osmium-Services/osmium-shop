@@ -21,6 +21,7 @@ class CheckoutDiscount extends CheckoutModel
      * category it is in. A product can appear more than once; the caller keeps the best.
      *
      * @param array<int> $productIds non-empty, already de-duplicated
+     * @return array<int, array<string, mixed>>
      */
     public function activeForProducts(array $productIds): array
     {
@@ -37,6 +38,9 @@ class CheckoutDiscount extends CheckoutModel
         return \array_merge($linkedToProduct, $coveredByCategoryOrBrand);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function activeCouponByCode(string $code): ?array
     {
         return $this->fetchOne('discount-active-coupon-by-code.sql', [':code' => $code]);

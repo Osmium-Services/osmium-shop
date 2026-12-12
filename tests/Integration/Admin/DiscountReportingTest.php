@@ -82,6 +82,9 @@ class DiscountReportingTest extends ShopDatabaseTestCase
         return $order['id'];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function reportFor(int $discountId): array
     {
         foreach ($this->model->discount->listWithCounts() as $row) {

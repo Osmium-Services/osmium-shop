@@ -34,7 +34,10 @@ class OrdersMcpModelTest extends DatabaseTestCase
         )->execute();
     }
 
-    /** @return array{count: int, value: float} */
+    /**
+     * @return array{count: int, value: float}
+     * @param array<string, mixed> $totals
+     */
     private function totalFor(array $totals, string $period, string $status): array
     {
         return $totals[$period][$status] ?? ['count' => 0, 'value' => 0.0];

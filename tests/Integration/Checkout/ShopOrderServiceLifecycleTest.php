@@ -46,6 +46,10 @@ class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
         );
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function customer(array $overrides = []): array
     {
         return $overrides + [
@@ -65,6 +69,10 @@ class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
         return $basketId;
     }
 
+    /**
+     * @param array<string, mixed> $customer
+     * @return array<string, mixed>
+     */
     private function createOrder(array $customer = [], int $quantity = 1, ?ShopOrderService $service = null): array
     {
         return ($service ?? $this->orders)->createPendingOrder(

@@ -32,6 +32,10 @@ class ProductCategoryRenameTest extends DatabaseTestCase
         $this->tag = 'Zq' . \substr(\md5(\uniqid()), 0, 8);
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     * @return array<string, mixed>
+     */
     private function call(array $arguments): array
     {
         $osmium = (object) ['config' => (object) ['site' => (object) ['urlTrailingSlash' => false]]];
@@ -63,6 +67,9 @@ class ProductCategoryRenameTest extends DatabaseTestCase
         return $id;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function row(int $id): array
     {
         return $this->db->prepare(sql: "SELECT * FROM {$this->db->tablePrefix()}productcategories WHERE id = :id", bindings: [':id' => $id])->single();
@@ -78,6 +85,9 @@ class ProductCategoryRenameTest extends DatabaseTestCase
         )->single()['title'];
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     */
     private function refused(array $arguments, string $messagePart): void
     {
         try {

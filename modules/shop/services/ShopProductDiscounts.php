@@ -27,8 +27,8 @@ require_once __DIR__ . '/../../../models/ShopTotalsService.php';
 class ShopProductDiscounts
 {
     /**
-     * @param array<int, array> $productsData Product rows keyed by product id (price_exc_tax is read from each)
-     * @return array<int, array> Described discounts keyed by product id; a product with none is absent
+     * @param array<int, array<string, mixed>> $productsData Product rows keyed by product id (price_exc_tax is read from each)
+     * @return array<int, array<string, mixed>> Described discounts keyed by product id; a product with none is absent
      */
     public static function forProducts(object $osmium, array $productsData, float $taxRatePercent, string $currencySign): array
     {
@@ -59,6 +59,7 @@ class ShopProductDiscounts
     /**
      * One discount against one price: its label and the price after it.
      *
+     * @param array<string, mixed> $discount
      * @return array{id: int, name: string, valueType: string, value: float, label: string, priceExcTax: string, priceIncTax: string}
      */
     public static function describe(array $discount, float $priceExcTax, float $taxRatePercent, string $currencySign): array

@@ -9,6 +9,10 @@ use PHPUnit\Framework\TestCase;
 
 final class DiscountMcpTest extends TestCase
 {
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function row(array $overrides = []): array
     {
         return $overrides + [
@@ -125,11 +129,18 @@ final class DiscountMcpTest extends TestCase
 
     private const PRODUCTS = [7 => 'Panel A', 8 => 'Panel B'];
 
+    /**
+     * @param array<string, mixed> $arguments
+     * @return array<string, mixed>
+     */
     private function fields(array $arguments): array
     {
         return DiscountMcp::createFields($arguments, self::PRODUCTS);
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     */
     private function refused(array $arguments): string
     {
         try {

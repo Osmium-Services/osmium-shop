@@ -39,6 +39,7 @@ class ProductOptionsControllerTest extends ShopDatabaseTestCase
     private OsmiumAdminModel $model;
     private object $admin;
     private AdminAuth $auth;
+    /** @var array<string, mixed> */
     private array $savedServer;
     private int $productId;
     private string $runTag;
@@ -66,7 +67,9 @@ class ProductOptionsControllerTest extends ShopDatabaseTestCase
         ) extends AdminAuth {};
 
         $this->admin = new class ($this->model, $this->auth) extends OsmiumAdmin {
+            /** @var array<string, mixed> */
             public array $input = [];
+            /** @var array<string, mixed> */
             public ?array $response = null;
 
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth)
@@ -133,7 +136,10 @@ class ProductOptionsControllerTest extends ShopDatabaseTestCase
         return new ProductOptionsController($osmium, $this->admin, $data);
     }
 
-    /** @return array{ok: bool, body?: array, error?: string} */
+    /**
+     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @param array<string, mixed> $input
+     */
     private function act(array $input, bool $validToken = true): array
     {
         $this->admin->input = $input + ['csrf_token' => $validToken ? 'good-token' : 'forged'];
@@ -150,6 +156,9 @@ class ProductOptionsControllerTest extends ShopDatabaseTestCase
         return $this->admin->response ?? ['ok' => false, 'error' => 'The controller sent no response'];
     }
 
+    /**
+     * @return array<int|string, mixed>
+     */
     private function types(): array
     {
         return ShopAdminServices::options($this->admin)->getProductOptions($this->productId);

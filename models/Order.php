@@ -34,6 +34,9 @@ class Order extends AdminModel
         return (int)($result['total'] ?? 0);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getStats(): ?array
     {
         return $this->fetchOne('order-stats.sql');
@@ -105,6 +108,9 @@ class Order extends AdminModel
         return $this->fetchAll('order-items-anonymous.sql', [':order_id' => $orderId]);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getById(int $id): ?array
     {
         return $this->fetchOne('order-get.sql', [':id' => $id]);

@@ -21,13 +21,17 @@ class ShopProductTest extends TestCase
 {
     /**
      * Create a test instance with overridden pagesById for testing
+     * @param OsmiumPDO&MockObject $mockDb
+     * @param array<int, array<string, mixed>> $mockPages
      */
     private function createProductWithPages(MockObject $mockDb, array $mockPages): ShopProduct
     {
         return new class($mockDb, 'products', $mockPages) extends ShopProduct {
+            /** @var array<int, array<string, mixed>> */
             private static array $testPagesById;
 
-            public function __construct($database, $tableName, $mockPages)
+            /** @param array<int, array<string, mixed>> $mockPages */
+            public function __construct(OsmiumPDO $database, string $tableName, array $mockPages)
             {
                 parent::__construct($database, $tableName);
                 self::$testPagesById = $mockPages;

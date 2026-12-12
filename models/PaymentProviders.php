@@ -53,7 +53,7 @@ class PaymentProviders
         'google-pay' => 'Google Pay',
     ];
 
-    /** @var array<string, array>|null per-request memo of external() */
+    /** @var array<string, array{id: string, label: string, ready: bool, frontend: array<string, mixed>, settingsRoute: ?string}>|null per-request memo of external() */
     private static ?array $externalMemo = null;
 
     /**
@@ -68,7 +68,7 @@ class PaymentProviders
      * Best-effort: a broken handler is skipped and its provider is simply
      * absent, which fails safe to "no payment provider".
      *
-     * @return array<string, array{id: string, label: string, ready: bool, frontend: array, settingsRoute: ?string}> keyed by id
+     * @return array<string, array{id: string, label: string, ready: bool, frontend: array<string, mixed>, settingsRoute: ?string}> keyed by id
      */
     public static function external(object $osmium): array
     {
@@ -110,8 +110,8 @@ class PaymentProviders
      * Turn the descriptors the payment.providers handlers returned into the
      * providers map, dropping any with an unusable id.
      *
-     * @param array $descriptors One entry per handler
-     * @return array<string, array{id: string, label: string, ready: bool, frontend: array, settingsRoute: ?string}> keyed by id
+     * @param array<int, array<string, mixed>> $descriptors One entry per handler
+     * @return array<string, array{id: string, label: string, ready: bool, frontend: array<string, mixed>, settingsRoute: ?string}> keyed by id
      */
     public static function fromDescriptors(array $descriptors): array
     {
@@ -158,7 +158,7 @@ class PaymentProviders
      * The payment types the selected provider accepts, or null when no provider is selected or it
      * declares none.
      *
-     * @param array<string, array> $external From external()
+     * @param array<string, array<string, mixed>> $external From external()
      * @return string[]|null
      */
     public static function methods(string $provider, array $external): ?array
@@ -182,6 +182,8 @@ class PaymentProviders
      * A provider's dashboard link templates as ['test' => ?string, 'live' => ?string], or null.
      * Only https URLs are kept, and the only placeholders are {order_ref} (the provider's
      * order or intent id) and {capture_ref} (the provider's payment or charge id).
+     *
+     * @return array{test: ?string, live: ?string}|null
      */
     private static function cleanPaymentUrl(mixed $templates): ?array
     {
@@ -201,7 +203,7 @@ class PaymentProviders
      * Link to an order's payment in the provider's own dashboard, or null when the provider
      * is not installed, ships no template for the order's mode, or the order has no reference yet.
      *
-     * @param array<string, array> $external From external()
+     * @param array<string, array<string, mixed>> $external From external()
      */
     public static function paymentUrl(string $provider, array $external, bool $isTest, ?string $orderRef, ?string $captureRef): ?string
     {
@@ -226,7 +228,7 @@ class PaymentProviders
      * The logo of an installed provider, for showing next to its orders.
      * Null when the provider is not installed or ships none.
      *
-     * @param array<string, array> $external From external()
+     * @param array<string, array<string, mixed>> $external From external()
      */
     public static function logo(string $provider, array $external = []): ?string
     {
@@ -236,7 +238,7 @@ class PaymentProviders
     /**
      * Every provider that can be chosen in admin, as value => label.
      *
-     * @param array<string, array> $external From external()
+     * @param array<string, array<string, mixed>> $external From external()
      * @return array<string, string>
      */
     public static function all(array $external = []): array
@@ -257,8 +259,8 @@ class PaymentProviders
      * configured. That includes a chosen service provider whose service has
      * since been uninstalled or disabled.
      *
-     * @param object|array $checkoutConfig The 'checkout' block from checkout.json.php
-     * @param array<string, array> $external From external()
+     * @param object|array<string, mixed> $checkoutConfig The 'checkout' block from checkout.json.php
+     * @param array<string, array<string, mixed>> $external From external()
      */
     public static function configured(object|array $checkoutConfig, array $external = []): string
     {
@@ -288,7 +290,7 @@ class PaymentProviders
     /**
      * Is this a provider we can take money with?
      *
-     * @param array<string, array> $external From external()
+     * @param array<string, array<string, mixed>> $external From external()
      */
     public static function isImplemented(string $provider, array $external = []): bool
     {
@@ -298,7 +300,7 @@ class PaymentProviders
     /**
      * Human label for a provider value, for admin and order screens.
      *
-     * @param array<string, array> $external From external()
+     * @param array<string, array<string, mixed>> $external From external()
      */
     public static function label(string $provider, array $external = []): string
     {

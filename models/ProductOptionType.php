@@ -20,6 +20,9 @@ class ProductOptionType extends AdminModel
         return (int)($row['next_sort'] ?? 0);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function insert(array $data): int
     {
         $sql = $this->loadSqlFile('option-type-insert.sql');
@@ -37,6 +40,10 @@ class ProductOptionType extends AdminModel
         return (int)$this->database->lastInsertId();
     }
 
+    /**
+     * @param array<int, string> $updates
+     * @param array<string, mixed> $bindings
+     */
     public function update(int $id, array $updates, array $bindings): void
     {
         $updateStr = \implode(', ', $updates);
@@ -64,7 +71,11 @@ class ProductOptionType extends AdminModel
         $this->run('option-type-reorder.sql', [':id' => $id, ':sort' => $sort]);
     }
 
-    /** Products that have at least one option type (for copy dropdown). */
+    /**
+     * Products that have at least one option type (for copy dropdown).
+     *
+     * @return array<int, array<string, mixed>>
+     */
     public function productsWithOptions(): array
     {
         return $this->fetchAll('products-with-options.sql');

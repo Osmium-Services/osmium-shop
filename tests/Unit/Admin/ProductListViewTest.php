@@ -14,6 +14,10 @@ require_once 'app/services/osmium-shop/models/ProductListView.php';
  */
 class ProductListViewTest extends TestCase
 {
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function row(array $overrides = []): array
     {
         return $overrides + [

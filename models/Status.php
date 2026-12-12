@@ -8,7 +8,11 @@ class Status extends AdminModel
 {
     protected ?string $sqlDir = __DIR__ . '/../admin/sql';
 
-    /** Rows for a list definition's 'query' file in this model's SQL folder (see lists/statuses.php). */
+    /**
+     * Rows for a list definition's 'query' file in this model's SQL folder (see lists/statuses.php).
+     *
+     * @return array<int, array<string, mixed>>
+     */
     public function fetch(string $sqlFile): array
     {
         return $this->fetchAll($sqlFile);

@@ -222,6 +222,9 @@ class Product extends AdminModel
         return (string)($row['alternatives'] ?? '');
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getPrices(int $id): ?array
     {
         return $this->fetchOne('product-get-prices.sql', [':id' => $id]);
@@ -233,6 +236,9 @@ class Product extends AdminModel
         return $this->fetchOne('product-get-techspec.sql', [':id' => $id]);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function insert(array $data): int
     {
         $sql = $this->loadSqlFile('product-insert.sql');
@@ -251,6 +257,9 @@ class Product extends AdminModel
         return (int)$this->database->lastInsertId();
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function update(array $data): void
     {
         $this->run('product-update.sql', [
@@ -362,13 +371,21 @@ class Product extends AdminModel
         return $this->fetchAll('product-pages-get.sql', [':product_id' => $productId]);
     }
 
-    /** Returns page_id values for all non-QR product pages. */
+    /**
+     * Returns page_id values for all non-QR product pages.
+     *
+     * @return array<int, mixed>
+     */
     public function getProductPageIds(): array
     {
         return \array_column(array: $this->fetchAll('product-pages-list.sql'), column_key: 'page_id');
     }
 
-    /** Returns page_id values for all QR product pages. */
+    /**
+     * Returns page_id values for all QR product pages.
+     *
+     * @return array<int, mixed>
+     */
     public function getQrPageIds(): array
     {
         return \array_column(array: $this->fetchAll('products-pages-qr-list.sql'), column_key: 'page_id');
@@ -413,25 +430,41 @@ class Product extends AdminModel
         $this->run('product-remove-from-alternatives.sql', [':removed_id' => $id, ':match_id' => $id]); // No product may keep listing it as an alternative
     }
 
-    /** Full row for a single product (all columns). */
+    /**
+     * Full row for a single product (all columns).
+     *
+     * @return array<string, mixed>|null
+     */
     public function getAll(int $id): ?array
     {
         return $this->fetchOne('product-get-all-by-id.sql', [':id' => $id]);
     }
 
-    /** Product with its brand name. */
+    /**
+     * Product with its brand name.
+     *
+     * @return array<string, mixed>|null
+     */
     public function getWithBrand(int $id): ?array
     {
         return $this->fetchOne('product-get-with-brand.sql', [':id' => $id]);
     }
 
-    /** page_id of the first category linked to this product. */
+    /**
+     * page_id of the first category linked to this product.
+     *
+     * @return array<string, mixed>|null
+     */
     public function getCategoryPageId(int $productId): ?array
     {
         return $this->fetchOne('product-category-page-id.sql', [':product_id' => $productId]);
     }
 
-    /** page_id record for this product's page link. */
+    /**
+     * page_id record for this product's page link.
+     *
+     * @return array<string, mixed>|null
+     */
     public function getPageId(int $id): ?array
     {
         return $this->fetchOne('product-get-page-id.sql', [':id' => $id]);
@@ -444,6 +477,9 @@ class Product extends AdminModel
         return (int)($row['max_id'] ?? 0);
     }
 
+    /**
+     * @param array<string, mixed> $original
+     */
     public function duplicateInsert(array $original, string $newModelName): int
     {
         $sql = $this->loadSqlFile('product-duplicate-insert.sql');
@@ -493,6 +529,9 @@ class Product extends AdminModel
         $this->run('product-delete-pages.sql', [':id' => $id]);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getDescrImages(int $id): ?array
     {
         return $this->fetchOne('product-get-descr-images.sql', [':id' => $id]);

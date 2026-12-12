@@ -66,6 +66,9 @@ class CheckoutOrder extends CheckoutModel
         ]);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function lockById(int $orderId): ?array
     {
         return $this->fetchOne('order-lock-by-id.sql', [':id' => $orderId]);
@@ -104,11 +107,17 @@ class CheckoutOrder extends CheckoutModel
         ]);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function findByPaymentReference(string $paymentOrderRef): ?array
     {
         return $this->fetchOne('order-find-by-payment-ref.sql', [':payment_order_ref' => $paymentOrderRef]);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getById(int $orderId): ?array
     {
         return $this->fetchOne('order-get-by-id.sql', [':id' => $orderId]);

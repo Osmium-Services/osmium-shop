@@ -40,7 +40,7 @@ class ShopSettingsController extends ShopSettingsBase
         $this->setView('settings/shop.phtml');
     }
 
-    private function handleShopSubmit()
+    private function handleShopSubmit(): void
     {
         $this->validateCsrfOrRedirect('settings/shop/');
 
@@ -119,6 +119,9 @@ class ShopSettingsController extends ShopSettingsBase
         return $matrix;
     }
 
+    /**
+     * @return array{id: string, label: string, ready: bool, settingsRoute: ?string}|null
+     */
     private function smsProvider(): ?array
     {
         $hooks = new ServiceHooks(new ServiceLoader(new ServiceModel($this->osmium->dataSource)));

@@ -22,7 +22,14 @@ final class ShopKitAvailabilityTest extends TestCase
         $this->kit = new ShopKitAvailability();
     }
 
-    /** A default choice with no product behind it: always available. */
+    /**
+     * A default choice with no product behind it: always available.
+     * @param array<int|string, mixed> $default
+     * @param array<int|string, mixed> $dependsOn
+     * @param array<int|string, mixed> $typeLink
+     * @param array<int|string, mixed> $values
+     * @return array<string, mixed>
+     */
     private function type(array $values = [], array $default = [], array $typeLink = [], array $dependsOn = []): array
     {
         return [
@@ -38,7 +45,10 @@ final class ShopKitAvailabilityTest extends TestCase
         ];
     }
 
-    /** A choice backed by a product. */
+    /**
+     * A choice backed by a product.
+     * @return array<string, mixed>
+     */
     private function choice(bool $available, ?string $date = null, bool $linked = true): array
     {
         return [
@@ -48,6 +58,9 @@ final class ShopKitAvailabilityTest extends TestCase
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function outOfStockDefault(?string $date = null): array
     {
         return ['id' => 50, 'available' => false, 'date' => $date];
@@ -204,6 +217,9 @@ final class ShopKitAvailabilityTest extends TestCase
         $this->assertSame([$blocked['id']], $this->kit->evaluate([$fine, $blocked], self::TODAY)['blockingTypeIds']);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function productData(int $available = 1, ?string $restockDate = null, string $schemaRef = 'InStock'): array
     {
         return ['isAvailable' => $available, 'restockDate' => $restockDate, 'schemaRef' => $schemaRef];

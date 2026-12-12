@@ -11,7 +11,7 @@ namespace Tests\Helpers;
  */
 final class FakePaymentProvider
 {
-    /** @var array<int, array{hook: string, payload: array}> */
+    /** @var array<int, array{hook: string, payload: array<string, mixed>}> */
     public static array $calls = [];
     public static mixed $createAnswer = null;
     public static mixed $confirmAnswer = null;
@@ -23,16 +23,28 @@ final class FakePaymentProvider
         self::$confirmAnswer = null;
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
     public static function create(array $payload): ?array
     {
         return self::answer(hook: 'payment.create', payload: $payload, answer: self::$createAnswer);
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
     public static function confirm(array $payload): ?array
     {
         return self::answer(hook: 'payment.confirm', payload: $payload, answer: self::$confirmAnswer);
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
     private static function answer(string $hook, array $payload, mixed $answer): ?array
     {
         // Plain data only: the payload carries the request's osmium object, and holding on to it would keep

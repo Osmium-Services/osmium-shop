@@ -33,6 +33,7 @@ class OrdersControllerActionTest extends DatabaseTestCase
     private OsmiumAdminModel $model;
     private object $admin;
     private AdminAuth $auth;
+    /** @var array<string, mixed> */
     private array $savedServer;
 
     protected function setUp(): void
@@ -54,6 +55,7 @@ class OrdersControllerActionTest extends DatabaseTestCase
             new RecordingAdminMailer(),
             new \Osmium\Core\Library\Password(),
         ) extends AdminAuth {
+            /** @var array<string, mixed> */
             public array $input = [];
 
             public function getJsonInput(): array
@@ -63,6 +65,7 @@ class OrdersControllerActionTest extends DatabaseTestCase
         };
 
         $this->admin = new class ($this->model, $this->auth) extends OsmiumAdmin {
+            /** @var array<string, mixed> */
             public ?array $response = null;
 
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth)
@@ -108,7 +111,10 @@ class OrdersControllerActionTest extends DatabaseTestCase
         return $this->model->order->getById($id)['status'];
     }
 
-    /** @return array{ok: bool, body?: array, error?: string} */
+    /**
+     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @param array<string, mixed> $input
+     */
     private function call(array $input): array
     {
         $this->auth->input = $input + ['csrf_token' => 'good-token']; // @phpstan-ignore property.notFound (the anonymous subclass declares input)

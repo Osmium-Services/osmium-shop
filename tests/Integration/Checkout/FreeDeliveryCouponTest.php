@@ -15,6 +15,9 @@ use Tests\Helpers\ShopDatabaseTestCase;
  */
 class FreeDeliveryCouponTest extends ShopDatabaseTestCase
 {
+    /**
+     * @param array<string, mixed> $fields
+     */
     private function discount(array $fields): int
     {
         $row = $fields + ['name' => 'zz-fd-' . \uniqid(), 'type' => 'coupon', 'code' => null, 'value_type' => 'percent', 'value' => 0, 'free_delivery' => 1, 'min_spend_inc_tax' => null];

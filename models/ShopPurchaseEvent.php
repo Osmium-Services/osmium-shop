@@ -13,7 +13,7 @@ namespace Osmium\Modules\Checkout\Services;
 class ShopPurchaseEvent
 {
     /**
-     * @param array $paidOrder An order with its 'items', as ShopOrderService::getOrder() returns it
+     * @param array<string, mixed> $paidOrder An order with its 'items', as ShopOrderService::getOrder() returns it
      * @return array{order_ref: string, value: float, currency: string, items: list<array>}
      */
     public static function fromOrder(array $paidOrder): array

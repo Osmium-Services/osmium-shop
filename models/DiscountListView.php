@@ -10,6 +10,10 @@ namespace Osmium\Modules\Admin\Services;
  */
 class DiscountListView
 {
+    /**
+     * @param array<string, mixed> $discount
+     * @return array<string, mixed>
+     */
     public static function row(array $discount): array
     {
         $typeLabels = [
@@ -57,7 +61,11 @@ class DiscountListView
         ];
     }
 
-    /** Paid orders that used the discount; a dash when none. */
+    /**
+     * Paid orders that used the discount; a dash when none.
+     *
+     * @param array<string, mixed> $discount
+     */
     private static function buildOrdersLabel(array $discount): string
     {
         $orders = (int)($discount['orders_count'] ?? 0);
@@ -65,7 +73,11 @@ class DiscountListView
         return $orders > 0 ? (string)$orders : '-';
     }
 
-    /** What the discount has taken off paid orders, before VAT; a dash when nothing. */
+    /**
+     * What the discount has taken off paid orders, before VAT; a dash when nothing.
+     *
+     * @param array<string, mixed> $discount
+     */
     private static function buildGivenLabel(array $discount): string
     {
         $given = (float)($discount['discount_given'] ?? 0);
@@ -73,7 +85,11 @@ class DiscountListView
         return $given > 0 ? '£' . \number_format($given, 2) : '-';
     }
 
-    /** Whether the basket would apply it right now: switched on, inside its window and, for a coupon, not used up. */
+    /**
+     * Whether the basket would apply it right now: switched on, inside its window and, for a coupon, not used up.
+     *
+     * @param array<string, mixed> $discount
+     */
     private static function isLive(array $discount): bool
     {
         if (!$discount['active']) return false;
@@ -90,7 +106,11 @@ class DiscountListView
         return !$usedUp;
     }
 
-    /** What a per-product discount covers, such as "3 products, 1 category"; a dash when nothing is chosen. */
+    /**
+     * What a per-product discount covers, such as "3 products, 1 category"; a dash when nothing is chosen.
+     *
+     * @param array<string, mixed> $discount
+     */
     private static function buildScopeLabel(array $discount): string
     {
         $parts = [];
@@ -107,6 +127,9 @@ class DiscountListView
         return $parts === [] ? '-' : \implode(', ', $parts);
     }
 
+    /**
+     * @param array<string, mixed> $discount
+     */
     private static function buildUsageLabel(array $discount): ?string
     {
         $isCoupon = $discount['type'] === 'coupon';
@@ -132,7 +155,11 @@ class DiscountListView
         return "{$startLabel} \u{2192} {$endLabel}";
     }
 
-    /** The status pill is also the on/off switch: clicking it posts toggle_active for the row. */
+    /**
+     * The status pill is also the on/off switch: clicking it posts toggle_active for the row.
+     *
+     * @param array<string, mixed> $discount
+     */
     private static function buildStatusBadge(array $discount): string
     {
         [$class, $label] = self::statusPill($discount);
@@ -141,7 +168,10 @@ class DiscountListView
         return '<a href="#" class="badge ' . $class . '" data-list-action="toggle_active" data-confirm="" title="' . $title . '">' . $label . '</a>';
     }
 
-    /** @return array{0: string, 1: string} badge class and label */
+    /**
+     * @param array<string, mixed> $discount
+     * @return array{0: string, 1: string} badge class and label
+     */
     private static function statusPill(array $discount): array
     {
         $notActive = !$discount['active'];

@@ -14,7 +14,7 @@ class ShopProductCategory extends ShopModel
     public private(set) string $description = '';
     public private(set) string $socialImage = '';
 
-    public function loadByID(?int $categoryID = null)
+    public function loadByID(?int $categoryID = null): bool
     {
         $invalidId = $categoryID < 1;
         if ($invalidId) return false;
@@ -39,6 +39,9 @@ class ShopProductCategory extends ShopModel
         return true;
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function subcategories(): array
     {
         $query = $this->loadSqlFile('category-subcategories.sql');
@@ -59,6 +62,8 @@ class ShopProductCategory extends ShopModel
      * Top-level categories with their page URL, for the shop landing page and the home page cards. A category
      * with no image of its own gets `fallback_image`: the path of its first orderable product's image
      * ('' when it has neither), to be resolved with imagePath().
+     *
+     * @return array<int, array<string, mixed>>
      */
     public function topLevel(): array
     {
@@ -113,6 +118,8 @@ class ShopProductCategory extends ShopModel
     /**
      * Direct subcategories of a category id, whether or not they have products yet. Unlike subcategories()
      * it does not need this instance loaded with loadByID(), so the tree walk can call it recursively.
+     *
+     * @return array<int, array<string, mixed>>
      */
     public function subcategoriesOf(int $categoryID): array
     {
@@ -133,12 +140,18 @@ class ShopProductCategory extends ShopModel
     /**
      * The full category tree, top level down, for a sidebar menu: the same tree on every page. Pass the current
      * page's category id to flag its node 'active'. Each node: title, link ('/path/' or ''), active, hasProducts, children.
+     *
+     * @return array<int, array<string, mixed>>
      */
     public function tree(?int $activeCategoryID = null): array
     {
         return $this->treeFrom($this->topLevel(), $activeCategoryID);
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $categories
+     * @return array<int, array<string, mixed>>
+     */
     private function treeFrom(array $categories, ?int $activeCategoryID): array
     {
         return \array_map(
@@ -192,7 +205,11 @@ class ShopProductCategory extends ShopModel
     }
 
     /** Category ids with an orderable product assigned directly; loaded once per request. */
+    /** @var array<int, int>|null */
     private ?array $categoryIDsWithDirectProductsCache = null;
+    /**
+     * @return array<int, int>
+     */
     private function categoryIDsWithDirectProducts(): array
     {
         if ($this->categoryIDsWithDirectProductsCache !== null) return $this->categoryIDsWithDirectProductsCache;

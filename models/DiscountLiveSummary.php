@@ -14,7 +14,7 @@ class DiscountLiveSummary
 {
     /**
      * @param array<int, array<string, mixed>> $rows from DiscountListView::row()
-     * @return array{sitewide: ?array, shadowedSitewide: int, products: array, coupons: array, couponsReplaceProducts: bool, hasAny: bool}
+     * @return array{sitewide: ?array<string, mixed>, shadowedSitewide: int, products: array<int, array<string, mixed>>, coupons: array<int, array<string, mixed>>, couponsReplaceProducts: bool, hasAny: bool}
      */
     public static function build(array $rows): array
     {

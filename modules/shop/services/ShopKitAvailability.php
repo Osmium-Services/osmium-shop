@@ -75,6 +75,7 @@ class ShopKitAvailability
     /**
      * One entry per choice of the type: whether it can be chosen, and when it can if not.
      *
+     * @param array<string, mixed> $type
      * @return array<int, array{available: bool, date: ?string}>
      */
     private function choiceOutcomes(array $type, string $today): array

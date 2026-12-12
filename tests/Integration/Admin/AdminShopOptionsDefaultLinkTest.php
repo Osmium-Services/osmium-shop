@@ -31,6 +31,9 @@ class AdminShopOptionsDefaultLinkTest extends ShopDatabaseTestCase
         $this->glandId = $this->createTestProduct();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function onlyType(int $productId): array
     {
         $types = $this->options->getProductOptions($productId);

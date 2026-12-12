@@ -13,7 +13,10 @@ require_once __DIR__ . '/ShopOrderMailer.php';
  */
 final class ShopEmailSamples
 {
-    /** @param array<string, mixed> $payload @return array<int, array{id: string, label: string, handler: string, group: string}> */
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<int, array{id: string, label: string, handler: string, group: string}>
+     */
     public static function samples(array $payload): array
     {
         return [
@@ -22,7 +25,10 @@ final class ShopEmailSamples
         ];
     }
 
-    /** @param array{toEmail: string, osmium: object} $call @return array{success: bool, error?: string} */
+    /**
+     * @param array{toEmail: string, osmium: object} $call
+     * @return array{success: bool, error?: string}
+     */
     public static function orderConfirmation(array $call): array
     {
         $toEmail = $call['toEmail'];
@@ -64,7 +70,10 @@ final class ShopEmailSamples
         return $mailer->sendOrderConfirmation($order, 9999, respectSettings: false);
     }
 
-    /** @param array{toEmail: string, osmium: object} $call @return array{success: bool, error?: string} */
+    /**
+     * @param array{toEmail: string, osmium: object} $call
+     * @return array{success: bool, error?: string}
+     */
     public static function orderDispatched(array $call, ?ShopOrderMailer $mailer = null): array
     {
         $mailer ??= new ShopOrderMailer($call['osmium']->config, \Osmium\Core\Library\StoreFinance::forOsmium($call['osmium']));

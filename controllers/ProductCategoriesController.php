@@ -136,6 +136,9 @@ class ProductCategoriesController extends AdminController
     // INDEX ROUTE HELPERS
     // =====================================================================
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     private function loadCategoryTree(): array
     {
         $categoriesRaw = $this->admin->model->productCategory->getAll();
@@ -152,6 +155,10 @@ class ProductCategoriesController extends AdminController
         );
     }
 
+    /**
+     * @param array<string|int, list<array<string, mixed>>> $categoriesByParent
+     * @return list<array<string, mixed>>
+     */
     private function buildCategoryTreeRecursive(
         array $categoriesByParent,
         string|int $parentId,
@@ -167,6 +174,10 @@ class ProductCategoriesController extends AdminController
         return $tree;
     }
 
+    /**
+     * @param list<array<string, mixed>> $categoriesTree
+     * @return list<array{id: mixed, label: mixed, parent_id: mixed}>
+     */
     private function buildFlatCategoryList(array $categoriesTree): array
     {
         $categoriesRaw = $this->admin->model->productCategory->getAll();
@@ -197,6 +208,9 @@ class ProductCategoriesController extends AdminController
         return $rows;
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     private function loadDeletedCategories(): array
     {
         $deletedCategories = $this->admin->model->productCategory->getDeleted();
@@ -208,6 +222,9 @@ class ProductCategoriesController extends AdminController
         return $formatted;
     }
 
+    /**
+     * @return array<int|string, string>
+     */
     private function buildCategoryUrlMap(): array
     {
         $categoryPagesRaw = $this->admin->model->productCategory->getPageLinks();
@@ -226,6 +243,9 @@ class ProductCategoriesController extends AdminController
         return $categoryUrls;
     }
 
+    /**
+     * @return array{hasOwnBackup: bool, lockedByOther: bool, lockInfo: array<string, mixed>|null}
+     */
     private function getLockStatus(): array
     {
         $this->cleanupExpiredLocks();
@@ -258,6 +278,9 @@ class ProductCategoriesController extends AdminController
     // FORMATTING HELPERS
     // =====================================================================
 
+    /**
+     * @return array<string, mixed>
+     */
     private function formatLockInfo(string $userName, ?string $avatar, string $createdAt): array
     {
         $avatarPath = $this->data['admin']['avatarPath'] . ($avatar ?? '');
@@ -283,6 +306,10 @@ class ProductCategoriesController extends AdminController
         ];
     }
 
+    /**
+     * @param array<string, mixed> $cat
+     * @return array<string, mixed>
+     */
     private function formatDeletedCategory(array $cat): array
     {
         $deletedFormatted = \date(
@@ -316,6 +343,9 @@ class ProductCategoriesController extends AdminController
     // ACTION ROUTE HANDLERS
     // =====================================================================
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function validateCsrfForAction(string $action, array $input): void
     {
         $lockActions = [
@@ -368,6 +398,9 @@ class ProductCategoriesController extends AdminController
         $this->admin->jsonSuccess(['success' => true]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionAdd(int $userId, string $userName, array $input): void
     {
         $newId = $this->categories()->add(
@@ -384,6 +417,9 @@ class ProductCategoriesController extends AdminController
         $this->admin->jsonSuccess(['success' => true, 'id' => $newId]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionUpdate(int $userId, string $userName, array $input): void
     {
         $this->categories()->update(
@@ -413,6 +449,9 @@ class ProductCategoriesController extends AdminController
         $this->admin->jsonSuccess(['success' => true, 'name' => $name]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionDelete(int $userId, string $userName, array $input): void
     {
         $catId = (int)($input['id'] ?? 0);
@@ -429,6 +468,9 @@ class ProductCategoriesController extends AdminController
         $this->admin->jsonSuccess(['success' => true]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionRestore(int $userId, string $userName, array $input): void
     {
         $catId = (int)($input['id'] ?? 0);
@@ -445,6 +487,9 @@ class ProductCategoriesController extends AdminController
         $this->admin->jsonSuccess(['success' => true]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionReorder(int $userId, string $userName, array $input): void
     {
         $this->categories()->reorder(
@@ -459,6 +504,9 @@ class ProductCategoriesController extends AdminController
         $this->admin->jsonSuccess(['success' => true]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionPermanentDelete(
         int $userId,
         string $userName,
@@ -504,6 +552,9 @@ class ProductCategoriesController extends AdminController
         $this->admin->jsonSuccess(['success' => true, 'products' => $products]);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function actionReorderProducts(array $input): void
     {
         $categoryId = (int)($input['category_id'] ?? 0);

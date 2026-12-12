@@ -57,6 +57,9 @@ final class ProductSavedListener
     /** @var int[] */
     public static array $saved = [];
 
+    /**
+     * @param array<string, mixed> $payload
+     */
     public static function saved(array $payload): void
     {
         self::$saved[] = (int) $payload['productId'];
@@ -100,10 +103,13 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
     private OsmiumAdminModel $model;
     private object $admin;
     private AdminAuth $auth;
+    /** @var array<string, mixed> */
     private array $savedServer;
     private string $runTag;
     private string $serviceDir = '';
+    /** @var array<string, mixed> */
     private array $stashed = [];
+    /** @var array<string, mixed> */
     private ?array $savedPagesById = null;
     private string $errorLog;
     private string $savedErrorLog;
@@ -147,6 +153,7 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
             new RecordingAdminMailer(),
             new Password(),
         ) extends AdminAuth {
+            /** @var array<string, mixed> */
             public array $input = [];
 
             public function getJsonInput(): array
@@ -164,6 +171,7 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
         );
 
         $this->admin = new class ($this->model, $this->auth, $shop) extends OsmiumAdmin {
+            /** @var array<string, mixed> */
             public array $renamed = [];
 
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth, AdminShop $shop)
@@ -218,9 +226,15 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
         parent::tearDown();
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function controller(array &$data): ProductsController
     {
         $osmium = new class ($this->db, $this->stashed) extends Osmium {
+            /**
+             * @param array<string, mixed> $stashed
+             */
             public function __construct(OsmiumPDO $db, private array $stashed)
             {
                 $this->dataSource = $db;
@@ -263,6 +277,9 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
         return new ProductsControllerWithoutRoutesFile($osmium, $this->admin, $data);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function signInAs(string $role): array
     {
         $_SESSION['admin_user_id'] = 1;
@@ -275,7 +292,8 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
     /**
      * Runs one screen, as a visitor of the given role.
      *
-     * @return array{redirect: ?string, data: array}
+     * @return array{redirect: ?string, data: array<string, mixed>}
+     * @param array<string, mixed> $post
      */
     private function screen(string $method, array $post = [], string $role = 'admin', bool $isPost = true): array
     {
@@ -303,6 +321,9 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
         return (int) $this->db->lastInsertId();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function row(int $id): array
     {
         return $this->db->prepare(
@@ -321,6 +342,9 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
         return $row ? (int) $row['id'] : 0;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function pageRow(int $id): array
     {
         return $this->db->prepare(
@@ -329,6 +353,9 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
         )->single() ?: [];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function pageOf(int $productId): array
     {
         $link = $this->db->prepare(
@@ -339,6 +366,9 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
         return $link ? $this->pageRow((int) $link['page_id']) : [];
     }
 
+    /**
+     * @return array<int|string, mixed>
+     */
     private function categoryIdsOf(int $productId): array
     {
         return \array_map('intval', \array_column($this->db->prepare(
@@ -347,6 +377,9 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
         )->resultset(), 'category_id'));
     }
 
+    /**
+     * @return list<string>
+     */
     private function changelogFor(int $id): array
     {
         return \array_column($this->db->prepare(
@@ -364,6 +397,10 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
         )->resultset();
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function addForm(array $overrides = []): array
     {
         return $overrides + [
@@ -375,6 +412,9 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
         ];
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     */
     private function addProduct(array $overrides = []): int
     {
         $form = $this->addForm($overrides);
@@ -384,7 +424,11 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
         return (int) \substr((string) $result['redirect'], \strrpos((string) $result['redirect'], '=') + 1);
     }
 
-    /** The fields the edit form posts, filled in from a stored product. */
+    /**
+     * The fields the edit form posts, filled in from a stored product.
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function editForm(int $id, array $overrides = []): array
     {
         $row = $this->row($id);

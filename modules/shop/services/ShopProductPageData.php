@@ -20,6 +20,8 @@ class ShopProductPageData
      * Values stay exactly as stored ("23.76v DC"), because techspec is the single
      * source and nothing here re-interprets it. Empty when a product has no parsed
      * JSON yet, which simply omits additionalProperty from the schema.
+     *
+     * @return list<array{name: string, value: string}>
      */
     public static function specProperties(?string $techspecJson): array
     {
@@ -50,6 +52,8 @@ class ShopProductPageData
     /**
      * Parse product FAQ HTML (h5.accordion questions + following element
      * answers) into question/answer pairs for FAQPage schema.
+     *
+     * @return list<array{question: string, answer: string}>
      */
     public static function faqPairs(?string $faqHTML): array
     {
@@ -136,6 +140,10 @@ class ShopProductPageData
         return $product;
     }
 
+    /**
+     * @param array<string, mixed> $product
+     * @return array<string, mixed>
+     */
     private static function addNamedKeys(array $product, mixed $result): array
     {
         $notAnArray = !\is_array($result);

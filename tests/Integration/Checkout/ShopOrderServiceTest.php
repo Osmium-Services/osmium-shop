@@ -34,6 +34,9 @@ class ShopOrderServiceTest extends ShopDatabaseTestCase
         $this->testProductId = $this->createTestProduct();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function validCustomer(): array
     {
         return [

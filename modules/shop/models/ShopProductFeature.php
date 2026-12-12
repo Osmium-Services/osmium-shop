@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Osmium\Modules\Shop\Models;
 class ShopProductFeature extends ShopModel
 {
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function getAllFeatures(): array
     {
         $query = $this->loadSqlFile('feature-get-all.sql');

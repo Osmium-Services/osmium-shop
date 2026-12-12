@@ -61,7 +61,8 @@ class ShopListControls
     /**
      * One page of $ids. A page past the end (a stale or hand-edited link) lands on the last real page.
      *
-     * @return array{0: array, 1: int} The ids for the page, and the page number used
+     * @param array<int, mixed> $ids
+     * @return array{0: array<int, mixed>, 1: int} The ids for the page, and the page number used
      */
     public static function paginate(array $ids, int $page, int $limit): array
     {

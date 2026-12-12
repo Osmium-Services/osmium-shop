@@ -14,6 +14,9 @@ class ProductPriceCsv
     {
     }
 
+    /**
+     * @param resource $output
+     */
     public function export($output): void
     {
         $products = $this->admin->model->product->getForExport();
@@ -30,6 +33,10 @@ class ProductPriceCsv
         }
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $allOptions
+     * @return array<int, list<array<string, mixed>>>
+     */
     private function groupOptionsByProduct(array $allOptions): array
     {
         $optionsByProduct = [];
@@ -39,17 +46,29 @@ class ProductPriceCsv
         return $optionsByProduct;
     }
 
+    /**
+     * @param resource $output
+     * @param array<string, mixed> $product
+     */
     private function writeProductRow($output, array $product): void
     {
         \fputcsv(stream: $output, fields: ['Product', $product['id'], $product['brand_name'], $product['model_name'], $product['reference'], '', '', $product['price_exc_tax'], $product['rrp_exc_tax'], $product['status_name'], $product['packed_weight']], escape: '\\');
     }
 
+    /**
+     * @param resource $output
+     * @param array<string, mixed> $option
+     */
     private function writeOptionRow($output, array $option): void
     {
         \fputcsv(stream: $output, fields: ['Option', $option['option_id'], '', '', $option['option_reference'], $option['type_label'], $option['option_descr'], $option['option_premium'], $option['option_rrp'], '', $option['option_packed_weight']], escape: '\\');
     }
 
 
+    /**
+     * @param array<string, mixed> $file
+     * @return array<string, mixed>
+     */
     public function import(array $file): array
     {
         $isCsvMime = $file['type'] === 'text/csv';
@@ -62,6 +81,9 @@ class ProductPriceCsv
         };
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function processImportFile(string $filePath, int $userId): array
     {
         $handle = \fopen(filename: $filePath, mode: 'r');
@@ -112,6 +134,10 @@ class ProductPriceCsv
         return ['success' => true] + $stats;
     }
 
+    /**
+     * @param array<int, string> $header
+     * @return array<int, string>
+     */
     private function stripBom(array $header): array
     {
         $bom = "\xEF\xBB\xBF";
@@ -123,6 +149,10 @@ class ProductPriceCsv
         return $header;
     }
 
+    /**
+     * @param array<int, string> $header
+     * @return array{type: int|string|false, id: int|string|false, price: int|string|false, rrp: int|string|false, weight: int|string|false}
+     */
     private function findColumnIndexes(array $header): array
     {
         return [
@@ -134,7 +164,11 @@ class ProductPriceCsv
         ];
     }
 
-    /** @return array{result: 'product'|'option'|'skipped'|'error', message?: string} */
+    /**
+     * @param array<int, string> $row
+     * @param array<string, int|string|false> $cols
+     * @return array{result: 'product'|'option'|'skipped'|'error', message?: string}
+     */
     private function processImportRow(array $row, array $cols, int $rowNum, int $userId): array
     {
         $rowType = $cols['type'] !== false && isset($row[$cols['type']]) ? \trim($row[$cols['type']]) : 'Product';
@@ -158,6 +192,11 @@ class ProductPriceCsv
         return $this->processProductImportRow(productId: $id, row: $row, cols: $cols, rowNum: $rowNum, userId: $userId);
     }
 
+    /**
+     * @param array<int, string> $row
+     * @param array<string, int|string|false> $cols
+     * @return array<string, string>
+     */
     private function processProductImportRow(int $productId, array $row, array $cols, int $rowNum, int $userId): array
     {
         $product = $this->admin->model->product->getForImport($productId);
@@ -193,6 +232,11 @@ class ProductPriceCsv
         return ['result' => 'product'];
     }
 
+    /**
+     * @param array<int, string> $row
+     * @param array<string, int|string|false> $cols
+     * @return array<string, string>
+     */
     private function processOptionImportRow(int $optionId, array $row, array $cols, int $rowNum): array
     {
         $option = $this->admin->model->productOptionValue->getForImport($optionId);

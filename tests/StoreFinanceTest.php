@@ -22,6 +22,10 @@ class StoreFinanceTest extends TestCase
         );
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function validConfig(array $overrides = []): array
     {
         return $overrides + [
@@ -87,6 +91,9 @@ class StoreFinanceTest extends TestCase
         StoreFinance::fromConfig($config);
     }
 
+    /**
+     * @return array<int|string, mixed>
+     */
     public static function requiredKeys(): array
     {
         return [['currency'], ['currencySign'], ['taxName'], ['taxRatePercent'], ['country']];

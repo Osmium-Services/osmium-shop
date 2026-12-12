@@ -21,13 +21,17 @@ class ShopProductOptionTest extends TestCase
 {
     /**
      * Create a test instance with overridden pagesById for testing
+     * @param OsmiumPDO&MockObject $mockDb
+     * @param array<int, array<string, mixed>> $mockPages
      */
     private function createOptionWithPages(MockObject $mockDb, array $mockPages): ShopProductOption
     {
         return new class($mockDb, 'product_options', $mockPages) extends ShopProductOption {
+            /** @var array<int, array<string, mixed>> */
             private static array $testPagesById;
 
-            public function __construct($database, $tableName, $mockPages)
+            /** @param array<int, array<string, mixed>> $mockPages */
+            public function __construct(OsmiumPDO $database, string $tableName, array $mockPages)
             {
                 parent::__construct($database, $tableName);
                 self::$testPagesById = $mockPages;
@@ -613,7 +617,7 @@ class ShopProductOptionTest extends TestCase
 
         $result = $option->getOptionsByProductID(productID: 100);
 
-        $this->assertIsArray($result);
+        $this->assertIsArray($result); // @phpstan-ignore method.alreadyNarrowedType (guards the model return shape)
         $this->assertCount(1, $result);
         $this->assertEquals(10, $result[0]['id']);
     }
@@ -732,7 +736,7 @@ class ShopProductOptionTest extends TestCase
 
         $result = $option->getSubOptionsByProductID(productID: 100);
 
-        $this->assertIsArray($result);
+        $this->assertIsArray($result); // @phpstan-ignore method.alreadyNarrowedType (guards the model return shape)
         $this->assertCount(1, $result);
         $this->assertEquals(20, $result[0]['id']);
     }

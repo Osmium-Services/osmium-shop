@@ -76,7 +76,10 @@ class BrandMcpModelTest extends ShopDatabaseTestCase
         $this->assertSame($before['created_at'], $after['created_at']);
     }
 
-    /** @param array<int, array<string, mixed>> $rows */
+    /**
+     * @param array<int, array<string, mixed>> $rows
+     * @return array<string, mixed>
+     */
     private function rowFor(array $rows, int $id): array
     {
         foreach ($rows as $row) {

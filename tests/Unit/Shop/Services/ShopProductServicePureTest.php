@@ -16,6 +16,7 @@ use Osmium\Core\Library\OsmiumPDO;
 final class ShopProductServicePureTest extends TestCase
 {
     private ShopProductService $service;
+    /** @var ReflectionClass<ShopProductService> */
     private ReflectionClass $reflection;
 
     protected function setUp(): void
@@ -25,6 +26,9 @@ final class ShopProductServicePureTest extends TestCase
         $this->reflection = new ReflectionClass(ShopProductService::class);
     }
 
+    /**
+     * @param array<int, mixed> $args
+     */
     private function callMethod(string $method, array $args): mixed
     {
         $m = $this->reflection->getMethod($method);

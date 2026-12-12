@@ -24,6 +24,9 @@ class ProductFindTest extends ShopDatabaseTestCase
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function find(string $search): array
     {
         return ProductMcp::find(['dataSource' => $this->db, 'arguments' => ['search' => $search]]);

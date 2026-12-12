@@ -35,6 +35,7 @@ class ProductImagesControllerTest extends ShopDatabaseTestCase
     private OsmiumAdminModel $model;
     private object $admin;
     private string $root;
+    /** @var array<string, mixed> */
     private array $savedServer;
     private string $logFile;
     private int $logSize;
@@ -62,7 +63,9 @@ class ProductImagesControllerTest extends ShopDatabaseTestCase
         $auth = new AdminAuth($this->model, new RecordingAdminMailer(), new Password());
 
         $this->admin = new class ($this->model, $auth) extends OsmiumAdmin {
+            /** @var array<string, mixed> */
             public ?array $response = null;
+            /** @var array<string, mixed> */
             public array $input = [];
 
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth)
@@ -122,6 +125,9 @@ class ProductImagesControllerTest extends ShopDatabaseTestCase
         \rmdir($path);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function controller(array &$data): ProductImagesController
     {
         $osmium = new class extends Osmium {
@@ -149,7 +155,10 @@ class ProductImagesControllerTest extends ShopDatabaseTestCase
         return new ProductImagesController($osmium, $this->admin, $data);
     }
 
-    /** @return array{ok: bool, body?: array, error?: string} */
+    /**
+     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @param array<string, mixed> $input
+     */
     private function call(array $input, bool $signedToken = true): array
     {
         $this->admin->input = $input + ($signedToken ? ['csrf_token' => 'good-token'] : []);

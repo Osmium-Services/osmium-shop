@@ -126,7 +126,7 @@ class CheckoutBasketService
     }
 
     /**
-     * @return array{lines: array}
+     * @return array{lines: array<int, array<string, mixed>>}
      */
     public function getLines(int $basketId): array
     {
@@ -156,7 +156,7 @@ class CheckoutBasketService
      * Every line in a basket with the products it takes stock from, for services
      * that need to total demand across lines.
      *
-     * @return array<int, array{id: int, product_id: int, quantity: int, option_value_ids: ?string, parts: array}>
+     * @return array<int, array{id: int, product_id: int, quantity: int, option_value_ids: ?string, parts: array<int, array<string, mixed>>}>
      */
     public function getLinesWithParts(int $basketId): array
     {
@@ -228,11 +228,17 @@ class CheckoutBasketService
         $this->askGuards(action: 'update', basketId: $basketId, productId: (int)$line['product_id'], optionValueIds: $line['option_value_ids'], quantity: $quantity, excludeItemId: $itemId);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     private function findActiveBasket(string $sessionId): ?array
     {
         return $this->basket->findActive($sessionId);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     private function findExistingItem(int $basketId, int $productId, ?string $productOptions, ?string $optionValueIds): ?array
     {
         return $this->basket->findExistingItem($basketId, $productId, $productOptions, $optionValueIds);
@@ -248,6 +254,9 @@ class CheckoutBasketService
         $this->basket->touch($basketId);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     private function loadProduct(int $productId): ?array
     {
         return $this->basket->getProductForBasket($productId);

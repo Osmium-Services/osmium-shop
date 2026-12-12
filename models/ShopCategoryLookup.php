@@ -48,7 +48,12 @@ class ShopCategoryLookup
         return $categories;
     }
 
-    /** Sort numbers from the top of the tree, one level at a time (a parent before its children). PHP's <=> on arrays would compare lengths first. */
+    /**
+     * Sort numbers from the top of the tree, one level at a time (a parent before its children). PHP's <=> on arrays would compare lengths first.
+     *
+     * @param array<int, int> $a
+     * @param array<int, int> $b
+     */
     public static function compareOrder(array $a, array $b): int
     {
         foreach ($a as $level => $number) {

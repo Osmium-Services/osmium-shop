@@ -23,8 +23,8 @@ class ShopCheckoutValidator
     /**
      * Validate a submitted checkout form.
      *
-     * @param array $input Raw submitted fields
-     * @return array Errors keyed by field name, empty when the form is good
+     * @param array<string, mixed> $input Raw submitted fields
+     * @return array<string, string> Errors keyed by field name, empty when the form is good
      */
     public function validate(array $input): array
     {
@@ -40,7 +40,7 @@ class ShopCheckoutValidator
     /**
      * The delivery postcode's zone, once it is known to be valid.
      *
-     * @param array $input Submitted fields
+     * @param array<string, mixed> $input
      * @return string One of ShopTotalsService's ZONE_* constants
      */
     public function resolveZone(array $input): string
@@ -52,6 +52,10 @@ class ShopCheckoutValidator
     // Rules
     // ─────────────────────────────────────────────────────────────────────────
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, string>
+     */
     private function validateCustomer(array $input): array
     {
         $errors = [];
@@ -77,6 +81,10 @@ class ShopCheckoutValidator
         return $errors;
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, string>
+     */
     private function validateAddress(array $input): array
     {
         $errors = [];
@@ -99,6 +107,9 @@ class ShopCheckoutValidator
      * differently. A malformed postcode is the customer's typo. A Channel
      * Islands postcode is correct — we simply do not deliver there, and telling
      * someone their own postcode is invalid is both wrong and infuriating.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, string>
      */
     private function validatePostcode(array $input): array
     {
@@ -118,6 +129,10 @@ class ShopCheckoutValidator
         return [];
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, string>
+     */
     private function validateTerms(array $input): array
     {
         $accepted = !empty($input['terms_accepted']);
@@ -127,6 +142,9 @@ class ShopCheckoutValidator
         return [];
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function field(array $input, string $key): string
     {
         return \trim((string)($input[$key] ?? ''));

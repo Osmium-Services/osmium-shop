@@ -14,6 +14,7 @@ use Osmium\Modules\Admin\Services\AdminShopOptions;
  */
 final class AdminShopOptionsPureTest extends TestCase
 {
+    /** @var ReflectionClass<AdminShopOptions> */
     private ReflectionClass $reflection;
 
     protected function setUp(): void
@@ -21,6 +22,9 @@ final class AdminShopOptionsPureTest extends TestCase
         $this->reflection = new ReflectionClass(AdminShopOptions::class);
     }
 
+    /**
+     * @param array<int, mixed> $args
+     */
     private function callMethod(string $method, array $args): mixed
     {
         $instance = $this->reflection->newInstanceWithoutConstructor();

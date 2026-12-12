@@ -33,10 +33,14 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
     private string $word;
     private string $ip;
     private int $brandId;
+    /** @var array<string, mixed> */
     private array $savedServer;
     private mixed $savedPagesById;
+    /** @var array<int|string, mixed> */
     private array $routedPages = [];
+    /** @var array<int|string, mixed> */
     private array $cacheBefore;
+    /** @var array<string, mixed> */
     private array $shopConfig;
     private string $body = '';
 
@@ -71,6 +75,9 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
         parent::tearDown();
     }
 
+    /**
+     * @return list<string>
+     */
     private function cacheFiles(): array
     {
         $root = \dirname(__DIR__, 6) . '/cache';
@@ -78,6 +85,9 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
         return \array_merge(\glob("{$root}/search/*.cache") ?: [], \glob("{$root}/rate-limit-search/*.cache") ?: []);
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     */
     private function product(string $model, array $overrides = [], bool $withPage = true, string $pageState = 'live'): int
     {
         $id = $this->createTestProduct($overrides + [
@@ -96,14 +106,21 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
         return $id;
     }
 
-    /** @return array{success: ?array, error: ?array} */
+    /**
+     * @return array{success: ?array<string, mixed>, error: ?array<string, mixed>}
+     */
     private function search(mixed $query): array
     {
         $this->body = \json_encode(['query' => $query]);
         $osmium = new class ($this->db, $this->shopConfig, $this->body) extends Osmium {
+            /** @var array<string, mixed> */
             public ?array $success = null;
+            /** @var array<string, mixed> */
             public ?array $error = null;
 
+            /**
+             * @param array<string, mixed> $shop
+             */
             public function __construct(OsmiumPDO $db, array $shop, private string $body)
             {
                 $this->dataSource = $db;

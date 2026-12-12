@@ -36,6 +36,7 @@ class BrandsControllerTest extends ShopDatabaseTestCase
     private OsmiumAdminModel $model;
     private object $admin;
     private AdminAuth $auth;
+    /** @var array<string, mixed> */
     private array $savedServer;
     private string $runTag;
     private int $stashedId = 0;
@@ -62,6 +63,7 @@ class BrandsControllerTest extends ShopDatabaseTestCase
             new RecordingAdminMailer(),
             new Password(),
         ) extends AdminAuth {
+            /** @var array<string, mixed> */
             public array $input = [];
 
             public function getJsonInput(): array
@@ -72,6 +74,7 @@ class BrandsControllerTest extends ShopDatabaseTestCase
         $this->model->changelog->setGetUser(fn () => $this->auth->getCurrentUser());
 
         $this->admin = new class ($this->model, $this->auth) extends OsmiumAdmin {
+            /** @var array<string, mixed> */
             public ?array $response = null;
 
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth)
@@ -117,6 +120,9 @@ class BrandsControllerTest extends ShopDatabaseTestCase
         parent::tearDown(); // Rolls back; the ids those inserts used are free again
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function controller(array &$data): BrandsController
     {
         $osmium = new class ($this->db, $this->stashedId) extends Osmium {
@@ -152,6 +158,9 @@ class BrandsControllerTest extends ShopDatabaseTestCase
         return new BrandsController($osmium, $this->admin, $data);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function signInAs(string $role): array
     {
         $_SESSION['admin_user_id'] = 1;
@@ -164,7 +173,8 @@ class BrandsControllerTest extends ShopDatabaseTestCase
     /**
      * Posts the edit form.
      *
-     * @return array{redirect: ?string, data: array}
+     * @return array{redirect: ?string, data: array<string, mixed>}
+     * @param array<string, mixed> $fields
      */
     private function submit(array $fields, bool $validToken = true, string $role = 'admin'): array
     {
@@ -182,7 +192,10 @@ class BrandsControllerTest extends ShopDatabaseTestCase
         return ['redirect' => $redirect, 'data' => $data];
     }
 
-    /** @return array{ok: bool, body?: array, error?: string} */
+    /**
+     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @param array<string, mixed> $input
+     */
     private function act(array $input, string $role = 'admin', bool $validToken = true): array
     {
         $data = $this->signInAs($role);
@@ -199,6 +212,10 @@ class BrandsControllerTest extends ShopDatabaseTestCase
         return $this->admin->response;
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function form(array $overrides = []): array
     {
         return $overrides + [
@@ -207,6 +224,9 @@ class BrandsControllerTest extends ShopDatabaseTestCase
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function stored(int $id): array
     {
         return $this->db->prepare(
@@ -220,6 +240,9 @@ class BrandsControllerTest extends ShopDatabaseTestCase
         return (int) $this->db->prepare('SELECT COUNT(*) AS total FROM ' . $this->db->tablePrefix() . 'productbrands')->single()['total'];
     }
 
+    /**
+     * @param array<string, mixed> $result
+     */
     private function createdId(array $result): int
     {
         $this->assertMatchesRegularExpression('#^/admin/shop/brands/edit/\?id=\d+$#', (string) $result['redirect']);
@@ -227,6 +250,9 @@ class BrandsControllerTest extends ShopDatabaseTestCase
         return (int) \substr((string) $result['redirect'], \strrpos((string) $result['redirect'], '=') + 1);
     }
 
+    /**
+     * @return list<string>
+     */
     private function changelogFor(int $id): array
     {
         return \array_column($this->db->prepare(

@@ -14,6 +14,9 @@ require_once 'app/services/osmium-shop/models/DiscountRules.php';
  */
 class DiscountRulesTest extends TestCase
 {
+    /**
+     * @param array<string, mixed> $overrides
+     */
     private function validate(array $overrides = [], ?callable $codeInUse = null): ?string
     {
         $args = $overrides + [

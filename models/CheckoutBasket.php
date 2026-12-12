@@ -6,6 +6,9 @@ namespace Osmium\Modules\Checkout\Models;
 
 class CheckoutBasket extends CheckoutModel
 {
+    /**
+     * @return array<string, mixed>|null
+     */
     public function findActive(string $sessionId): ?array
     {
         return $this->fetchOne('basket-find-active.sql', [':session_id' => $sessionId]);
@@ -43,6 +46,9 @@ class CheckoutBasket extends CheckoutModel
         return $this->fetchAll('basket-items-get.sql', [':basket_id' => $basketId]);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function findExistingItem(int $basketId, int $productId, ?string $productOptions, ?string $optionValueIds): ?array
     {
         return $this->fetchOne('basket-item-find-existing.sql', [
@@ -84,17 +90,27 @@ class CheckoutBasket extends CheckoutModel
         return $this->database->rowCount() > 0;
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getProductForBasket(int $productId): ?array
     {
         return $this->fetchOne('product-get-for-basket.sql', [':id' => $productId]);
     }
 
-    /** An option value that belongs to this product, through a live option type. Null for any other product's value. */
+    /**
+     * An option value that belongs to this product, through a live option type. Null for any other product's value.
+     *
+     * @return array<string, mixed>|null
+     */
     public function getOptionValueForProduct(int $valueId, int $productId): ?array
     {
         return $this->fetchOne('option-value-get-for-product.sql', [':id' => $valueId, ':product_id' => $productId]);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getOptionValue(int $valueId): ?array
     {
         return $this->fetchOne('option-value-get-by-id.sql', [':id' => $valueId]);

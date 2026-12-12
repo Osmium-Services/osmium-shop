@@ -34,6 +34,7 @@ class BasketsControllerTest extends DatabaseTestCase
     private object $admin;
     private string $tag;
     private int $abandonedHours = 2;
+    /** @var array<string, mixed> */
     private array $savedServer;
 
     protected function setUp(): void
@@ -51,6 +52,7 @@ class BasketsControllerTest extends DatabaseTestCase
         $this->model->addModel($this->db, 'basket', \Osmium\Modules\Admin\Models\Basket::class, 'checkout_baskets'); // The shop service's model
 
         $auth = new class ($this->model, new RecordingAdminMailer(), new Password()) extends AdminAuth {
+            /** @var array<string, mixed> */
             public array $input = [];
 
             public function getJsonInput(): array
@@ -60,6 +62,7 @@ class BasketsControllerTest extends DatabaseTestCase
         };
 
         $this->admin = new class ($this->model, $auth) extends OsmiumAdmin {
+            /** @var array<string, mixed> */
             public ?array $response = null;
 
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth)
@@ -94,7 +97,10 @@ class BasketsControllerTest extends DatabaseTestCase
         return $this->db->tablePrefix() . $name;
     }
 
-    /** Makes a basket and its items; $ago is a SQL interval such as "30 MINUTE". Items are [quantity, unit price]. */
+    /**
+     * Makes a basket and its items; $ago is a SQL interval such as "30 MINUTE". Items are [quantity, unit price].
+     * @param array<int, mixed> $items
+     */
     private function basket(string $name, string $status, string $ago, array $items = []): int
     {
         $this->db->prepare(
@@ -113,6 +119,9 @@ class BasketsControllerTest extends DatabaseTestCase
         return $id;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function controller(array &$data): BasketsController
     {
         $hours = $this->abandonedHours;
@@ -127,6 +136,9 @@ class BasketsControllerTest extends DatabaseTestCase
         return new BasketsController($osmium, $this->admin, $data);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function index(): array
     {
         $_SERVER['REQUEST_METHOD'] = 'GET';
@@ -136,7 +148,10 @@ class BasketsControllerTest extends DatabaseTestCase
         return $data;
     }
 
-    /** @return array<string, array> this test's baskets in a list, by name */
+    /**
+     * @return array<string, array<string, mixed>> this test's baskets in a list, by name
+     * @param list<array<string, mixed>> $list
+     */
     private function mine(array $list): array
     {
         $rows = [];
@@ -147,7 +162,10 @@ class BasketsControllerTest extends DatabaseTestCase
         return $rows;
     }
 
-    /** @return array{ok: bool, body?: array, error?: string} */
+    /**
+     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @param array<string, mixed> $input
+     */
     private function call(array $input, bool $validToken = true): array
     {
         $this->admin->auth->input = $input + ($validToken ? ['csrf_token' => 'good-token'] : []);

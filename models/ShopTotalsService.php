@@ -45,8 +45,8 @@ class ShopTotalsService
      * @param float $taxRatePercent VAT rate, e.g. 20.0
      * @param float $deliveryCharge Mainland delivery charge exc VAT
      * @param float $highlandsSurcharge Added to the mainland charge for the Highlands & Islands
-     * @param array $surchargePostcodes Outward-code patterns attracting the surcharge
-     * @param array $excludedPostcodes Outward-code patterns not delivered to at all
+     * @param array<int, string> $surchargePostcodes Outward-code patterns attracting the surcharge
+     * @param array<int, string> $excludedPostcodes Outward-code patterns not delivered to at all
      * @param float|null $freeDeliveryThreshold Subtotal exc VAT at which delivery is free — null disables it
      * @param ShopDiscountService|null $discounts Resolves active discounts — null means none apply,
      *        which is how the caller gates discounts off entirely when no payment provider is
@@ -66,7 +66,7 @@ class ShopTotalsService
      * Build from the checkout config block (delivery settings) and the store's finance
      * settings, where the VAT rate lives and nowhere else.
      *
-     * @param object|array $checkoutConfig The 'checkout' block from checkout.json.php
+     * @param object|array<string, mixed> $checkoutConfig The 'checkout' block from checkout.json.php
      * @param ShopDiscountService|null $discounts Pass only when the active payment
      *        provider supports discounts — see PaymentProviders::configured()
      * @return self
@@ -99,13 +99,13 @@ class ShopTotalsService
     /**
      * Total up a set of resolved basket lines.
      *
-     * @param array $lines Lines from ShopPricingService/ShopBasketService, each
+     * @param array<int, array<string, mixed>> $lines Lines from ShopPricingService/ShopBasketService, each
      *                     carrying unit_price_exc_tax and quantity
      * @param string|null $postcode Delivery postcode, null before one is given
      * @param string|null $couponCode Customer-entered coupon code, if any —
      *        only resolved when no sitewide discount is active (sitewide
      *        always wins, per the single-discount-per-line rule)
-     * @return array Totals, with the per-line figures alongside
+     * @return array<string, mixed> Totals, with the per-line figures alongside
      */
     public function calculate(array $lines, ?string $postcode = null, ?string $couponCode = null): array
     {
@@ -235,7 +235,8 @@ class ShopTotalsService
     /**
      * The active sitewide discounts whose minimum spend (if any) the basket has reached, largest value first.
      *
-     * @param array $lines Resolved basket lines
+     * @param array<int, array<string, mixed>> $lines Resolved basket lines
+     * @param array<int, array<string, mixed>> $active
      * @return array<int, array<string, mixed>>
      */
     private function sitewideDiscountsReached(array $active, array $lines): array
@@ -256,6 +257,7 @@ class ShopTotalsService
      * sitewide free-delivery discount has a spend left to reach.
      *
      * @param array<int, array<string, mixed>> $active Every active sitewide discount
+     * @param array<int, array<string, mixed>> $lines
      * @return array{min_spend_inc_tax: float, short_by_inc_tax: float}|null
      */
     private function freeDeliveryOffer(array $active, array $lines): ?array
@@ -277,7 +279,11 @@ class ShopTotalsService
         return ['min_spend_inc_tax' => $nearest, 'short_by_inc_tax' => \round($nearest - $basketIncTax, 2)];
     }
 
-    /** The basket as the customer sees prices (inc VAT), before any discount and before delivery */
+    /**
+     * The basket as the customer sees prices (inc VAT), before any discount and before delivery
+     *
+     * @param array<int, array<string, mixed>> $lines
+     */
     private function basketIncTax(array $lines): float
     {
         $basketIncTax = 0.0;
@@ -293,8 +299,8 @@ class ShopTotalsService
      * Why a coupon is being held back, or null when it applies (or there is none). Only a minimum spend holds one
      * back: the amounts are inc VAT, the basket measured before the discount and before delivery.
      *
-     * @param array|null $coupon The matched coupon row, if any
-     * @param array $lines Resolved basket lines
+     * @param array<string, mixed>|null $coupon The matched coupon row, if any
+     * @param array<int, array<string, mixed>> $lines Resolved basket lines
      * @return array{type: string, code: string, min_spend_inc_tax: float, short_by_inc_tax: float, message: string}|null The notice when the basket is under the coupon's minimum
      */
     private function couponBelowMinimum(?array $coupon, array $lines, string $couponCode): ?array
@@ -388,10 +394,10 @@ class ShopTotalsService
      * Price one line: discount applied first, then quantity, rounded, VAT
      * taken on the rounded total.
      *
-     * @param array $line Resolved line
-     * @param array|null $basketDiscount The active sitewide or coupon discount, if any — applies to every line
-     * @param array $productDiscounts Active per-product discounts, keyed by product_id
-     * @return array The line with its money figures added
+     * @param array<string, mixed> $line Resolved line
+     * @param array<string, mixed>|null $basketDiscount The active sitewide or coupon discount, if any — applies to every line
+     * @param array<int, array<string, mixed>> $productDiscounts Active per-product discounts, keyed by product_id
+     * @return array<string, mixed> The line with its money figures added
      */
     private function priceLine(array $line, ?array $basketDiscount, array $productDiscounts): array
     {
@@ -430,12 +436,17 @@ class ShopTotalsService
     /**
      * A unit price (exc VAT) after a discount. The one rule for what a discount takes off, shared with the product
      * and listing pages so the price they advertise is the price the basket charges.
+     *
+     * @param array<string, mixed> $discount
      */
     public static function discountedUnitPrice(float $unitPrice, array $discount): float
     {
         return \max(0.0, \round(num: $unitPrice - self::discountPerUnit(unitPrice: $unitPrice, discount: $discount), precision: 2));
     }
 
+    /**
+     * @param array<string, mixed> $discount
+     */
     private static function discountPerUnit(float $unitPrice, array $discount): float
     {
         $isPercent = $discount['value_type'] === 'percent';
@@ -488,7 +499,7 @@ class ShopTotalsService
      * ('KW1'), or an inclusive district range ('AB31-AB38').
      *
      * @param string $outward Outward code, already normalised
-     * @param array $patterns Config patterns
+     * @param array<int, string> $patterns
      */
     private function matchesAny(string $outward, array $patterns): bool
     {
@@ -569,6 +580,9 @@ class ShopTotalsService
         return (int)$matches[1];
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $lines
+     */
     private function countUnits(array $lines): int
     {
         $count = 0;

@@ -17,6 +17,7 @@ use ReflectionClass;
  */
 class AdminShopPureTest extends TestCase
 {
+    /** @var ReflectionClass<AdminShop> */
     private ReflectionClass $reflection;
     private ?string $originalDocRoot;
 
@@ -36,6 +37,9 @@ class AdminShopPureTest extends TestCase
         }
     }
 
+    /**
+     * @param array<int, mixed> $args
+     */
     private function callMethod(string $methodName, array $args): mixed
     {
         $instance = $this->reflection->newInstanceWithoutConstructor();

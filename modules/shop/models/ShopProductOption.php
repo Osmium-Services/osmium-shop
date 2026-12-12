@@ -11,7 +11,7 @@ class ShopProductOption extends ShopModel
      * Supports up to 5 option types per product
      *
      * @param int $productID
-     * @return array
+     * @return list<array<string, mixed>>
      */
     public function getAllOptionsForProduct(int $productID): array
     {
@@ -65,8 +65,9 @@ class ShopProductOption extends ShopModel
     /**
      * Transform flat query results into nested option types -> values structure
      *
-     * @param array $rows
-     * @return array
+     * @param array<int, array<string, mixed>> $rows
+     * @param array<int, list<int>> $dependenciesByType
+     * @return list<array<string, mixed>>
      */
     private function nestOptionResults(array $rows, array $dependenciesByType = []): array
     {
@@ -131,6 +132,7 @@ class ShopProductOption extends ShopModel
 
     /**
      * @deprecated Use getAllOptionsForProduct() instead
+     * @return array<int|string, mixed>
      */
     public function getOptionsByProductID(int $productID)
     {
@@ -140,6 +142,7 @@ class ShopProductOption extends ShopModel
 
     /**
      * @deprecated Use getAllOptionsForProduct() instead
+     * @return array<int|string, mixed>
      */
     public function getSubOptionsByProductID(int $productID)
     {

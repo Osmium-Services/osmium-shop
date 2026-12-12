@@ -15,9 +15,10 @@ namespace Osmium\Modules\Shop\Services;
 class ShopProductCard
 {
     /**
-     * @param array $productData One product row from ShopProduct::loadMultipleByIDs()
      * @param float $taxRatePercent VAT rate, e.g. 20.0
      * @param int|null $now Timestamp "new" is measured from (defaults to the current time)
+     * @param array<string, mixed> $productData One product row from ShopProduct::loadMultipleByIDs()
+     * @return array<string, mixed>
      */
     public static function fromRow(array $productData, int $productId, float $taxRatePercent, ?int $now = null): array
     {

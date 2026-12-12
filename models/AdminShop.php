@@ -50,8 +50,9 @@ class AdminShop
      */
     /**
      * Upload a PDF file for a product
-     * @return array ['pdfType' => string, 'pdfPath' => string]
+     * @param array<string, mixed> $file
      * @throws \Exception on validation or save failure
+     * @return array{pdfType: string, pdfPath: string}
      */
     public function uploadPdf(
         array $file,
@@ -134,7 +135,8 @@ class AdminShop
 
     /**
      * Get existing PDF paths for a product
-     * @return array ['brochure' => string|null, 'datasheet' => string|null, 'instructions' => string|null]
+     *
+     * @return array<string, string|null> Keyed by PDF type: 'brochure', 'datasheet', 'instructions'
      */
     public function getPdfPaths(string $brandPath, string $modelPath): array
     {
@@ -210,6 +212,9 @@ class AdminShop
         return $newProductId;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function duplicateGetOriginal(int $productId): array
     {
         $original = $this->product->getAll($productId);
@@ -255,6 +260,9 @@ class AdminShop
         return $result ? (string)$result['page_id'] : null;
     }
 
+    /**
+     * @param array<string, mixed> $original
+     */
     private function duplicateInsertProduct(array $original, string $newModelName): int
     {
         return $this->product->duplicateInsert($original, $newModelName);

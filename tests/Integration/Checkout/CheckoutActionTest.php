@@ -30,6 +30,7 @@ class CheckoutActionTest extends ShopDatabaseTestCase
     private string $controller;
     private string $serviceDir;
     private int $productId;
+    /** @var array<string, mixed> */
     private array $session;
     private int $ordersAtStart;
     private ?int $orderId = null;
@@ -105,6 +106,12 @@ class CheckoutActionTest extends ShopDatabaseTestCase
         );
     }
 
+    /**
+     * @param array<string, mixed> $checkout
+     * @param array<string, mixed> $input
+     * @param array<string, mixed> $site
+     * @return array<string, mixed>
+     */
     private function act(array $input, bool $withToken = true, array $site = [], array $checkout = []): array
     {
         $input = $input + ($withToken ? ['csrf_token' => self::TOKEN] : []);
@@ -133,6 +140,10 @@ class CheckoutActionTest extends ShopDatabaseTestCase
         return $basketId;
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function customer(array $overrides = []): array
     {
         return $overrides + [
@@ -146,6 +157,10 @@ class CheckoutActionTest extends ShopDatabaseTestCase
         ];
     }
 
+    /**
+     * @param array<string, mixed> $customer
+     * @return array<string, mixed>
+     */
     private function createOrder(array $customer = []): array
     {
         return $this->act(['action' => 'create_order'] + $this->customer($customer));
@@ -161,12 +176,19 @@ class CheckoutActionTest extends ShopDatabaseTestCase
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function storedOrder(): array
     {
         return $this->orders()->getOrder($this->orderId ?? (int) $_SESSION['pending_order_id']);
     }
 
-    /** Create a pending order and make the fake provider confirm exactly what it is owed. */
+    /**
+     * Create a pending order and make the fake provider confirm exactly what it is owed.
+     * @param array<string, mixed> $paymentOverrides
+     * @return array<string, mixed>
+     */
     private function orderAwaitingCapture(array $paymentOverrides = []): array
     {
         $this->fillBasket();
@@ -186,6 +208,9 @@ class CheckoutActionTest extends ShopDatabaseTestCase
         return $order;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function capture(?string $ref = 'FAKE-REF-1'): array
     {
         return $this->act(['action' => 'capture_order', 'provider_order_ref' => $ref]);

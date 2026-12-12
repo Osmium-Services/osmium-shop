@@ -49,7 +49,9 @@ class AdminShopOptionsTest extends ShopDatabaseTestCase
         return $this->createTestProduct(['brand_id' => $this->brandId, 'model_name' => $model ?: "Model {$this->runTag} " . \uniqid()]);
     }
 
-    /** @return array<string, array> the product's option types, by label */
+    /**
+     * @return array<string, array<string, mixed>> the product's option types, by label
+     */
     private function typesByLabel(int $productId): array
     {
         $byLabel = [];
@@ -65,6 +67,9 @@ class AdminShopOptionsTest extends ShopDatabaseTestCase
         return $this->db->tablePrefix() . $name;
     }
 
+    /**
+     * @param array<string, mixed> $bindings
+     */
     private function rows(string $table, string $where, array $bindings = []): int
     {
         return (int) $this->db->prepare(sql: "SELECT COUNT(*) c FROM {$this->table($table)} WHERE {$where}", bindings: $bindings)->single()['c'];

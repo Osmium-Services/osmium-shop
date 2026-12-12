@@ -32,8 +32,7 @@ class ShopOrderMailer
     ) {}
 
     /**
-     * @param array $order Output of ShopOrderService::getOrder() — the order
-     *                      row plus an 'items' key
+     * @param array<string, mixed> $order Output of ShopOrderService::getOrder() — the order row plus an 'items' key
      * @param int $invoiceNumber Assigned by markPaid(), passed in rather than
      *                           re-read so the caller's own idempotency guard
      *                           is the only place that decides "has this been
@@ -130,6 +129,10 @@ class ShopOrderMailer
         return $result;
     }
 
+    /**
+     * @param array<string, mixed> $order
+     * @return array<string, string>
+     */
     private function htmlVars(array $order, int $invoiceNumber): array
     {
         $itemRows = '';
@@ -170,6 +173,10 @@ class ShopOrderMailer
         ];
     }
 
+    /**
+     * @param array<string, mixed> $order
+     * @return array<string, string>
+     */
     private function textVars(array $order, int $invoiceNumber): array
     {
         $itemLines = [];
@@ -232,6 +239,9 @@ class ShopOrderMailer
         return $this->finance->formatInCurrency(amount: $amount, currencyCode: $currency);
     }
 
+    /**
+     * @param array<string, string> $vars
+     */
     private function renderTemplate(string $filename, array $vars): string
     {
         $path = __DIR__ . '/../templates/email/' . $filename; // the shop's default

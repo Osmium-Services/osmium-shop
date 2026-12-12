@@ -95,6 +95,9 @@ class ImageProcessorFilesTest extends TestCase
         return [($rgb >> 16) & 255, ($rgb >> 8) & 255, $rgb & 255];
     }
 
+    /**
+     * @return array<int|string, mixed>
+     */
     private function dimensions(string $file): array
     {
         $info = \getimagesize($file);
@@ -164,7 +167,11 @@ class ImageProcessorFilesTest extends TestCase
         $this->assertSame([0, 255, 0], $this->nearGreen($this->colourAt($thumb, 3, 132)));
     }
 
-    /** JPEG blurs colours a little; round each channel to its nearest extreme. */
+    /**
+     * JPEG blurs colours a little; round each channel to its nearest extreme.
+     * @param list<int> $rgb
+     * @return array<int, int>
+     */
     private function nearGreen(array $rgb): array
     {
         return \array_map(fn (int $c) => $c > 127 ? 255 : 0, $rgb);

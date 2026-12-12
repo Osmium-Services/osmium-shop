@@ -37,6 +37,8 @@ class AdminShopCategories
 
     /**
      * Get all categories with product counts
+     *
+     * @return array<int, array<string, mixed>>
      */
     public function getAll(): array
     {
@@ -45,7 +47,7 @@ class AdminShopCategories
 
     /**
      * Check if categories are locked by another user
-     * @return array|false Lock info if locked by other, false if not
+     * @return array<string, mixed>|false Lock info if locked by other, false if not
      */
     public function getLockByOther(int $currentUserId)
     {
@@ -85,7 +87,8 @@ class AdminShopCategories
 
     /**
      * Check category lock status
-     * @return array ['locked' => bool, 'user_name' => ?string, 'has_backup' => ?bool]
+     *
+     * @return array<string, mixed> ['locked' => bool, 'user_name' => ?string, 'has_backup' => ?bool]
      */
     public function checkLock(int $currentUserId): array
     {
@@ -105,7 +108,8 @@ class AdminShopCategories
 
     /**
      * Acquire category lock
-     * @return array ['locked' => bool, 'user_name' => ?string, 'backup_created' => ?bool]
+     *
+     * @return array<string, mixed> ['locked' => bool, 'user_name' => ?string, 'backup_created' => ?bool]
      */
     public function acquireLock(int $userId, string $userName): array
     {
@@ -167,6 +171,7 @@ class AdminShopCategories
 
     /**
      * Add a new category
+     * @param array<string, mixed> $input
      * @return int New category ID
      */
     public function add(int $userId, string $userName, array $input): int
@@ -227,6 +232,8 @@ class AdminShopCategories
 
     /**
      * Update a category
+     *
+     * @param array<string, mixed> $input
      */
     public function update(int $userId, string $userName, array $input): void
     {
@@ -298,7 +305,11 @@ class AdminShopCategories
         ]);
     }
 
-    /** Delete the files of an image that was removed or swapped for another; the new names are saved just after. */
+    /**
+     * Delete the files of an image that was removed or swapped for another; the new names are saved just after.
+     *
+     * @param array<string, mixed> $existing
+     */
     private function removeReplacedImages(array $existing, string $image, string $socialImage): void
     {
         if ($this->images === null) return;
@@ -362,6 +373,8 @@ class AdminShopCategories
 
     /**
      * Reorder categories
+     *
+     * @param array<int, array<string, mixed>> $items
      */
     public function reorder(int $userId, string $userName, array $items): void
     {

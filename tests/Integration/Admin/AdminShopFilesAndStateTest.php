@@ -26,6 +26,7 @@ class AdminShopFilesAndStateTest extends ShopDatabaseTestCase
     private AdminShop $shop;
     private Product $products;
     private string $docRoot;
+    /** @var array<string, mixed> */
     private array $savedServer;
 
     protected function setUp(): void
@@ -76,7 +77,10 @@ class AdminShopFilesAndStateTest extends ShopDatabaseTestCase
         return "{$dir}/{$brand}-{$model}-{$type}.pdf";
     }
 
-    /** A real file on disk to stand in for an upload's temp file. */
+    /**
+     * A real file on disk to stand in for an upload's temp file.
+     * @return array<string, mixed>
+     */
     private function upload(string $contents, ?int $size = null, int $error = UPLOAD_ERR_OK): array
     {
         $path = "{$this->docRoot}/upload.tmp";
@@ -217,6 +221,9 @@ class AdminShopFilesAndStateTest extends ShopDatabaseTestCase
         $this->assertNull($this->storedProduct($id)['deleted_at']);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function storedProduct(int $id): array
     {
         $table = $this->db->tablePrefix() . 'products';

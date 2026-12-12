@@ -15,6 +15,11 @@ require_once __DIR__ . '/../../../models/ShopPurchaseEvent.php';
  */
 class ShopPurchaseEventTest extends TestCase
 {
+    /**
+     * @param array<int, mixed> $items
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function order(array $items, array $overrides = []): array
     {
         return $overrides + [
@@ -25,6 +30,10 @@ class ShopPurchaseEventTest extends TestCase
         ];
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function item(array $overrides = []): array
     {
         return $overrides + [

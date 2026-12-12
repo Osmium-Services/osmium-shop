@@ -31,6 +31,7 @@ class ShopEmailSamplesTest extends TestCase
     public function test_the_sample_dispatch_email_uses_dummy_order_details_and_ignores_the_notification_switches(): void
     {
         $mailer = new class extends ShopOrderMailer {
+            /** @var list<array<string, mixed>> */
             public array $calls = [];
 
             public function __construct() {}

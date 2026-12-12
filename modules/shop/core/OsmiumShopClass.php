@@ -13,6 +13,7 @@ class OsmiumShop
     public OsmiumShopModel $model;
     public ?int $categoryID = null;
     public ?int $productID = null;
+    /** @var array<string, mixed>|null */
     public ?array $brand = null; // The brand whose own page this is, else null
     public ?int $osmiumPageID = null;
 
@@ -43,6 +44,9 @@ class OsmiumShop
         return $priceExcludingTax + ($priceExcludingTax * ($taxRatePercent / 100));
     }
 
+    /**
+     * @return array{savings: string, savingsPercent: int}
+     */
     public function getSavingsOnRRP(
         float $priceExcTax,
         float $rrpExcTax,
@@ -69,7 +73,7 @@ class OsmiumShop
         return (int) round(($savings / $originalPrice) * 100, 0);
     }
 
-    private function initAutoloader()
+    private function initAutoloader(): void
     {
         spl_autoload_register(
             function ($class) {
@@ -86,14 +90,14 @@ class OsmiumShop
         );
     }
 
-    private function setOsmiumPageID(int $pageID)
+    private function setOsmiumPageID(int $pageID): static
     {
         $this->osmiumPageID = $pageID;
 
         return $this;
     }
 
-    private function setCategoryID()
+    private function setCategoryID(): static
     {
         $this->categoryID =
             $this->model->productCategoryPage->categoryIDByPageID(
@@ -103,14 +107,14 @@ class OsmiumShop
         return $this;
     }
 
-    private function setBrand()
+    private function setBrand(): static
     {
         $this->brand = $this->model->brand->byPageID($this->osmiumPageID); // @phpstan-ignore property.notFound (models are loaded from models.json.php at runtime)
 
         return $this;
     }
 
-    private function setProductID()
+    private function setProductID(): static
     {
         $this->productID = $this->model->productPage->getProductIDByPageID(
             $this->osmiumPageID

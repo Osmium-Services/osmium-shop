@@ -144,7 +144,7 @@ class ProductsController extends AdminController
         $this->setView('products/edit.phtml');
     }
 
-    public function action()
+    public function action(): void
     {
         \ini_set(option: 'display_errors', value: '0');
         \header('Content-Type: application/json');
@@ -184,7 +184,7 @@ class ProductsController extends AdminController
         }
     }
 
-    public function export()
+    public function export(): void
     {
         \header('Content-Type: text/csv; charset=utf-8');
         \header('Content-Disposition: attachment; filename="products-export-' . \date('Y-m-d') . '.csv"');
@@ -218,6 +218,9 @@ class ProductsController extends AdminController
     // Index - Data Fetching
     // =========================================================================
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     private function fetchCategoriesForFilter(): array
     {
         return $this->admin->model->productCategory->getForFilter();
@@ -243,6 +246,10 @@ class ProductsController extends AdminController
         return $filters;
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $pagesById
+     * @return list<array<string, mixed>>
+     */
     private function fetchActiveProducts(?string $selectedCategory, ?string $selectedBrand, ?string $selectedStatus, array $pagesById): array
     {
         $productsRaw = $this->admin->model->product->getActive((int)$selectedCategory);
@@ -257,6 +264,11 @@ class ProductsController extends AdminController
         return $products;
     }
 
+    /**
+     * @param array<string, mixed> $row
+     * @param array<int, array<string, mixed>> $pagesById
+     * @return array<string, mixed>|null
+     */
     private function buildProductEntry(array $row, array $pagesById): ?array
     {
         $page = $pagesById[$row['page_id']] ?? null;
@@ -294,6 +306,10 @@ class ProductsController extends AdminController
         ];
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $pagesById
+     * @return array<int, array<string, mixed>>
+     */
     private function fetchRecentProducts(array $pagesById): array
     {
         $recentProducts = $this->admin->model->product->getRecent();
@@ -307,6 +323,9 @@ class ProductsController extends AdminController
         return $recentProducts;
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     private function fetchDeletedProducts(): array
     {
         return $this->admin->model->product->getDeleted();
@@ -322,7 +341,7 @@ class ProductsController extends AdminController
         return new AdminPages(page: $this->admin->model->page, urlTrailingSlash: $this->osmium->config->site->urlTrailingSlash ?? false);
     }
 
-    private function handleAddSubmit()
+    private function handleAddSubmit(): void
     {
         $csrfInvalid = !$this->admin->auth->validateCsrf();
         if ($csrfInvalid) {
@@ -435,7 +454,7 @@ class ProductsController extends AdminController
     // Edit Form
     // =========================================================================
 
-    private function handleEditSubmit(int $productId)
+    private function handleEditSubmit(int $productId): void
     {
         $csrfPassed = $this->admin->auth->validateCsrf();
         $csrfInvalid = !$csrfPassed;
@@ -606,6 +625,9 @@ class ProductsController extends AdminController
         }
     }
 
+    /**
+     * @param array<string, mixed> $productData
+     */
     private function prepareEditFormData(int $productId, array $productData): void
     {
         require_once __DIR__ . '/../models/ImageProcessor.php';
@@ -666,7 +688,10 @@ class ProductsController extends AdminController
     // Action Handlers
     // =========================================================================
 
-    private function handleNoProductIdAction(string $action, array $input)
+    /**
+     * @param array<string, mixed> $input
+     */
+    private function handleNoProductIdAction(string $action, array $input): void
     {
         $notAuthenticated = !$this->admin->auth->getCurrentUser();
         if ($notAuthenticated) $this->admin->jsonError('Not authenticated');
@@ -684,7 +709,7 @@ class ProductsController extends AdminController
         }
     }
 
-    private function handleProductAction(string $action, int $productId)
+    private function handleProductAction(string $action, int $productId): void
     {
         $productName = $this->getProductName($productId);
 
@@ -703,7 +728,7 @@ class ProductsController extends AdminController
         return $this->admin->model->product->getName($productId);
     }
 
-    private function deleteProduct(int $productId, string $productName)
+    private function deleteProduct(int $productId, string $productName): void
     {
         $this->shopAdmin()->softDelete($productId);
         $this->admin->model->changelog->log(description: "Deleted product: {$productName}", recordType: 'product', recordId: $productId);
@@ -711,7 +736,7 @@ class ProductsController extends AdminController
         $this->admin->jsonSuccess(['success' => true]);
     }
 
-    private function restoreProduct(int $productId, string $productName)
+    private function restoreProduct(int $productId, string $productName): void
     {
         $this->shopAdmin()->restore($productId);
         $this->admin->model->changelog->log(description: "Restored product: {$productName}", recordType: 'product', recordId: $productId);
@@ -719,7 +744,7 @@ class ProductsController extends AdminController
         $this->admin->jsonSuccess(['success' => true, 'message' => 'Product restored. Remember to check the product status.']);
     }
 
-    private function discontinueProduct(int $productId, string $productName)
+    private function discontinueProduct(int $productId, string $productName): void
     {
         $notAdminUser = !$this->admin->auth->isAdmin();
         if ($notAdminUser) $this->admin->jsonError('Permission denied');
@@ -729,7 +754,7 @@ class ProductsController extends AdminController
         $this->admin->jsonSuccess(['success' => true]);
     }
 
-    private function duplicateProduct(int $productId, string $productName)
+    private function duplicateProduct(int $productId, string $productName): void
     {
         $original = $this->admin->model->product->getBrandModel($productId);
         $newProductId = $this->shopAdmin()->duplicate($productId, (string) $this->osmium->config->company->brandName);
@@ -740,7 +765,7 @@ class ProductsController extends AdminController
         $this->admin->jsonSuccess(['success' => true, 'newProductId' => $newProductId] + ($imagesCopied['success'] ? [] : ['warning' => $imagesCopied['error'] ?? 'Images were not copied']));
     }
 
-    private function deleteProductCompletely(int $productId, string $productName)
+    private function deleteProductCompletely(int $productId, string $productName): void
     {
         $this->shopAdmin()->deleteCompletely(productId: $productId, generateBrandPath: ShopPaths::brand(...), generateModelPath: ShopPaths::model(...));
         $this->admin->model->changelog->log(description: "Permanently deleted product: {$productName}", recordType: 'product', recordId: $productId);
@@ -748,7 +773,7 @@ class ProductsController extends AdminController
         $this->admin->jsonSuccess(['success' => true]);
     }
 
-    private function handlePdfUpload()
+    private function handlePdfUpload(): void
     {
         $result = $input = Input::post();
         $result = $this->shopAdmin()->uploadPdf(
@@ -760,13 +785,19 @@ class ProductsController extends AdminController
         $this->admin->jsonSuccess(['success' => true] + $result);
     }
 
-    private function handlePdfDelete(array $input)
+    /**
+     * @param array<string, mixed> $input
+     */
+    private function handlePdfDelete(array $input): void
     {
         $this->shopAdmin()->deletePdf(pdfType: $input['pdf_type'] ?? '', brandPath: $input['brand_path'] ?? '', modelPath: $input['model_path'] ?? '');
         $this->admin->jsonSuccess(['success' => true, 'pdfType' => $input['pdf_type'] ?? '']);
     }
 
-    private function handlePdfGet(array $input)
+    /**
+     * @param array<string, mixed> $input
+     */
+    private function handlePdfGet(array $input): void
     {
         $brandPath = $input['brand_path'] ?? '';
         $modelPath = $input['model_path'] ?? '';
@@ -778,7 +809,10 @@ class ProductsController extends AdminController
         $this->admin->jsonSuccess(['success' => true, 'pdfPaths' => $pdfPaths]);
     }
 
-    private function handleGetTechnical(array $input)
+    /**
+     * @param array<string, mixed> $input
+     */
+    private function handleGetTechnical(array $input): void
     {
         $sourceId = (int)($input['source_product_id'] ?? 0);
         $noSourceId = !$sourceId;

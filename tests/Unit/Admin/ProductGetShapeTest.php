@@ -11,7 +11,10 @@ require_once 'app/services/osmium-shop/models/ProductMcp.php';
 
 final class ProductGetShapeTest extends TestCase
 {
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     * @param array<string, mixed> $over
+     */
     private function row(array $over = []): array
     {
         return $over + [

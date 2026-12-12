@@ -32,7 +32,9 @@ class CategoryPageControllerTest extends ShopDatabaseTestCase
     private int $brandId;
     private int $statusId;
     private mixed $savedPagesById;
+    /** @var array<int|string, mixed> */
     private array $routedPages = [];
+    /** @var array<string, mixed> */
     private array $shopConfig;
 
     protected function setUp(): void
@@ -57,6 +59,9 @@ class CategoryPageControllerTest extends ShopDatabaseTestCase
         parent::tearDown();
     }
 
+    /**
+     * @param array<string, mixed> $columns
+     */
     private function category(string $suffix, ?int $parent = null, int $sort = 0, array $columns = []): int
     {
         $this->db->insert(tableName: $this->db->tablePrefix() . 'productcategories', data: $columns + [
@@ -79,7 +84,10 @@ class CategoryPageControllerTest extends ShopDatabaseTestCase
         (new \ReflectionProperty(Model::class, 'pagesById'))->setValue(null, $this->routedPages);
     }
 
-    /** A product in a category, with its own page unless told otherwise. */
+    /**
+     * A product in a category, with its own page unless told otherwise.
+     * @param array<string, mixed> $overrides
+     */
     private function product(int $categoryId, int $sort, array $overrides = [], bool $withPage = true): int
     {
         $id = $this->createTestProduct($overrides + [
@@ -101,10 +109,16 @@ class CategoryPageControllerTest extends ShopDatabaseTestCase
         return $id;
     }
 
-    /** Runs the category script and returns the page data it built. */
+    /**
+     * Runs the category script and returns the page data it built.
+     * @return array<string, mixed>
+     */
     private function page(int $categoryId): array
     {
         $osmium = new class ($this->db, $this->shopConfig) extends Osmium {
+            /**
+             * @param array<string, mixed> $shop
+             */
             public function __construct(OsmiumPDO $db, array $shop)
             {
                 $this->dataSource = $db;
@@ -132,8 +146,9 @@ class CategoryPageControllerTest extends ShopDatabaseTestCase
         $shop->model->productCategory->loadByID($categoryId);
 
         $context = new class {
-            public $shop;
-            public $osmium;
+            public \OsmiumShop $shop;
+            public Osmium $osmium;
+            /** @var array<string, mixed> */
             public array $data = [];
         };
         $context->shop = $shop;

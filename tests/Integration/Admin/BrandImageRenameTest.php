@@ -69,6 +69,9 @@ class BrandImageRenameTest extends ShopDatabaseTestCase
         }, $this->root);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function descr(int $productId): array
     {
         $table = $this->db->tablePrefix() . 'products';

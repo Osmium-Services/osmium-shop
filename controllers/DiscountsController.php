@@ -91,6 +91,9 @@ class DiscountsController extends AdminController
         $this->setView('discounts/edit.phtml');
     }
 
+    /**
+     * @param array<string, mixed>|null $discount
+     */
     private function prepareFormData(int $discountId, ?array $discount): void
     {
         $selectedProductIds = $discountId ? $this->loadSelectedProductIds($discountId) : [];
@@ -121,7 +124,7 @@ class DiscountsController extends AdminController
         $this->data['admin']['hostedPayments'] = PaymentProviders::hosted($this->osmium);
     }
 
-    public function action()
+    public function action(): void
     {
         $isDuplicate = $this->isPost() && Input::post()->string(key: 'action') === 'duplicate';
         if ($isDuplicate) $this->duplicate(); // A plain form post that redirects, not JSON
@@ -199,6 +202,9 @@ class DiscountsController extends AdminController
     // Edit Helpers
     // =========================================================================
 
+    /**
+     * @return array<string, mixed>
+     */
     private function getEmptyDiscount(): array
     {
         return [
@@ -218,6 +224,9 @@ class DiscountsController extends AdminController
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function loadDiscountForEdit(int $discountId): array
     {
         $discount = $this->admin->model->discount->getById($discountId);
@@ -239,6 +248,9 @@ class DiscountsController extends AdminController
         return \date('Y-m-d\TH:i', \strtotime($value));
     }
 
+    /**
+     * @return array<int, int>
+     */
     private function loadSelectedProductIds(int $discountId): array
     {
         return $this->admin->model->discount->getProductIds($discountId);
@@ -352,6 +364,11 @@ class DiscountsController extends AdminController
         return $existingId !== (int)$excludingDiscountId;
     }
 
+    /**
+     * @param array<int, int> $productIds
+     * @param array<int, int> $categoryIds
+     * @param array<int, int> $brandIds
+     */
     private function updateDiscount(
         int $discountId,
         string $name,
@@ -369,7 +386,7 @@ class DiscountsController extends AdminController
         array $productIds,
         array $categoryIds,
         array $brandIds,
-    ) {
+    ): void {
         $this->admin->model->discount->update($discountId, [
             'name' => $name,
             'type' => $type,
@@ -397,6 +414,11 @@ class DiscountsController extends AdminController
         $this->redirect("shop/discounts/edit/?id={$discountId}");
     }
 
+    /**
+     * @param array<int, int> $productIds
+     * @param array<int, int> $categoryIds
+     * @param array<int, int> $brandIds
+     */
     private function insertDiscount(
         string $name,
         string $type,
@@ -413,7 +435,7 @@ class DiscountsController extends AdminController
         array $productIds,
         array $categoryIds,
         array $brandIds,
-    ) {
+    ): void {
         $newDiscountId = $this->admin->model->discount->insert([
             'name' => $name,
             'type' => $type,
@@ -441,6 +463,11 @@ class DiscountsController extends AdminController
         $this->redirect("shop/discounts/edit/?id={$newDiscountId}");
     }
 
+    /**
+     * @param array<int, int> $productIds
+     * @param array<int, int> $categoryIds
+     * @param array<int, int> $brandIds
+     */
     private function saveProductScope(int $discountId, array $productIds, array $categoryIds, array $brandIds): void
     {
         $this->admin->model->discount->replaceProducts($discountId, $productIds);
@@ -448,7 +475,11 @@ class DiscountsController extends AdminController
         $this->admin->model->discount->replaceBrands($discountId, $brandIds);
     }
 
-    /** Live categories for the scope picker, by name. */
+    /**
+     * Live categories for the scope picker, by name.
+     *
+     * @return array<int, array<string, mixed>>
+     */
     private function categoryOptions(): array
     {
         $categories = $this->admin->model->productCategory->getSimpleList();
@@ -513,7 +544,11 @@ class DiscountsController extends AdminController
         $this->redirect("shop/discounts/edit/?id={$newDiscountId}");
     }
 
-    /** Flips the switch from the Status pill in the list; the reply carries the new state for the changelog. */
+    /**
+     * Flips the switch from the Status pill in the list; the reply carries the new state for the changelog.
+     *
+     * @return array<string, mixed>
+     */
     private function toggleActive(int $id): array
     {
         $discount = $this->admin->model->discount->getById($id);
@@ -525,18 +560,27 @@ class DiscountsController extends AdminController
         return ['success' => true, 'action' => $nowActive ? 'enable' : 'disable', 'id' => $id];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function softDelete(int $id): array
     {
         $this->admin->model->discount->softDelete($id);
         return ['success' => true, 'action' => 'delete', 'id' => $id];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function restore(int $id): array
     {
         $this->admin->model->discount->restore($id);
         return ['success' => true, 'action' => 'restore', 'id' => $id];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function hardDelete(int $id): array
     {
         $notAdmin = !$this->isAdmin();

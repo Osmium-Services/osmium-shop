@@ -79,6 +79,9 @@ class StatusesController extends AdminController
         $this->setView('statuses/edit.phtml');
     }
 
+    /**
+     * @param array<string, mixed>|null $status
+     */
     private function prepareFormData(int $statusId, ?array $status): void
     {
         $this->data['admin']['status'] = $status;
@@ -89,7 +92,7 @@ class StatusesController extends AdminController
     /**
      * Handle AJAX actions (delete, restore, permanently delete, presence).
      */
-    public function action()
+    public function action(): void
     {
         \header('Content-Type: application/json');
 
@@ -216,7 +219,7 @@ class StatusesController extends AdminController
         string $schemaRef,
         int $list,
         int $enabled,
-    ) {
+    ): void {
         $this->admin->model->status->update(
             id: $statusId,
             descrShort: $descrShort,
@@ -246,7 +249,7 @@ class StatusesController extends AdminController
         string $schemaRef,
         int $list,
         int $enabled,
-    ) {
+    ): void {
         $newStatusId = $this->admin->model->status->insert(
             descrShort: $descrShort,
             descrLong: $descrLong,

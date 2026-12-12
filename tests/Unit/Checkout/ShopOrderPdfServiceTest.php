@@ -32,6 +32,10 @@ class ShopOrderPdfServiceTest extends TestCase
         return new ShopOrderPdfService($config, new StoreFinance('GBP', '£', $taxName, 20.0, 'GB'));
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function order(array $overrides = []): array
     {
         return $overrides + [
@@ -62,6 +66,10 @@ class ShopOrderPdfServiceTest extends TestCase
         ];
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function item(array $overrides = []): array
     {
         return $overrides + [
@@ -289,6 +297,9 @@ class ShopOrderPdfServiceTest extends TestCase
 
     // ── long orders ──────────────────────────────────────────────────────────
 
+    /**
+     * @return array<int|string, mixed>
+     */
     private function manyItems(int $count): array
     {
         $items = [];

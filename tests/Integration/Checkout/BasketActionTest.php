@@ -19,6 +19,7 @@ class BasketActionTest extends ShopDatabaseTestCase
     private string $controller;
     private int $productId;
     private string|false $previousDocumentRoot;
+    /** @var array<string, mixed> */
     private array $session;
 
     protected function setUp(): void
@@ -46,6 +47,11 @@ class BasketActionTest extends ShopDatabaseTestCase
         parent::tearDown();
     }
 
+    /**
+     * @param array<string, mixed> $checkout
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function act(array $input, bool $withToken = true, array $checkout = []): array
     {
         $input = $input + ($withToken ? ['csrf_token' => self::TOKEN] : []);
@@ -58,6 +64,9 @@ class BasketActionTest extends ShopDatabaseTestCase
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function add(int $quantity = 1): array
     {
         return $this->act(['action' => 'add', 'product_id' => $this->productId, 'quantity' => $quantity]);
@@ -341,6 +350,9 @@ class BasketActionTest extends ShopDatabaseTestCase
 
     // ── helpers ──────────────────────────────────────────────────────────────
 
+    /**
+     * @return array<string, mixed>
+     */
     private function fakeProvider(): array
     {
         return ['id' => 'fake', 'label' => 'Fake', 'ready' => true, 'frontend' => [], 'settingsRoute' => null];

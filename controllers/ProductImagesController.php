@@ -63,6 +63,10 @@ class ProductImagesController extends AdminController
     // ACTION HANDLERS
     // =====================================================================
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function actionUpload(int $productId, array $input): array
     {
         $file = $_FILES['image'] ?? []; // No file at all (e.g. over post_max_size) reaches upload() as an empty array, which says so
@@ -74,12 +78,20 @@ class ProductImagesController extends AdminController
         return ['success' => true] + $result;
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function actionDelete(int $productId, array $input): array
     {
         $result = ShopAdminServices::images($this->admin)->delete(productId: $productId, input: $input);
         return ['success' => true] + $result;
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function actionUpdateDescrImage(int $productId, array $input): array
     {
         $result = ShopAdminServices::images($this->admin)->updateDescrImage(
@@ -89,6 +101,10 @@ class ProductImagesController extends AdminController
         return ['success' => true] + $result;
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function actionGetImages(int $productId, array $input): array
     {
         $brandPath = $input['brand_path'] ?? '';
@@ -101,6 +117,10 @@ class ProductImagesController extends AdminController
         return ['success' => true, 'images' => $images];
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function actionRegenerate(int $productId, array $input): array
     {
         $brandPath = $input['brand_path'] ?? '';
@@ -128,6 +148,9 @@ class ProductImagesController extends AdminController
         if (!$userId) $this->admin->jsonError('Not authenticated');
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function validateCsrfForAction(string $action, array $input): void
     {
         $readOnlyActions = ['get_images'];

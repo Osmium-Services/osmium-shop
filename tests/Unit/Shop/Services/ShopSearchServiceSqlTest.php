@@ -14,6 +14,7 @@ use Osmium\Modules\Shop\Services\ShopSearchService;
  */
 final class ShopSearchServiceSqlTest extends TestCase
 {
+    /** @var ReflectionClass<ShopSearchService> */
     private ReflectionClass $reflection;
 
     protected function setUp(): void
@@ -21,6 +22,9 @@ final class ShopSearchServiceSqlTest extends TestCase
         $this->reflection = new ReflectionClass(ShopSearchService::class);
     }
 
+    /**
+     * @param array<int, mixed> $args
+     */
     private function callMethod(string $method, array $args): mixed
     {
         $instance = $this->reflection->newInstanceWithoutConstructor();

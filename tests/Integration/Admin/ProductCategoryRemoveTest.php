@@ -48,6 +48,9 @@ class ProductCategoryRemoveTest extends ShopDatabaseTestCase
         )->single()['c'];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function remove(int $productId, string $name, int $categoryId, string $label): array
     {
         $arguments = ['id' => $productId, 'expected_name' => $name, 'category_id' => $categoryId, 'expected_category' => $label];

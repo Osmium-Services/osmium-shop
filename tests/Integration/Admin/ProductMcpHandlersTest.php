@@ -53,11 +53,18 @@ class ProductMcpHandlersTest extends ShopDatabaseTestCase
         $this->brandId = (int) $this->db->lastInsertId();
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     * @return array<string, mixed>
+     */
     private function call(array $arguments): array
     {
         return ['dataSource' => $this->db, 'arguments' => $arguments, 'actor' => 'Tester via MCP', 'osmium' => null];
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     */
     private function product(bool $restocking = true, array $overrides = []): int
     {
         $prefix = $this->db->tablePrefix();
@@ -72,6 +79,9 @@ class ProductMcpHandlersTest extends ShopDatabaseTestCase
         return "{$this->runTag}Brand {$this->runTag} Widget";
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function row(int $id): array
     {
         return $this->db->prepare(sql: "SELECT * FROM {$this->db->tablePrefix()}products WHERE id = :id", bindings: [':id' => $id])->single();
@@ -89,6 +99,9 @@ class ProductMcpHandlersTest extends ShopDatabaseTestCase
         return (int) $this->db->prepare(sql: "SELECT COUNT(*) AS n FROM {$this->db->tablePrefix()}products_productcategories WHERE product_id = :id", bindings: [':id' => $productId])->single()['n'];
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     private function changes(int $productId): array
     {
         return $this->db->prepare(

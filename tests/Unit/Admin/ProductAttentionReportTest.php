@@ -53,6 +53,9 @@ final class ProductAttentionReportTest extends TestCase
         $this->assertSame('Acme Panel', $report['out_of_stock']['items'][0]['name']);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function row(int $id, int $available = 1, int $restocking = 0, ?string $restockAt = null, string $price = '10.000', int $hasCategory = 1): array
     {
         return [

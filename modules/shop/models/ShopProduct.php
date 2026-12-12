@@ -49,9 +49,14 @@ class ShopProduct extends ShopModel
     public private(set) string $title = '';
     public private(set) string $modelPath = '';
     public private(set) string $brandPath = '';
+    /** @var array<int|string, mixed> */
     public private(set) array $options = [];
+    /** @var array<int|string, mixed> */
     public private(set) array $optionWeights = [];
 
+    /**
+     * @return array<string, mixed>|false
+     */
     public function loadByID(int $productID): array|false
     {
         $productData = $this->getProductDataByID($productID);
@@ -64,6 +69,9 @@ class ShopProduct extends ShopModel
         return $productData;
     }
 
+    /**
+     * @param array<string, mixed> $productData
+     */
     private function setInternalPropertiesFromData(array $productData, int $productID): void
     {
         $this->id = $productID;
@@ -112,6 +120,9 @@ class ShopProduct extends ShopModel
         $this->brandPath = $this->sanitizePath($this->brandName);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function getProductDataByID(int $productID): array
     {
         $query = $this->loadSqlFile('product-get-by-id.sql');
@@ -135,6 +146,10 @@ class ShopProduct extends ShopModel
         return $result;
     }
 
+    /**
+     * @param array<int, int|string> $productIDs
+     * @return array<int, array<string, mixed>>
+     */
     public function loadMultipleByIDs(array $productIDs): array
     {
         $idsEmpty = empty($productIDs);
@@ -196,6 +211,10 @@ class ShopProduct extends ShopModel
         return $productsById;
     }
 
+    /**
+     * @param array<int, string> $stock
+     * @return array<int, array<string, mixed>>
+     */
     public function all(?string $categoryId = null, string $sortColumn = 'P.created_at DESC, P.id ASC', array $stock = []): array
     {
         $replacements = ['{SORT_COLUMN}' => $sortColumn, '{STOCK_FILTER}' => self::stockFilterClause($stock)];
@@ -218,6 +237,8 @@ class ShopProduct extends ShopModel
      *
      * Buckets by the status row's product_available and restocking flags rather than status ids: available now,
      * available to pre-order, or not available. "Out of Stock" also catches the other unavailable statuses.
+     *
+     * @param array<int, string> $stock
      */
     private static function stockFilterClause(array $stock): string
     {
@@ -240,6 +261,10 @@ class ShopProduct extends ShopModel
         return (int) ($result['total'] ?? 0);
     }
 
+    /**
+     * @param array<int, string> $stock
+     * @return array<string, mixed>|false
+     */
     public function rangeByCategory(
         string $categoryIDs,
         bool $includeOutOfStock = true,
@@ -259,6 +284,9 @@ class ShopProduct extends ShopModel
 
     /**
      * Every live product of one brand as a comma-separated id list (the same shape as rangeByCategory()).
+     *
+     * @param array<int, string> $stock
+     * @return array<string, mixed>|false
      */
     public function rangeByBrand(
         int $brandID,
@@ -298,7 +326,9 @@ class ShopProduct extends ShopModel
      * Like rangeByCategory() but across several categories, e.g. a category and everything beneath it
      * (see ShopProductCategory::idsBeneath()). A product assigned to more than one of them is listed once.
      *
-     * @param int[] $categoryIDs
+     * @param array<int, int> $categoryIDs
+     * @param array<int, string> $stock
+     * @return array<string, mixed>|false
      */
     public function rangeByBranch(
         array $categoryIDs,
@@ -315,6 +345,9 @@ class ShopProduct extends ShopModel
         return $this->database->single();
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function newArrivals(int $limit): array
     {
         $query = $this->loadSqlFile('product-new-arrivals.sql');
@@ -324,6 +357,9 @@ class ShopProduct extends ShopModel
         return $this->database->resultset();
     }
 
+    /**
+     * @return array<string, mixed>|false
+     */
     public function getByPageUrl(string $pageUrl): array|false
     {
         $query = $this->loadSqlFile('product-get-by-page-url.sql');

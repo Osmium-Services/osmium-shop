@@ -21,6 +21,7 @@ class AdminShopImagesTest extends ShopDatabaseTestCase
 {
     private AdminShopImages $images;
     private string $root;
+    /** @var array<string, mixed> */
     private array $savedServer;
     private string $logFile;
     private int $logSize;
@@ -73,7 +74,10 @@ class AdminShopImagesTest extends ShopDatabaseTestCase
         return "{$this->root}/assets/images/shop/{$relative}";
     }
 
-    /** A real picture on disk, standing in for an upload's temp file. */
+    /**
+     * A real picture on disk, standing in for an upload's temp file.
+     * @return array<string, mixed>
+     */
     private function upload(int $width = 900, int $height = 900, string $format = 'png', int $error = UPLOAD_ERR_OK): array
     {
         $image = \imagecreatetruecolor($width, $height);
@@ -112,6 +116,9 @@ class AdminShopImagesTest extends ShopDatabaseTestCase
         return '(no exception)';
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function descrFields(int $id): array
     {
         $table = $this->db->tablePrefix() . 'products';
