@@ -14,6 +14,7 @@ use Osmium\Modules\Admin\Controllers\BasketsController;
 use Osmium\Modules\Admin\Services\AdminAuth;
 use Osmium\Modules\Admin\Services\OsmiumAdmin;
 use Osmium\Modules\Admin\Services\OsmiumAdminModel;
+use Tests\Helpers\ResponseRecordingAdmin;
 use Tests\Helpers\RecordingAdminMailer;
 use Tests\Integration\DatabaseTestCase;
 
@@ -31,7 +32,7 @@ require_once 'app/services/osmium-shop/controllers/BasketsController.php';
 class BasketsControllerTest extends DatabaseTestCase
 {
     private OsmiumAdminModel $model;
-    private object $admin;
+    private ResponseRecordingAdmin $admin;
     private string $tag;
     private int $abandonedHours = 2;
     /** @var array<string, mixed> */
@@ -61,10 +62,7 @@ class BasketsControllerTest extends DatabaseTestCase
             }
         };
 
-        $this->admin = new class ($this->model, $auth) extends OsmiumAdmin {
-            /** @var array<string, mixed> */
-            public ?array $response = null;
-
+        $this->admin = new class ($this->model, $auth) extends ResponseRecordingAdmin {
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth)
             {
                 $this->model = $model;
@@ -73,13 +71,13 @@ class BasketsControllerTest extends DatabaseTestCase
 
             public function jsonSuccess(array $result, int $code = 200): void
             {
-                $this->response = ['ok' => true, 'body' => $result];
+                $this->response = ['ok' => true, 'body' => $result, 'error' => ''];
                 throw new ResponseSentException();
             }
 
             public function jsonError(string $message, int $code = 200, array $extra = []): void
             {
-                $this->response = ['ok' => false, 'error' => $message];
+                $this->response = ['ok' => false, 'body' => [], 'error' => $message];
                 throw new ResponseSentException();
             }
         };
@@ -163,12 +161,12 @@ class BasketsControllerTest extends DatabaseTestCase
     }
 
     /**
-     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @return array{ok: bool, body: array<string, mixed>, error: string}
      * @param array<string, mixed> $input
      */
     private function call(array $input, bool $validToken = true): array
     {
-        $this->admin->auth->input = $input + ($validToken ? ['csrf_token' => 'good-token'] : []);
+        $this->admin->auth->input = $input + ($validToken ? ['csrf_token' => 'good-token'] : []); // @phpstan-ignore property.notFound (the anonymous AdminAuth declares input)
         $this->admin->response = null;
         $data = ['admin' => ['basePath' => '/admin/']];
 
@@ -180,7 +178,7 @@ class BasketsControllerTest extends DatabaseTestCase
             \restore_error_handler();
         }
 
-        return $this->admin->response ?? ['ok' => false, 'error' => 'The controller sent no response'];
+        return $this->admin->response ?? ['ok' => false, 'body' => [], 'error' => 'The controller sent no response'];
     }
 
     public function test_baskets_are_split_into_active_abandoned_and_converted_by_age_and_status(): void
@@ -332,7 +330,7 @@ class BasketsControllerTest extends DatabaseTestCase
 
     private function rowsWhere(string $table, string $column, int $value): int
     {
-        return (int) $this->db->prepare(sql: "SELECT COUNT(*) AS c FROM {$this->table($table)} WHERE {$column} = :v", bindings: [':v' => $value])->single()['c'];
+        return (int) ($this->db->prepare(sql: "SELECT COUNT(*) AS c FROM {$this->table($table)} WHERE {$column} = :v", bindings: [':v' => $value])->single() ?: [])['c'];
     }
 
     public function test_deleting_needs_a_basket_id(): void

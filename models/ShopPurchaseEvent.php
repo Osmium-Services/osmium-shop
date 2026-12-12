@@ -14,7 +14,7 @@ class ShopPurchaseEvent
 {
     /**
      * @param array<string, mixed> $paidOrder An order with its 'items', as ShopOrderService::getOrder() returns it
-     * @return array{order_ref: string, value: float, currency: string, items: list<array>}
+     * @return array{order_ref: string, value: float, currency: string, items: array<int, array<string, mixed>>}
      */
     public static function fromOrder(array $paidOrder): array
     {

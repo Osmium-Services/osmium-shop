@@ -55,12 +55,12 @@ class ShopOrderMailer
         $result = MailDelivery::send(
             mailer: $this->mailer ?? MailerFactory::make($this->config),
             recipients: [['email' => $order['customer_email'], 'name' => $order['customer_name']]],
-            subject: "Your {$this->config->site->name} order {$order['order_ref']} is confirmed",
+            subject: "Your {$this->config->site->name} order {$order['order_ref']} is confirmed", // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
             htmlBody: $html,
             textBody: $text,
         );
 
-        if (!$result['success']) \error_log('Order Confirmation Email Error: ' . $result['error']);
+        if (!$result['success']) \error_log('Order Confirmation Email Error: ' . ($result['error'] ?? ''));
 
         return $result;
     }
@@ -98,11 +98,11 @@ class ShopOrderMailer
             : '';
 
         $html = $this->renderTemplate(filename: 'order-dispatched.html', vars: [
-            'logoUrl' => BrandLogo::emailUrl($this->config->site->FQDN),
+            'logoUrl' => BrandLogo::emailUrl($this->config->site->FQDN), // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
             'customerName' => \htmlspecialchars($customerName),
             'orderRef' => \htmlspecialchars($orderRef),
             'trackingLine' => $trackingLineHtml,
-            'siteName' => $this->config->site->name,
+            'siteName' => $this->config->site->name, // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
         ]);
 
         $trackingLineText = $hasTracking
@@ -113,7 +113,7 @@ class ShopOrderMailer
             'customerName' => $customerName,
             'orderRef' => $orderRef,
             'trackingLine' => $trackingLineText,
-            'siteName' => $this->config->site->name,
+            'siteName' => $this->config->site->name, // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
         ]);
 
         $result = MailDelivery::send(
@@ -124,7 +124,7 @@ class ShopOrderMailer
             textBody: $text,
         );
 
-        if (!$result['success']) \error_log('Order Dispatched Email Error: ' . $result['error']);
+        if (!$result['success']) \error_log('Order Dispatched Email Error: ' . ($result['error'] ?? ''));
 
         return $result;
     }
@@ -158,7 +158,7 @@ class ShopOrderMailer
         ]));
 
         return [
-            'logoUrl' => BrandLogo::emailUrl($this->config->site->FQDN),
+            'logoUrl' => BrandLogo::emailUrl($this->config->site->FQDN), // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
             'customerName' => \htmlspecialchars($order['customer_name']),
             'orderRef' => \htmlspecialchars($order['order_ref']),
             'invoiceNumber' => (string)$invoiceNumber,

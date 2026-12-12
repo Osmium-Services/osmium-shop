@@ -30,7 +30,7 @@ class CheckoutActionTest extends ShopDatabaseTestCase
     private string $controller;
     private string $serviceDir;
     private int $productId;
-    /** @var array<string, mixed> */
+    /** @var array{id: string, data: array<string, mixed>} */
     private array $session;
     private int $ordersAtStart;
     private ?int $orderId = null;
@@ -134,7 +134,7 @@ class CheckoutActionTest extends ShopDatabaseTestCase
     private function fillBasket(int $quantity = 1): int
     {
         $basket = $this->basket();
-        $basketId = $basket->getOrCreateBasket(\session_id());
+        $basketId = $basket->getOrCreateBasket((string) \session_id());
         $basket->addLine(basketId: $basketId, productId: $this->productId, quantity: $quantity);
 
         return $basketId;
@@ -223,7 +223,7 @@ class CheckoutActionTest extends ShopDatabaseTestCase
 
     private function orderTotal(): int
     {
-        return (int) $this->db->prepare("SELECT COUNT(*) AS n FROM {$this->db->tablePrefix()}shop_orders")->single()['n'];
+        return (int) ($this->db->prepare("SELECT COUNT(*) AS n FROM {$this->db->tablePrefix()}shop_orders")->single() ?: [])['n'];
     }
 
     /** Orders this test has created (the dev database may already hold seeded ones). */
@@ -408,7 +408,7 @@ class CheckoutActionTest extends ShopDatabaseTestCase
         $live = $this->createOrder();
         $staging = $this->act(['action' => 'create_order'] + $this->customer(), site: ['environment' => 'staging']);
 
-        $this->assertStringNotContainsString('unreachable', \json_encode($live['body']));
+        $this->assertStringNotContainsString('unreachable', \json_encode($live['body'], JSON_THROW_ON_ERROR));
         $this->assertSame('Card network unreachable', $staging['body']['diagnostic']);
     }
 
@@ -471,7 +471,9 @@ class CheckoutActionTest extends ShopDatabaseTestCase
         $this->assertSame('CAP-1', $paid['payment_capture_ref']);
         $this->assertSame('payer@example.com', $paid['payment_payer_email']);
         $this->assertSame((int) $response['body']['invoice_number'], (int) $paid['invoice_number']);
-        $this->assertSame('FAKE-REF-1', FakePaymentProvider::$calls[\array_key_last(FakePaymentProvider::$calls)]['payload']['ref']);
+        $lastCall = \end(FakePaymentProvider::$calls);
+        $this->assertIsArray($lastCall);
+        $this->assertSame('FAKE-REF-1', $lastCall['payload']['ref']);
     }
 
     public function test_a_successful_payment_clears_the_session_and_leaves_the_sale_for_the_thank_you_page(): void
@@ -497,7 +499,7 @@ class CheckoutActionTest extends ShopDatabaseTestCase
         $row = $this->db->prepare(
             sql: "SELECT status FROM {$this->db->tablePrefix()}checkout_baskets WHERE id = :id",
             bindings: [':id' => $order['basket_id']],
-        )->single();
+        )->single() ?: [];
         $this->assertSame('converted', $row['status']);
     }
 

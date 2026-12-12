@@ -36,7 +36,7 @@ class ShopSpecRebuild
      */
     public static function rebuild(array $payload): array
     {
-        $product = new Product($payload['osmium']->dataSource, 'products');
+        $product = new Product($payload['osmium']->dataSource, 'products'); // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
         $products = $product->listWithTechspec();
 
         $parser = new TechspecParser();
@@ -48,7 +48,7 @@ class ShopSpecRebuild
             $product->updateTechspecJson(id: (int)$row['id'], json: self::encode($sections));
         }
 
-        $payload['admin']->model->changelog->log(
+        $payload['admin']->model->changelog->log( // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
             description: "Rebuilt product spec JSON: {$counts['parsed']} of {$counts['products']} products, {$counts['specs']} spec rows",
             recordType: 'product',
         );

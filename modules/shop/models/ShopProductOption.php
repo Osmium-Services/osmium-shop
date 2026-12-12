@@ -40,7 +40,7 @@ class ShopProductOption extends ShopModel
      * Fetch trigger-value dependencies for the product's option types, grouped by type id
      *
      * @param int $productID
-     * @return array<int, int[]>
+     * @return array<int, list<int>>
      */
     private function getDependenciesGroupedByType(int $productID): array
     {

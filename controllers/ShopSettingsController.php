@@ -45,6 +45,7 @@ class ShopSettingsController extends ShopSettingsBase
         $this->validateCsrfOrRedirect('settings/shop/');
 
         $configContent = \file_get_contents($this->shopConfigFilePath);
+        if ($configContent === false) $configContent = '';
 
         $searchEnabled = Input::post()->has(key: 'search_enabled');
         $currency = Input::post()->stringOr(key: 'currency', fallback: $this->config['shop']['currency']);

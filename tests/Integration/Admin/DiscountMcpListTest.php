@@ -70,10 +70,10 @@ class DiscountMcpListTest extends ShopDatabaseTestCase
     {
         $prefix = $this->db->tablePrefix();
 
-        return (int) $this->db->prepare(
+        return (int) ($this->db->prepare(
             sql: "SELECT COUNT(*) AS n FROM {$prefix}changelog WHERE record_type = 'discount' AND record_id = :id",
             bindings: [':id' => $id],
-        )->single()['n'];
+        )->single() ?: [])['n'];
     }
 
     public function test_delete_bins_a_live_discount_and_restore_brings_it_back(): void

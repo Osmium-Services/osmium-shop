@@ -149,8 +149,10 @@ class DiscountListView
         $noWindow = !$startsAt && !$endsAt;
         if ($noWindow) return 'Always on';
 
-        $startLabel = $startsAt ? \date('d M Y', \strtotime($startsAt)) : 'now';
-        $endLabel = $endsAt ? \date('d M Y', \strtotime($endsAt)) : 'ongoing';
+        $startTimestamp = $startsAt ? \strtotime($startsAt) : false;
+        $endTimestamp = $endsAt ? \strtotime($endsAt) : false;
+        $startLabel = $startTimestamp !== false ? \date('d M Y', $startTimestamp) : 'now';
+        $endLabel = $endTimestamp !== false ? \date('d M Y', $endTimestamp) : 'ongoing';
 
         return "{$startLabel} \u{2192} {$endLabel}";
     }

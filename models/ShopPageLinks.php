@@ -85,6 +85,7 @@ class ShopPageLinks
 
     /**
      * @param array<string, mixed> $payload
+     * @return \Osmium\Core\Library\OsmiumPDO
      */
     private static function dataSource(array $payload): object
     {
@@ -92,7 +93,7 @@ class ShopPageLinks
     }
 
     /**
-     * @param array{pageId: int, dataSource: object} $payload
+     * @param array{pageId: int, dataSource: \Osmium\Core\Library\OsmiumPDO} $payload
      * @return string|null why the page cannot be deleted, or null when the shop has no claim on it
      */
     public static function deleteBlocker(array $payload): ?string

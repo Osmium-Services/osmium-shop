@@ -19,7 +19,7 @@ class BasketActionTest extends ShopDatabaseTestCase
     private string $controller;
     private int $productId;
     private string|false $previousDocumentRoot;
-    /** @var array<string, mixed> */
+    /** @var array{id: string, data: array<string, mixed>} */
     private array $session;
 
     protected function setUp(): void

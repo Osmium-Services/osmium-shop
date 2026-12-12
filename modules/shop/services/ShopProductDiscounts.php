@@ -107,10 +107,10 @@ class ShopProductDiscounts
     /** Discounts as the basket applies them, or null when the selected payment provider does not support them */
     private static function service(object $osmium): ?ShopDiscountService
     {
-        $provider = PaymentProviders::configured($osmium->config->checkout, PaymentProviders::external($osmium));
+        $provider = PaymentProviders::configured($osmium->config->checkout, PaymentProviders::external($osmium)); // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
         if (!PaymentProviders::supportsDiscounts($provider)) return null;
 
-        return new ShopDiscountService(new CheckoutDiscount($osmium->dataSource, 'discounts'));
+        return new ShopDiscountService(new CheckoutDiscount($osmium->dataSource, 'discounts')); // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
     }
 
     private static function trimNumber(float $number): string

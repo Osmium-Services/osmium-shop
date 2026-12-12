@@ -42,10 +42,10 @@ class ProductCategoryRemoveTest extends ShopDatabaseTestCase
 
     private function linkCount(int $productId): int
     {
-        return (int) $this->db->prepare(
+        return (int) ($this->db->prepare(
             sql: "SELECT COUNT(*) AS c FROM {$this->db->tablePrefix()}products_productcategories WHERE product_id = :p",
             bindings: [':p' => $productId],
-        )->single()['c'];
+        )->single() ?: [])['c'];
     }
 
     /**
@@ -62,10 +62,10 @@ class ProductCategoryRemoveTest extends ShopDatabaseTestCase
     {
         $prefix = $this->db->tablePrefix();
 
-        return \trim((string) $this->db->prepare(
+        return \trim((string) ($this->db->prepare(
             sql: "SELECT CONCAT(COALESCE(b.name, ''), ' ', p.model_name) AS n FROM {$prefix}products p LEFT JOIN {$prefix}productbrands b ON b.id = p.brand_id WHERE p.id = :id",
             bindings: [':id' => $id],
-        )->single()['n']);
+        )->single() ?: [])['n']);
     }
 
     private function refused(callable $attempt, string $messagePart): void

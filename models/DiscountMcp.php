@@ -330,7 +330,7 @@ class DiscountMcp
      * The arguments as clean values, or a refusal saying what is wrong.
      *
      * @param array<string, mixed> $arguments
-     * @param array<int, string> $liveProducts live product names by id
+     * @param array<int|string, string> $liveProducts live product names by id
      * @return array<string, mixed>
      */
     public static function createFields(array $arguments, array $liveProducts): array

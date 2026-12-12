@@ -146,7 +146,7 @@ class Product extends AdminModel
      */
     public function listWithTechspec(): array
     {
-        return $this->fetchAll('products-techspec-rebuild-list.sql');
+        return $this->fetchAll('products-techspec-rebuild-list.sql'); // @phpstan-ignore return.type (rows come from the SQL file, whose columns are the documented shape)
     }
 
     /**
@@ -156,7 +156,7 @@ class Product extends AdminModel
      */
     public function listForDropdown(): array
     {
-        return $this->fetchAll('product-list-for-dropdown.sql');
+        return $this->fetchAll('product-list-for-dropdown.sql'); // @phpstan-ignore return.type (rows come from the SQL file, whose columns are the documented shape)
     }
 
     /**
@@ -166,7 +166,7 @@ class Product extends AdminModel
      */
     public function listForPicker(): array
     {
-        return $this->fetchAll('discount-product-picker-list.sql');
+        return $this->fetchAll('discount-product-picker-list.sql'); // @phpstan-ignore return.type (rows come from the SQL file, whose columns are the documented shape)
     }
 
     public function updateTechspecJson(int $id, ?string $json): void

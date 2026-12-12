@@ -123,7 +123,7 @@ class ProductPageControllerTest extends ShopDatabaseTestCase
         $db = $this->db;
 
         $files = new class ($test) extends FileSystem {
-            public function __construct(private object $test) {}
+            public function __construct(private ProductPageControllerTest $test) {}
 
             public function fileExists(string $path): bool
             {
@@ -200,7 +200,7 @@ class ProductPageControllerTest extends ShopDatabaseTestCase
         $this->assertEquals(2.5, $product['packedWeight']);
         $this->assertTrue($product['isNew']);
         $this->assertSame(1, $product['isAvailable']);
-        $stored = $this->db->prepare(sql: 'SELECT descr_long FROM ' . $this->db->tablePrefix() . 'productstatus WHERE id = :id', bindings: [':id' => $this->statusId(true)])->single();
+        $stored = $this->db->prepare(sql: 'SELECT descr_long FROM ' . $this->db->tablePrefix() . 'productstatus WHERE id = :id', bindings: [':id' => $this->statusId(true)])->single() ?: [];
         $this->assertSame($stored['descr_long'], $product['statusName']);
         $this->assertNotSame('', $product['statusName']);
         $this->assertSame($this->statusId(true), $product['statusID']);
@@ -463,7 +463,7 @@ class ProductPageControllerTest extends ShopDatabaseTestCase
         $this->assertSame('<table></table>', $product['techSpec']);
         $this->assertSame([['name' => 'Weight', 'value' => '2kg']], $product['specProperties']);
         $this->assertCount(1, $product['faqPairs']);
-        $this->assertStringContainsString('Why?', \json_encode($product['faqPairs']));
+        $this->assertStringContainsString('Why?', \json_encode($product['faqPairs'], JSON_THROW_ON_ERROR));
         $this->assertSame(['<p>First</p>', '<p>Second</p>', '<p>Third</p>'], [$product['descriptionText1'], $product['descriptionText2'], $product['descriptionText3']]);
         $this->assertSame('<img src="/a.jpg">', $product['descriptionImage']);
         $this->assertSame('<img src="/c.jpg">', $product['descriptionImage3']);

@@ -126,7 +126,7 @@ class ProductPriceCsv
                 'product' => $stats['productsUpdated']++,
                 'option' => $stats['optionsUpdated']++,
                 'skipped' => $stats['skipped']++,
-                'error' => $stats['errors'][] = $result['message'],
+                'error' => $stats['errors'][] = $result['message'] ?? '',
             };
         }
 
@@ -195,7 +195,7 @@ class ProductPriceCsv
     /**
      * @param array<int, string> $row
      * @param array<string, int|string|false> $cols
-     * @return array<string, string>
+     * @return array{result: 'product'|'option'|'skipped'|'error', message?: string}
      */
     private function processProductImportRow(int $productId, array $row, array $cols, int $rowNum, int $userId): array
     {
@@ -235,7 +235,7 @@ class ProductPriceCsv
     /**
      * @param array<int, string> $row
      * @param array<string, int|string|false> $cols
-     * @return array<string, string>
+     * @return array{result: 'product'|'option'|'skipped'|'error', message?: string}
      */
     private function processOptionImportRow(int $optionId, array $row, array $cols, int $rowNum): array
     {

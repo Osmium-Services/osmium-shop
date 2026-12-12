@@ -107,8 +107,8 @@ class ShopOrderPdfService
 
     private function configurePdf(\TCPDF $pdf, string $title): void
     {
-        $pdf->SetCreator("{$this->config->site->name} Admin");
-        $pdf->SetAuthor($this->config->site->name);
+        $pdf->SetCreator("{$this->config->site->name} Admin"); // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
+        $pdf->SetAuthor($this->config->site->name); // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
         $pdf->SetTitle($title);
         $pdf->SetMargins(self::MARGIN, self::MARGIN, self::MARGIN);
         $pdf->SetAutoPageBreak(true, 20);
@@ -119,7 +119,7 @@ class ShopOrderPdfService
 
     private function renderCompanyHeader(\TCPDF $pdf, string $siteName): void
     {
-        $company = $this->company === null ? $this->config->company : (object) $this->company;
+        $company = $this->company === null ? $this->config->company : (object) $this->company; // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
 
         $pdf->SetFont('helvetica', 'B', 22);
         $pdf->Cell(90, 10, 'Invoice', 0, 0);

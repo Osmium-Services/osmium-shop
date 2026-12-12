@@ -30,7 +30,7 @@ abstract class ShopDatabaseTestCase extends DatabaseTestCase
         // smallints, so a dev database eventually runs out of ids. Put each counter back after the highest real row
         $prefix = $this->db->tablePrefix();
         foreach (['products', 'productbrands'] as $table) {
-            $next = (int) $this->db->prepare("SELECT COALESCE(MAX(id), 0) + 1 AS next FROM {$prefix}{$table}")->single()['next'];
+            $next = (int) ($this->db->prepare("SELECT COALESCE(MAX(id), 0) + 1 AS next FROM {$prefix}{$table}")->single() ?: [])['next'];
             $this->db->prepare("ALTER TABLE {$prefix}{$table} AUTO_INCREMENT = {$next}")->execute();
         }
     }

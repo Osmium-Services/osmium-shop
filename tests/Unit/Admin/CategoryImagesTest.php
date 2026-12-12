@@ -46,7 +46,7 @@ final class CategoryImagesTest extends TestCase
         $name = $this->store('image');
         $folder = $this->root . '/shop/categories/' . $name;
 
-        $this->assertSame([450, 338], \array_slice(\getimagesize($folder . '/' . $name . '.jpg'), 0, 2));
+        $this->assertSame([450, 338], \array_slice(\getimagesize($folder . '/' . $name . '.jpg') ?: [], 0, 2));
         $this->assertFileExists($folder . '/webp/' . $name . '.webp');
         $this->assertFileExists($folder . '/avif/' . $name . '.avif');
     }
@@ -55,7 +55,7 @@ final class CategoryImagesTest extends TestCase
     {
         $name = $this->store('social_image');
 
-        $this->assertSame([1200, 630], \array_slice(\getimagesize($this->root . '/social/' . $name . '.jpg'), 0, 2));
+        $this->assertSame([1200, 630], \array_slice(\getimagesize($this->root . '/social/' . $name . '.jpg') ?: [], 0, 2));
         $this->assertFileDoesNotExist($this->root . '/social/webp/' . $name . '.webp');
         $this->assertFileDoesNotExist($this->root . '/social/avif/' . $name . '.avif');
     }

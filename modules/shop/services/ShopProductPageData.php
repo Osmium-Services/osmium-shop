@@ -67,9 +67,12 @@ class ShopProductPageData
 
         $xpath = new \DOMXPath($dom);
         $questionNodes = $xpath->query('//h5[contains(@class, "accordion")]');
+        if ($questionNodes === false) return [];
 
         $pairs = [];
         foreach ($questionNodes as $questionNode) {
+            if (!($questionNode instanceof \DOMNode)) continue;
+
             $answerNode = $questionNode->nextSibling;
             while ($answerNode && $answerNode->nodeType !== \XML_ELEMENT_NODE) {
                 $answerNode = $answerNode->nextSibling;

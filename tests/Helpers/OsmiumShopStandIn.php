@@ -22,10 +22,10 @@ namespace {
         {
             public OsmiumShopModel $model;
 
-            public function __construct(public object $osmium)
+            public function __construct(public \Osmium\Core\Osmium $osmium)
             {
                 $this->model = new OsmiumShopModel(
-                    $osmium->dataSource,
+                    $osmium->dataSource ?? throw new \LogicException('The shop stand-in needs an Osmium with a data source'),
                     (new FileSystem())->readJSONFile('app/services/osmium-shop/modules/shop/config/models/models.json.php'),
                 );
             }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration\Admin;
 
 use Osmium\Modules\Admin\Models\Page;
-use Osmium\Modules\Admin\Services\AdminPages;
+use Tests\Helpers\RouteCountingAdminPages;
 use Osmium\Modules\Admin\Services\ShopPages;
 use Tests\Integration\DatabaseTestCase;
 
@@ -20,7 +20,7 @@ require_once 'app/services/osmium-shop/models/ShopPages.php';
 class ShopPagesTest extends DatabaseTestCase
 {
     private Page $page;
-    private object $pages;
+    private RouteCountingAdminPages $pages;
     private ShopPages $shopPages;
 
     protected function setUp(): void
@@ -28,14 +28,7 @@ class ShopPagesTest extends DatabaseTestCase
         parent::setUp();
 
         $this->page = new Page($this->db, 'pages');
-        $this->pages = new class ($this->page) extends AdminPages {
-            public int $routeRegenerations = 0;
-
-            public function regenerateRoutesFile(): void
-            {
-                $this->routeRegenerations++;
-            }
-        };
+        $this->pages = new RouteCountingAdminPages($this->page);
         $this->shopPages = new ShopPages($this->page, $this->pages);
 
         foreach ($this->page->getAll() as $row) {

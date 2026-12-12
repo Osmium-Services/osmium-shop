@@ -17,6 +17,7 @@ use Osmium\Modules\Admin\Services\AdminShopImages;
 use Osmium\Modules\Admin\Services\OsmiumAdmin;
 use Osmium\Modules\Admin\Services\ShopAdminServices;
 use Osmium\Modules\Admin\Services\OsmiumAdminModel;
+use Tests\Helpers\ResponseRecordingAdmin;
 use Tests\Helpers\RecordingAdminMailer;
 use Tests\Helpers\ShopDatabaseTestCase;
 
@@ -33,7 +34,7 @@ require_once 'app/services/osmium-shop/controllers/ProductImagesController.php';
 class ProductImagesControllerTest extends ShopDatabaseTestCase
 {
     private OsmiumAdminModel $model;
-    private object $admin;
+    private ResponseRecordingAdmin $admin;
     private string $root;
     /** @var array<string, mixed> */
     private array $savedServer;
@@ -62,12 +63,7 @@ class ProductImagesControllerTest extends ShopDatabaseTestCase
 
         $auth = new AdminAuth($this->model, new RecordingAdminMailer(), new Password());
 
-        $this->admin = new class ($this->model, $auth) extends OsmiumAdmin {
-            /** @var array<string, mixed> */
-            public ?array $response = null;
-            /** @var array<string, mixed> */
-            public array $input = [];
-
+        $this->admin = new class ($this->model, $auth) extends ResponseRecordingAdmin {
             public function __construct(OsmiumAdminModel $model, AdminAuth $auth)
             {
                 $this->model = $model;
@@ -82,13 +78,13 @@ class ProductImagesControllerTest extends ShopDatabaseTestCase
 
             public function jsonSuccess(array $result, int $code = 200): void
             {
-                $this->response = ['ok' => true, 'body' => $result];
+                $this->response = ['ok' => true, 'body' => $result, 'error' => ''];
                 throw new ResponseSentException();
             }
 
             public function jsonError(string $message, int $code = 200, array $extra = []): void
             {
-                $this->response = ['ok' => false, 'error' => $message];
+                $this->response = ['ok' => false, 'body' => [], 'error' => $message];
                 throw new ResponseSentException();
             }
         };
@@ -105,8 +101,10 @@ class ProductImagesControllerTest extends ShopDatabaseTestCase
             @\unlink($this->logFile);
         } elseif (\is_file($this->logFile)) {
             $handle = \fopen($this->logFile, 'r+');
-            \ftruncate($handle, $this->logSize);
-            \fclose($handle);
+            if ($handle !== false) {
+                \ftruncate($handle, \max(0, $this->logSize));
+                \fclose($handle);
+            }
         }
         parent::tearDown();
     }
@@ -156,7 +154,7 @@ class ProductImagesControllerTest extends ShopDatabaseTestCase
     }
 
     /**
-     * @return array{ok: bool, body?: array<string, mixed>, error?: string}
+     * @return array{ok: bool, body: array<string, mixed>, error: string}
      * @param array<string, mixed> $input
      */
     private function call(array $input, bool $signedToken = true): array
@@ -173,7 +171,7 @@ class ProductImagesControllerTest extends ShopDatabaseTestCase
             \restore_error_handler();
         }
 
-        return $this->admin->response ?? ['ok' => false, 'error' => 'The controller sent no response'];
+        return $this->admin->response ?? ['ok' => false, 'body' => [], 'error' => 'The controller sent no response'];
     }
 
     private function shop(string $relative = ''): string
@@ -293,7 +291,7 @@ class ProductImagesControllerTest extends ShopDatabaseTestCase
     {
         $result = $this->call(['action' => 'upload', 'product_id' => $this->createTestProduct(), 'brand_path' => 'a', 'model_path' => 'b']);
 
-        $this->assertSame(['ok' => false, 'error' => 'No file was uploaded'], $result);
+        $this->assertSame(['ok' => false, 'body' => [], 'error' => 'No file was uploaded'], $result);
     }
 
     public function test_deleting_an_image_removes_its_files(): void
@@ -317,7 +315,7 @@ class ProductImagesControllerTest extends ShopDatabaseTestCase
         $this->assertTrue($result['body']['success']);
         $this->assertStringContainsString('/assets/images/shop/a/b/large/a-b.jpg', $result['body']['html']);
         $table = $this->db->tablePrefix() . 'products';
-        $stored = $this->db->prepare(sql: "SELECT descr_image FROM {$table} WHERE id = :id", bindings: [':id' => $product])->single();
+        $stored = $this->db->prepare(sql: "SELECT descr_image FROM {$table} WHERE id = :id", bindings: [':id' => $product])->single() ?: [];
         $this->assertSame($result['body']['html'], $stored['descr_image']);
     }
 

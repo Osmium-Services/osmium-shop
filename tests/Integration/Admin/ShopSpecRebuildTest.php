@@ -80,7 +80,7 @@ class ShopSpecRebuildTest extends ShopDatabaseTestCase
 
     private function specJson(int $id): ?string
     {
-        return $this->db->prepare(sql: 'SELECT techspec_json FROM ' . $this->db->tablePrefix() . 'products WHERE id = :id', bindings: [':id' => $id])->single()['techspec_json'];
+        return ($this->db->prepare(sql: 'SELECT techspec_json FROM ' . $this->db->tablePrefix() . 'products WHERE id = :id', bindings: [':id' => $id])->single() ?: [])['techspec_json'];
     }
 
     public function test_the_button_is_offered_with_its_handler(): void

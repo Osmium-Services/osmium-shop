@@ -30,7 +30,7 @@ final class ShopOrderMailerTest extends TestCase
         \unlink($this->errorLog);
     }
 
-    private function config(): object
+    private function config(): \stdClass
     {
         return (object)[
             'site' => (object)['name' => 'Test Site', 'FQDN' => 'https://example.test'],
@@ -64,6 +64,9 @@ final class ShopOrderMailerTest extends TestCase
         ];
     }
 
+    /**
+     * @return MailerInterface&object{sent: list<array<string, mixed>>}
+     */
     private function recorder(bool $succeeds = true): object
     {
         return new class ($succeeds) implements MailerInterface {
@@ -83,6 +86,7 @@ final class ShopOrderMailerTest extends TestCase
 
     /**
      * @param array<string, mixed> $order
+     * @param (MailerInterface&object{sent: list<array<string, mixed>>})|null $mailer
      * @return array<string, mixed>
      */
     private function send(array $order, ?object $mailer = null): array

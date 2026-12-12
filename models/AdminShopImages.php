@@ -98,6 +98,7 @@ class AdminShopImages
     {
         ImageUploadLog::write('Checking MIME type...');
         $finfo = \finfo_open(FILEINFO_MIME_TYPE);
+        if ($finfo === false) throw new \Exception('Invalid file type. Allowed: JPG, PNG, GIF, WebP');
         $mimeType = \finfo_file($finfo, $file['tmp_name']);
         //\finfo_close($finfo); deprecated
         ImageUploadLog::write('MIME type: ' . $mimeType); // Validate file type

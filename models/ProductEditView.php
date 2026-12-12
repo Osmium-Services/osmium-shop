@@ -104,10 +104,10 @@ class ProductEditView
      */
     private static function descriptionImages(array $product, object $model, string $imagesRoot): array
     {
-        $main = $model->imagePath('large', '', '.jpg');
+        $main = $model->imagePath('large', '', '.jpg'); // @phpstan-ignore method.notFound (the model is a framework or test double, typed object on purpose)
         $choices = ['' => '-- None --', $main => 'Main Image'];
         foreach (['extra1' => 'Gallery 1', 'extra2' => 'Gallery 2', 'extra3' => 'Gallery 3', 'extra4' => 'Gallery 4', 'extra5' => 'Gallery 5', 'warranty' => 'Warranty'] as $suffix => $name) {
-            $path = $model->imagePath('extra', $suffix, '.jpg');
+            $path = $model->imagePath('extra', $suffix, '.jpg'); // @phpstan-ignore method.notFound (the model is a framework or test double, typed object on purpose)
             if (\file_exists($imagesRoot . $path)) $choices[$path] = $name;
         }
 
@@ -163,7 +163,7 @@ class ProductEditView
     {
         $gallery = [];
         foreach (self::GALLERY_LABELS as $suffix => $label) {
-            $path = $model->imagePath('thumb', $suffix, '.jpg');
+            $path = $model->imagePath('thumb', $suffix, '.jpg'); // @phpstan-ignore method.notFound (the model is a framework or test double, typed object on purpose)
             $file = $imagesRoot . $path;
             $exists = \file_exists($file);
             $gallery[$suffix] = [

@@ -35,7 +35,9 @@ abstract class ShopSettingsBase extends AdminController
     {
         foreach ([$this->shopConfigFilePath, $this->checkoutConfigFilePath] as $path) {
             $content = \file_get_contents($path);
+            if ($content === false) continue;
             $jsonStart = \strpos(haystack: $content, needle: '{');
+            if ($jsonStart === false) continue;
             $this->config = \array_merge($this->config, \json_decode(json: \substr(string: $content, offset: $jsonStart), associative: true));
         }
 

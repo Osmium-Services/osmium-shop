@@ -74,7 +74,7 @@ class PaymentProviders
     {
         if (self::$externalMemo !== null) return self::$externalMemo;
 
-        $hooks = new ServiceHooks(new ServiceLoader(new ServiceModel($osmium->dataSource)));
+        $hooks = new ServiceHooks(new ServiceLoader(new ServiceModel($osmium->dataSource))); // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
         $descriptors = $hooks->collect('payment.providers', ['osmium' => $osmium]);
 
         self::$externalMemo = self::fromDescriptors($descriptors);
@@ -93,7 +93,7 @@ class PaymentProviders
      */
     public static function hosted(object $osmium): array
     {
-        $hooks = new ServiceHooks(new ServiceLoader(new ServiceModel($osmium->dataSource)));
+        $hooks = new ServiceHooks(new ServiceLoader(new ServiceModel($osmium->dataSource))); // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
 
         $hosted = [];
         foreach ($hooks->collect('payment.hosted', ['osmium' => $osmium]) as $descriptor) {

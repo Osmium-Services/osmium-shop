@@ -75,7 +75,7 @@ class BrandImageRenameTest extends ShopDatabaseTestCase
     private function descr(int $productId): array
     {
         $table = $this->db->tablePrefix() . 'products';
-        return $this->db->prepare(sql: "SELECT descr_image, descr2_image, descr3_image FROM {$table} WHERE id = :id", bindings: [':id' => $productId])->single();
+        return $this->db->prepare(sql: "SELECT descr_image, descr2_image, descr3_image FROM {$table} WHERE id = :id", bindings: [':id' => $productId])->single() ?: [];
     }
 
     private function setDescr(int $productId, string $html): void

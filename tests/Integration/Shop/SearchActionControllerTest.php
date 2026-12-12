@@ -111,7 +111,7 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
      */
     private function search(mixed $query): array
     {
-        $this->body = \json_encode(['query' => $query]);
+        $this->body = \json_encode(['query' => $query], JSON_THROW_ON_ERROR);
         $osmium = new class ($this->db, $this->shopConfig, $this->body) extends Osmium {
             /** @var array<string, mixed> */
             public ?array $success = null;
@@ -190,7 +190,7 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
     public function test_a_search_shorter_than_two_characters_returns_nothing_without_searching(): void
     {
         foreach (['', 'a', ' a ', '  '] as $short) {
-            $this->assertSame(['success' => true, 'results' => []], $this->search($short)['success'], \json_encode($short));
+            $this->assertSame(['success' => true, 'results' => []], $this->search($short)['success'], \json_encode($short, JSON_THROW_ON_ERROR));
         }
         $this->assertSame(['success' => true, 'results' => []], $this->search(null)['success'], 'no query at all');
     }
@@ -198,7 +198,7 @@ class SearchActionControllerTest extends ShopDatabaseTestCase
     public function test_a_query_that_is_not_text_is_treated_as_no_query(): void
     {
         foreach ([['a', 'list'], ['key' => 'value'], 12345, true] as $odd) {
-            $this->assertSame(['success' => true, 'results' => []], $this->search($odd)['success'], \json_encode($odd));
+            $this->assertSame(['success' => true, 'results' => []], $this->search($odd)['success'], \json_encode($odd, JSON_THROW_ON_ERROR));
         }
     }
 

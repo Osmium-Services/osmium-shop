@@ -53,7 +53,7 @@ class ProductCategoryRenameTest extends DatabaseTestCase
         $id = (int) $this->db->lastInsertId();
 
         if ($withPage) {
-            $pageId = (int) $this->db->prepare(sql: "SELECT COALESCE(MAX(id), 0) + 1 AS n FROM {$prefix}pages")->single()['n'];
+            $pageId = (int) ($this->db->prepare(sql: "SELECT COALESCE(MAX(id), 0) + 1 AS n FROM {$prefix}pages")->single() ?: [])['n'];
             $this->db->prepare(
                 sql: "INSERT INTO {$prefix}pages (id, url, title, description, robots) VALUES (:i, :u, :t, 'Page desc', 'noindex,follow')",
                 bindings: [':i' => $pageId, ':u' => \strtolower($this->tag) . '-' . \strtolower($suffix), ':t' => "{$this->tag} {$suffix}"],
@@ -72,17 +72,17 @@ class ProductCategoryRenameTest extends DatabaseTestCase
      */
     private function row(int $id): array
     {
-        return $this->db->prepare(sql: "SELECT * FROM {$this->db->tablePrefix()}productcategories WHERE id = :id", bindings: [':id' => $id])->single();
+        return $this->db->prepare(sql: "SELECT * FROM {$this->db->tablePrefix()}productcategories WHERE id = :id", bindings: [':id' => $id])->single() ?: [];
     }
 
     private function pageTitle(int $categoryId): string
     {
         $prefix = $this->db->tablePrefix();
 
-        return (string) $this->db->prepare(
+        return (string) ($this->db->prepare(
             sql: "SELECT p.title FROM {$prefix}pages p JOIN {$prefix}productcategories_pages cp ON cp.page_id = p.id WHERE cp.productcategory_id = :c",
             bindings: [':c' => $categoryId],
-        )->single()['title'];
+        )->single() ?: [])['title'];
     }
 
     /**

@@ -49,8 +49,10 @@ class AdminShopImagesTest extends ShopDatabaseTestCase
             @\unlink($this->logFile);
         } elseif (\is_file($this->logFile)) {
             $handle = \fopen($this->logFile, 'r+');
-            \ftruncate($handle, $this->logSize);
-            \fclose($handle);
+            if ($handle !== false) {
+                \ftruncate($handle, \max(0, $this->logSize));
+                \fclose($handle);
+            }
         }
         parent::tearDown();
     }
@@ -80,7 +82,7 @@ class AdminShopImagesTest extends ShopDatabaseTestCase
      */
     private function upload(int $width = 900, int $height = 900, string $format = 'png', int $error = UPLOAD_ERR_OK): array
     {
-        $image = \imagecreatetruecolor($width, $height);
+        $image = \imagecreatetruecolor(\max(1, $width), \max(1, $height));
         $path = "{$this->root}/upload.{$format}";
         $format === 'png' ? \imagepng($image, $path) : \imagegif($image, $path);
 
@@ -123,7 +125,7 @@ class AdminShopImagesTest extends ShopDatabaseTestCase
     {
         $table = $this->db->tablePrefix() . 'products';
 
-        return $this->db->prepare(sql: "SELECT descr_image, descr2_image, descr3_image FROM {$table} WHERE id = :id", bindings: [':id' => $id])->single();
+        return $this->db->prepare(sql: "SELECT descr_image, descr2_image, descr3_image FROM {$table} WHERE id = :id", bindings: [':id' => $id])->single() ?: [];
     }
 
     // ---- upload ----------------------------------------------------------------------

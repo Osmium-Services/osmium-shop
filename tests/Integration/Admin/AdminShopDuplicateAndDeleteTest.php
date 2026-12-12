@@ -11,6 +11,7 @@ use Osmium\Modules\Admin\Models\ProductOptionType;
 use Osmium\Modules\Admin\Models\ProductOptionValue;
 use Osmium\Modules\Admin\Services\AdminPages;
 use Osmium\Modules\Admin\Services\AdminShop;
+use Tests\Helpers\RouteCountingAdminPages;
 use Tests\Helpers\ShopDatabaseTestCase;
 
 require_once 'app/services/osmium-shop/models/AdminShop.php';
@@ -25,7 +26,7 @@ class AdminShopDuplicateAndDeleteTest extends ShopDatabaseTestCase
     private AdminShop $shop;
     private Product $products;
     private Page $pages;
-    private object $pagesService;
+    private RouteCountingAdminPages $pagesService;
     private string $workDir;
     private string $savedCwd;
     private string $tag;
@@ -41,14 +42,7 @@ class AdminShopDuplicateAndDeleteTest extends ShopDatabaseTestCase
 
         $this->products = new Product($this->db, 'products');
         $this->pages = new Page($this->db, 'pages');
-        $this->pagesService = new class ($this->pages) extends AdminPages {
-            public int $routeRegenerations = 0;
-
-            public function regenerateRoutesFile(): void
-            {
-                $this->routeRegenerations++;
-            }
-        };
+        $this->pagesService = new RouteCountingAdminPages($this->pages);
         $pagesService = $this->pagesService;
 
         $this->shop = new class (
@@ -59,7 +53,7 @@ class AdminShopDuplicateAndDeleteTest extends ShopDatabaseTestCase
             false,
             $pagesService,
         ) extends AdminShop {
-            public function __construct(Product $p, Brand $b, ProductOptionType $t, ProductOptionValue $v, bool $slash, private object $fake)
+            public function __construct(Product $p, Brand $b, ProductOptionType $t, ProductOptionValue $v, bool $slash, private AdminPages $fake)
             {
                 parent::__construct($p, $b, $t, $v, $slash);
             }
