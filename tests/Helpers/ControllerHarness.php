@@ -29,7 +29,7 @@ final class ControllerHarness
      *
      * @var list<OsmiumPDO>
      */
-    private static array $keepAlive = [];
+    private static array $keepAlive = []; // @phpstan-ignore property.onlyWritten (holds each connection so it outlives the test)
 
     /**
      * @param array<string, mixed> $input JSON body the controller reads

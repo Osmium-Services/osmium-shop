@@ -194,7 +194,7 @@ class DiscountsControllerTest extends ShopDatabaseTestCase
     private function act(array $input, string $role = 'admin', bool $validToken = true): array
     {
         $data = $this->signInAs($role);
-        $this->auth->input = $input + ['csrf_token' => $validToken ? 'good-token' : 'forged'];
+        $this->auth->input = $input + ['csrf_token' => $validToken ? 'good-token' : 'forged']; // @phpstan-ignore property.notFound (the anonymous subclass declares input)
 
         \set_error_handler(fn (int $no, string $str) => \str_contains($str, 'headers already sent')); // The controller sets a JSON header; the CLI has already printed progress dots
         try {

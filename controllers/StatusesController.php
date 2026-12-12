@@ -137,7 +137,7 @@ class StatusesController extends AdminController
     // =========================================================================
 
     /**
-     * @return array<string, mixed>|null
+     * @return array<string, mixed>
      */
     private function loadStatusForEdit(int $statusId): array
     {

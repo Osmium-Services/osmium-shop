@@ -134,6 +134,7 @@ class ProductPriceCsv
         ];
     }
 
+    /** @return array{result: 'product'|'option'|'skipped'|'error', message?: string} */
     private function processImportRow(array $row, array $cols, int $rowNum, int $userId): array
     {
         $rowType = $cols['type'] !== false && isset($row[$cols['type']]) ? \trim($row[$cols['type']]) : 'Product';

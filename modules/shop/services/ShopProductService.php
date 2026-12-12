@@ -15,7 +15,7 @@ use Osmium\Core\Library\OsmiumPDO;
 class ShopProductService
 {
     public function __construct(
-        private OsmiumPDO $dataSource,
+        private OsmiumPDO $dataSource, // @phpstan-ignore property.onlyWritten (part of the constructor contract; callers pass it)
         private float $taxRatePercent = 20.0,
     ) {}
 

@@ -185,6 +185,8 @@ class ProductPriceHistoryController extends AdminController
         }
 
         $this->admin->jsonError('No records found for this batch');
+
+        return ''; // Never reached: jsonError ends the request
     }
 
     private function actionGetItems(array $input): void

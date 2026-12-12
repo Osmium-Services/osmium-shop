@@ -36,7 +36,6 @@ class ShopReportsMcpTest extends DatabaseTestCase
     {
         $result = ShopReportsMcp::productsAttention(['dataSource' => $this->db]);
 
-        $this->assertIsArray($result);
         $this->assertNotEmpty($result);
     }
 }

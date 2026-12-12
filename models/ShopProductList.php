@@ -28,7 +28,7 @@ class ShopProductList
         $noDatabase = !($db instanceof OsmiumPDO);
         if ($noDatabase) return null;
 
-        $imagesUrl = (string) (($payload['osmium'] ?? null)?->config?->site?->imagesPath ?? '/assets/images');
+        $imagesUrl = (string) (($payload['osmium'] ?? null)?->config?->site->imagesPath ?? '/assets/images');
         $root = \rtrim((string) ($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '/var/www/html', '/');
         $products = new Product($db, 'products');
         $categories = ShopProductFiles::categoryMap($products->listCategoriesForFiles());

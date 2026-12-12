@@ -521,7 +521,6 @@ class ShopProductTest extends TestCase
 
         $result = $product->count();
 
-        $this->assertIsInt($result);
         $this->assertEquals(42, $result);
     }
 

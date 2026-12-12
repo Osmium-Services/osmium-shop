@@ -40,7 +40,7 @@ class AdminShopImagesPureTest extends TestCase
 
         $this->callMethod('validateUploadError', [$file]);
 
-        $this->assertTrue(true); // No exception means pass
+        $this->expectNotToPerformAssertions(); // No exception means pass
     }
 
     public function test_validate_upload_error_throws_for_upload_err_ini_size(): void
@@ -87,7 +87,7 @@ class AdminShopImagesPureTest extends TestCase
 
         $this->callMethod('validateFileSize', [$file]);
 
-        $this->assertTrue(true); // No exception means pass
+        $this->expectNotToPerformAssertions(); // No exception means pass
     }
 
     public function test_validate_file_size_throws_when_size_exceeds_max_upload_size(): void

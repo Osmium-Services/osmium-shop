@@ -60,7 +60,6 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
     private AdminAuth $auth;
     private array $savedServer;
     private string $runTag;
-    private int $userId = 1;
 
     protected function setUp(): void
     {
@@ -72,7 +71,6 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
         $this->savedServer = $_SERVER;
         $_SERVER['REQUEST_METHOD'] = 'POST';
         $this->runTag = 'zq' . \strtolower(\substr(\uniqid(), -6));
-        $this->userId = 1;
 
         $all = (new FileSystem())->readJSONFile('app/core/admin/config/models/models.json.php');
         $models = (object) \array_intersect_key((array) $all, \array_flip(['changelog', 'page', 'user']));
@@ -137,7 +135,6 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
 
     private function signInAs(string $role, int $userId = 1): array
     {
-        $this->userId = $userId;
         $_SESSION['admin_user_id'] = $userId;
         $_SESSION['admin_user_role'] = $role;
         $_SESSION['admin_user_username'] = "{$role}-tester";

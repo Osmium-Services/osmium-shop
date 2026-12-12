@@ -191,6 +191,8 @@ class ImageProcessor
 
     /**
      * Regenerate thumb and medium sizes from existing large image
+     *
+     * @return array{success: bool, error?: string, files?: array, source?: string}
      */
     public function regenerateFromLarge(
         string $brandPath,

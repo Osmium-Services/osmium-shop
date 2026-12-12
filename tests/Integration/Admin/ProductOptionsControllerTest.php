@@ -147,7 +147,7 @@ class ProductOptionsControllerTest extends ShopDatabaseTestCase
             \restore_error_handler();
         }
 
-        return $this->admin->response;
+        return $this->admin->response ?? ['ok' => false, 'error' => 'The controller sent no response'];
     }
 
     private function types(): array

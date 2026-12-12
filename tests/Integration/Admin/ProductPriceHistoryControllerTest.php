@@ -30,7 +30,7 @@ require_once 'app/services/osmium-shop/controllers/ProductPriceHistoryController
 class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
 {
     /** @var object[] Every connection stays referenced: freeing an earlier test's would roll back a later test's transaction */
-    private static array $keepAlive = [];
+    private static array $keepAlive = []; // @phpstan-ignore property.onlyWritten (holds each connection so it outlives the test)
 
     private OsmiumAdminModel $model;
     private object $admin;
@@ -141,7 +141,7 @@ class ProductPriceHistoryControllerTest extends ShopDatabaseTestCase
             \restore_error_handler();
         }
 
-        return $this->admin->response;
+        return $this->admin->response ?? ['ok' => false, 'error' => 'The controller sent no response'];
     }
 
     private function page(array $stashed = []): array
