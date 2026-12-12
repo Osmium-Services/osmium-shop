@@ -64,7 +64,6 @@ class ShopProductOptionTest extends TestCase
 
         $result = $option->getAllOptionsForProduct(productID: 100);
 
-        $this->assertIsArray($result);
         $this->assertEmpty($result);
     }
 

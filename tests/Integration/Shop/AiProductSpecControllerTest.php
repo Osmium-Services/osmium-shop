@@ -26,7 +26,7 @@ require_once 'app/core/library/Autoload.php';
 class AiProductSpecControllerTest extends ShopDatabaseTestCase
 {
     /** @var object[] Every connection stays referenced: freeing an earlier test's would roll back a later test's transaction */
-    private static array $keepAlive = [];
+    private static array $keepAlive = []; // @phpstan-ignore property.onlyWritten (holds each connection so it outlives the test)
 
     private string $tag;
     private int $brandId;
@@ -202,7 +202,7 @@ class AiProductSpecControllerTest extends ShopDatabaseTestCase
 
         unset($_SERVER['HTTPS']);
         $_SERVER['SERVER_PORT'] = '443';
-        $this->assertSame("https://shop.test/{$product['slug']}/", \json_decode($this->request($product['slug'], 'json')['output'], true)['url']);
+        $this->assertSame("https://shop.test/{$product['slug']}/", \json_decode($this->request($product['slug'], 'json')['output'], true)['url']); // @phpstan-ignore method.alreadyNarrowedType (the request is made again after the server settings change)
     }
 
     public function test_the_description_is_turned_into_plain_paragraphs(): void

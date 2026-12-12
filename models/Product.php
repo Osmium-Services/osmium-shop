@@ -215,7 +215,6 @@ class Product extends AdminModel
         return $row['model_name'] ?? "Product #{$id}";
     }
 
-    /** @return array<string, mixed>|null */
     public function getAlternatives(int $id): string
     {
         $row = $this->fetchOne('product-get-alternatives.sql', [':id' => $id]);

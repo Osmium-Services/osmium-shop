@@ -164,7 +164,7 @@ class ProductImagesControllerTest extends ShopDatabaseTestCase
             \restore_error_handler();
         }
 
-        return $this->admin->response;
+        return $this->admin->response ?? ['ok' => false, 'error' => 'The controller sent no response'];
     }
 
     private function shop(string $relative = ''): string
@@ -224,7 +224,7 @@ class ProductImagesControllerTest extends ShopDatabaseTestCase
             } catch (ResponseSentException) {
             }
 
-            $this->assertSame('Invalid request token. Please refresh the page and try again.', $this->admin->response['error'], $action);
+            $this->assertSame('Invalid request token. Please refresh the page and try again.', $this->admin->response['error'], $action); // @phpstan-ignore offsetAccess.notFound (the controller sets the response; PHPStan still sees the null reset above)
         }
     }
 

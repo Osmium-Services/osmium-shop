@@ -164,7 +164,7 @@ class BrandsController extends AdminController
     }
 
     /**
-     * @return array<string, mixed>|null
+     * @return array<string, mixed>
      */
     private function loadBrandForEdit(int $brandId): array
     {
@@ -353,6 +353,8 @@ class BrandsController extends AdminController
 
         $_SESSION['brand_saved'] = true;
         $this->redirect("shop/brands/edit/?id={$brandId}");
+
+        return null; // Never reached due to redirect
     }
 
     /** The brand's own save, with its page following a rename; the page goes back if the save then fails. */

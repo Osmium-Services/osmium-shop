@@ -95,7 +95,7 @@ class ProductsControllerWithoutRoutesFile extends ProductsController
 class ProductsControllerFormsTest extends ShopDatabaseTestCase
 {
     /** @var object[] Every connection stays referenced: freeing an earlier test's would roll back a later test's transaction */
-    private static array $keepAlive = [];
+    private static array $keepAlive = []; // @phpstan-ignore property.onlyWritten (holds each connection so it outlives the test)
 
     private OsmiumAdminModel $model;
     private object $admin;
@@ -174,7 +174,7 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
                 ShopAdminServices::override($this, 'options', new AdminShopOptions($model->productOptionType, $model->productOptionValue));
                 $test = $this;
                 ShopAdminServices::override($this, 'images', new class ($model->product, $test) extends AdminShopImages {
-                    public function __construct(\Osmium\Modules\Admin\Models\Product $product, private object $test) {}
+                    public function __construct(\Osmium\Modules\Admin\Models\Product $product, private object $test) {} // @phpstan-ignore constructor.unusedParameter (skips the parent constructor on purpose)
 
                     public function renameProductImages(string $brandName, string $oldModelName, string $newModelName): array
                     {
@@ -355,6 +355,7 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
         )->resultset(), 'description');
     }
 
+    /** @return array<int, array<string, mixed>> */
     private function priceHistory(int $productId): array
     {
         return $this->db->prepare(
@@ -711,8 +712,8 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
         $this->screen('edit', $this->editForm($id, ['price_exc_tax' => '12.5']));
         $history = $this->priceHistory($id);
         $this->assertCount(1, $history);
-        $this->assertEqualsWithDelta(10.0, (float) $history[0]['price_exc_tax_old'], 0.001);
-        $this->assertEqualsWithDelta(12.5, (float) $history[0]['price_exc_tax_new'], 0.001);
+        $this->assertEqualsWithDelta(10.0, (float) $history[0]['price_exc_tax_old'], 0.001); // @phpstan-ignore offsetAccess.notFound (PHPStan keeps the empty result asserted above)
+        $this->assertEqualsWithDelta(12.5, (float) $history[0]['price_exc_tax_new'], 0.001); // @phpstan-ignore offsetAccess.notFound (PHPStan keeps the empty result asserted above)
     }
 
     public function test_saving_a_product_with_no_rrp_does_not_log_a_price_change_each_time(): void

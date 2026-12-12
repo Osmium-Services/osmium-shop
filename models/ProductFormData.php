@@ -108,8 +108,11 @@ class ProductFormData
     {
         $productPagesRaw = $this->admin->model->product->getPages($productId);
 
+        /** @var array<string, array<string, mixed>> $pages PAGES is generated per site; typed loosely so no site's copy narrows it */
+        $pages = PAGES;
+        /** @var array<int|string, array<string, mixed>> $pagesById */
         $pagesById = [];
-        foreach (PAGES as $slug => $page) {
+        foreach ($pages as $slug => $page) {
             $pageHasId = isset($page['id']);
             if ($pageHasId) $pagesById[$page['id']] = \array_merge($page, ['slug' => $slug]);
         }

@@ -26,7 +26,7 @@ require_once 'app/services/osmium-shop/tests/Helpers/OsmiumShopStandIn.php';
 class CategoryPageControllerTest extends ShopDatabaseTestCase
 {
     /** @var object[] Every connection stays referenced: freeing an earlier test's would roll back a later test's transaction */
-    private static array $keepAlive = [];
+    private static array $keepAlive = []; // @phpstan-ignore property.onlyWritten (holds each connection so it outlives the test)
 
     private string $tag;
     private int $brandId;

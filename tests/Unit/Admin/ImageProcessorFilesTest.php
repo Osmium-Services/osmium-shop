@@ -75,6 +75,7 @@ class ImageProcessorFilesTest extends TestCase
             'png' => \imagepng($image, $path),
             'gif' => \imagegif($image, $path),
             'webp' => \imagewebp($image, $path, 100),
+            default => throw new \InvalidArgumentException("Unsupported picture format {$format}"),
         };
 
         return $path;
@@ -350,7 +351,7 @@ class ImageProcessorFilesTest extends TestCase
 
         $result = $this->processor->regenerateFromLarge('a', 'b');
 
-        $this->assertFalse($result['success']);
+        $this->assertFalse($result['success']); // @phpstan-ignore method.impossibleType (PHPStan keeps the first call's result for the repeat call)
         $this->assertSame('Failed to load image: ' . $this->shopPath('a/b/large/a-b.jpg'), $result['error']);
     }
 }

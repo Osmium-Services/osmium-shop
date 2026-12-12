@@ -31,7 +31,7 @@ require_once 'app/services/osmium-shop/models/AdminShopOptions.php';
 class ProductPageControllerTest extends ShopDatabaseTestCase
 {
     /** @var object[] Every connection stays referenced: freeing an earlier test's would roll back a later test's transaction */
-    private static array $keepAlive = [];
+    private static array $keepAlive = []; // @phpstan-ignore property.onlyWritten (holds each connection so it outlives the test)
 
     private int $brandId;
     private string $tag;
@@ -488,7 +488,7 @@ class ProductPageControllerTest extends ShopDatabaseTestCase
         $this->page($this->product());
         $this->page($this->product());
 
-        $this->assertTrue(true);
+        $this->expectNotToPerformAssertions(); // Reaching here without an error is the test
     }
 }
 }

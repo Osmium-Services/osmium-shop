@@ -118,7 +118,7 @@ class PaymentProviders
         $providers = [];
         foreach ($descriptors as $descriptor) {
             $id = (string)($descriptor['id'] ?? '');
-            $usable = $id !== '' && $id !== self::NONE && !\array_key_exists($id, self::IMPLEMENTED);
+            $usable = $id !== '' && $id !== self::NONE && !\array_key_exists($id, self::IMPLEMENTED); // @phpstan-ignore function.impossibleType (IMPLEMENTED is empty in this build; kept for providers declared there)
             if (!$usable) {
                 \error_log("Ignoring payment provider descriptor with unusable id '{$id}'");
                 continue;
@@ -302,6 +302,6 @@ class PaymentProviders
      */
     public static function label(string $provider, array $external = []): string
     {
-        return self::all($external)[$provider] ?? self::PLANNED[$provider] ?? \ucfirst($provider);
+        return self::all($external)[$provider] ?? self::PLANNED[$provider] ?? \ucfirst($provider); // @phpstan-ignore nullCoalesce.offset (PLANNED is empty in this build)
     }
 }

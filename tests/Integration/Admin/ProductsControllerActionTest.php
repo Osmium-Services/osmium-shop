@@ -137,7 +137,7 @@ class ProductsControllerActionTest extends ShopDatabaseTestCase
     /** @return array{ok: bool, body?: array, error?: string} */
     private function call(array $input): array
     {
-        $this->auth->input = $input + ['csrf_token' => 'good-token'];
+        $this->auth->input = $input + ['csrf_token' => 'good-token']; // @phpstan-ignore property.notFound (the anonymous subclass declares input)
         $data = [];
         $osmium = new class ($this->db) extends Osmium {
             public function __construct(OsmiumPDO $db)

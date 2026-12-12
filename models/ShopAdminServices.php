@@ -45,6 +45,7 @@ final class ShopAdminServices
         self::$built[$admin] = $services;
     }
 
+    /** @param callable(): object $build */
     private static function get(OsmiumAdmin $admin, string $name, callable $build): object
     {
         self::$built ??= new WeakMap();

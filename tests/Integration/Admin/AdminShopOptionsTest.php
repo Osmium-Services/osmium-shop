@@ -49,7 +49,7 @@ class AdminShopOptionsTest extends ShopDatabaseTestCase
         return $this->createTestProduct(['brand_id' => $this->brandId, 'model_name' => $model ?: "Model {$this->runTag} " . \uniqid()]);
     }
 
-    /** @return array<int, array> the product's option types, by label */
+    /** @return array<string, array> the product's option types, by label */
     private function typesByLabel(int $productId): array
     {
         $byLabel = [];

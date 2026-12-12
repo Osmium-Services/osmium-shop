@@ -98,7 +98,9 @@ final class AdminShopOptionsPureTest extends TestCase
     {
         $def = ['col' => 'linked_product_id', 'type' => 'int', 'bind' => ':linkId'];
         $input = ['linkedProductId' => null];
+        /** @var list<string> $updates Filled by reference through callMethod */
         $updates = [];
+        /** @var array<string, mixed> $bindings Filled by reference through callMethod */
         $bindings = [];
         $this->callMethod(
             method: 'processNullableField',
@@ -113,7 +115,9 @@ final class AdminShopOptionsPureTest extends TestCase
     {
         $def = ['col' => 'type_slug', 'type' => 'string', 'bind' => ':slug'];
         $input = ['typeSlug' => '   '];
+        /** @var list<string> $updates Filled by reference through callMethod */
         $updates = [];
+        /** @var array<string, mixed> $bindings Filled by reference through callMethod */
         $bindings = [];
         $this->callMethod(
             method: 'processNullableField',
@@ -128,7 +132,9 @@ final class AdminShopOptionsPureTest extends TestCase
     {
         $def = ['col' => 'linked_product_id', 'type' => 'int', 'bind' => ':linkId'];
         $input = ['linkedProductId' => '42'];
+        /** @var list<string> $updates Filled by reference through callMethod */
         $updates = [];
+        /** @var array<string, mixed> $bindings Filled by reference through callMethod */
         $bindings = [];
         $this->callMethod(
             method: 'processNullableField',
@@ -143,7 +149,9 @@ final class AdminShopOptionsPureTest extends TestCase
     {
         $def = ['col' => 'linked_product_id', 'type' => 'int', 'bind' => ':linkId'];
         $input = [];
+        /** @var list<string> $updates Filled by reference through callMethod */
         $updates = [];
+        /** @var array<string, mixed> $bindings Filled by reference through callMethod */
         $bindings = [];
         $this->callMethod(
             method: 'processNullableField',

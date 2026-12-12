@@ -641,8 +641,8 @@ class ProductsController extends AdminController
         $this->data['admin']['productId'] = $productId;
         $this->data['admin']['editConfig'] = [
             'productId' => $productId,
-            'brandPath' => $product->brandPath ?? '',
-            'modelPath' => $product->modelPath ?? '',
+            'brandPath' => $product->brandPath,
+            'modelPath' => $product->modelPath,
             'taxRate' => $this->data['shop']['taxRate'],
             'parentPageId' => $this->data['admin']['productPage']['parent_page_id'] ?? '',
         ]; // Read by the product-edit-*.js scripts as window.productEditConfig

@@ -662,7 +662,7 @@ class ProductMcp
             $loader = new ServiceLoader(new ServiceModel($call['dataSource']));
             $shopFolder = $loader->moduleFolder('shop') ?? \dirname(__DIR__, 3) . '/modules/shop'; // The service that supplies the shop module
             require_once $shopFolder . '/core/OsmiumShopClass.php'; // The admin has it loaded already; /mcp does not
-            $shop = new \Osmium\Modules\Shop\Core\OsmiumShop($call['osmium']);
+            $shop = new \Osmium\Modules\Shop\Core\OsmiumShop($call['osmium']); // @phpstan-ignore new.noConstructor (a test stand-in with no constructor is also scanned; the real class takes the Osmium)
             (new ServiceHooks($loader))->dispatch(
                 event: 'product.saved',
                 payload: ['productId' => $productId, 'osmium' => $call['osmium'], 'shop' => $shop],

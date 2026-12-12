@@ -162,7 +162,7 @@ class BasketsControllerTest extends DatabaseTestCase
             \restore_error_handler();
         }
 
-        return $this->admin->response;
+        return $this->admin->response ?? ['ok' => false, 'error' => 'The controller sent no response'];
     }
 
     public function test_baskets_are_split_into_active_abandoned_and_converted_by_age_and_status(): void

@@ -105,7 +105,7 @@ class OsmiumShop
 
     private function setBrand()
     {
-        $this->brand = $this->model->brand->byPageID($this->osmiumPageID);
+        $this->brand = $this->model->brand->byPageID($this->osmiumPageID); // @phpstan-ignore property.notFound (models are loaded from models.json.php at runtime)
 
         return $this;
     }

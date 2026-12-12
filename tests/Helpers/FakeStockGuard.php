@@ -20,17 +20,17 @@ final class FakeStockGuard
         self::$throw = null;
     }
 
-    public static function basketLine(array $payload): ?array
+    public static function basketLine(array $payload): null
     {
         return self::answer(hook: 'basket.line.check', payload: $payload);
     }
 
-    public static function order(array $payload): ?array
+    public static function order(array $payload): null
     {
         return self::answer(hook: 'order.check', payload: $payload);
     }
 
-    private static function answer(string $hook, array $payload): ?array
+    private static function answer(string $hook, array $payload): null
     {
         self::$calls[] = ['hook' => $hook, 'payload' => $payload];
         if (self::$throw !== null) throw self::$throw;

@@ -27,7 +27,7 @@ require_once 'app/core/library/Autoload.php';
 class SearchActionControllerTest extends ShopDatabaseTestCase
 {
     /** @var object[] Every connection stays referenced: freeing an earlier test's would roll back a later test's transaction */
-    private static array $keepAlive = [];
+    private static array $keepAlive = []; // @phpstan-ignore property.onlyWritten (holds each connection so it outlives the test)
 
     private string $tag;
     private string $word;
