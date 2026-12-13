@@ -22,9 +22,9 @@ require_once __DIR__ . '/ProductImageFiles.php';
 
 /**
  * Core's product tools for the /mcp endpoint: find products by name, list the categories and statuses, rename a category, set a product's
- * availability status, set or clear a restocking product's expected restock date, and add a product to a category or take it out.
- * Nothing else about a product can be changed here: price and descriptions stay in the admin. The one exception is askTools(),
- * which is offered only to Ask Osmium (the signed-in admin's own assistant, every change waiting for their Apply), never over /mcp.
+ * availability status, set or clear a restocking product's expected restock date, set a product's price, and add a product to a category or take it out.
+ * Descriptions stay in the admin. The price has its own query too (setPrice): it changes only price_exc_tax and records the old one in
+ * the price history.
  * The restock date and the status each have their own query that touches only those columns, never the admin
  * form's save of every field.
  */
@@ -139,6 +139,22 @@ class ProductMcp
                 'handler' => self::class . '::setRestockDate',
             ],
             [
+                'name' => 'product_price_set',
+                'description' => 'Change the price of one live product. The price is stored and given WITHOUT VAT (price_exc_tax). If you are given a price including VAT, work out the price without VAT from the shop\'s tax rate (shop_config_summary), or ask which is meant when it is unclear. Give the product id and its exact expected_name (from products_find). Only the price changes: the RRP and everything else stay as they are. The old price is recorded in the price history, where it can be undone.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'id' => ['type' => 'integer', 'description' => 'The product id from products_find'],
+                        'expected_name' => ['type' => 'string', 'description' => "The product's name exactly as products_find lists it. The call is refused if it does not match the id"],
+                        'price_exc_tax' => ['type' => 'number', 'description' => 'The new price in pounds, excluding VAT, above zero and no more than ' . self::MAX_PRICE],
+                    ],
+                    'required' => ['id', 'expected_name', 'price_exc_tax'],
+                ],
+                'write' => true,
+                'destructive' => true,
+                'handler' => self::class . '::setPrice',
+            ],
+            [
                 'name' => 'product_category_add',
                 'description' => 'Add a live product to a live category, for example to fix a product in no category. Give the exact category label as listed by product_categories_list. Refused if it is already in that category. To take a product out of a category use product_category_remove.',
                 'inputSchema' => [
@@ -229,34 +245,6 @@ class ProductMcp
     }
 
     /**
-     * The tools Ask Osmium alone may use (the `ask.tools` hook; never `mcp.tools`, so an outside assistant cannot change a price).
-     *
-     * @param array<string, mixed> $payload
-     * @return array<int, array<string, mixed>> tool descriptors
-     */
-    public static function askTools(array $payload): array
-    {
-        return [
-            [
-                'name' => 'product_price_set',
-                'description' => 'Change the price of one live product. The price is stored and given WITHOUT VAT (price_exc_tax). If the admin gives a price including VAT, work out the price without VAT from the shop\'s tax rate (site_config_summary or shop_config_summary), or ask them which they mean when it is unclear. Give the product id and its exact expected_name (from products_find). Only the price changes: the RRP and everything else stay as they are. The old price is recorded in the price history, where the admin can undo it.',
-                'inputSchema' => [
-                    'type' => 'object',
-                    'properties' => [
-                        'id' => ['type' => 'integer', 'description' => 'The product id from products_find'],
-                        'expected_name' => ['type' => 'string', 'description' => "The product's name exactly as products_find lists it. The call is refused if it does not match the id"],
-                        'price_exc_tax' => ['type' => 'number', 'description' => 'The new price in pounds, excluding VAT, above zero and no more than ' . self::MAX_PRICE],
-                    ],
-                    'required' => ['id', 'expected_name', 'price_exc_tax'],
-                ],
-                'write' => true,
-                'destructive' => true,
-                'handler' => self::class . '::setPrice',
-            ],
-        ];
-    }
-
-    /**
      * @param array<string, mixed> $call
      * @return array<string, mixed>
      */
@@ -268,7 +256,7 @@ class ProductMcp
         $product = self::requireProduct($products->getForAssistant($id), $expectedName, $id);
 
         $userId = (int) ($call['userId'] ?? 0);
-        if ($userId < 1) throw new McpToolException('A price change needs a signed-in admin, so it can only be made through Ask Osmium.');
+        if ($userId < 1) throw new McpToolException('A price change needs a signed-in admin, so it can only be made through an approved connection.');
 
         $given = $arguments['price_exc_tax'] ?? null;
         $error = self::priceError($given);
