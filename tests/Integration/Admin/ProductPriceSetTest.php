@@ -118,15 +118,12 @@ class ProductPriceSetTest extends ShopDatabaseTestCase
         $this->assertEqualsWithDelta(100.0, (float) $this->row($id)['price_exc_tax'], 0.001);
     }
 
-    public function test_the_tool_is_ask_only_and_a_destructive_write(): void
+    public function test_the_tool_is_a_destructive_write(): void
     {
-        $names = \array_column(ProductMcp::tools([]), 'name');
-        $ask = ProductMcp::askTools([]);
+        $tool = \array_values(\array_filter(ProductMcp::tools([]), fn($t) => $t['name'] === 'product_price_set'))[0];
 
-        $this->assertNotContains('product_price_set', $names);
-        $this->assertSame('product_price_set', $ask[0]['name']);
-        $this->assertTrue($ask[0]['write']);
-        $this->assertTrue($ask[0]['destructive']);
+        $this->assertTrue($tool['write']);
+        $this->assertTrue($tool['destructive']);
     }
 }
 

@@ -1,7 +1,7 @@
 {
   "id": "osmium-shop",
   "name": "Osmium Shop",
-  "version": "0.59.1",
+  "version": "0.60.0",
   "description": "The shop: catalogue, baskets, checkout, orders, discounts and the admin screens that run them",
   "category": "shop",
   "author": {
@@ -48,9 +48,6 @@
       "Osmium\\Modules\\Admin\\Services\\DiscountMcp::tools",
       "Osmium\\Modules\\Admin\\Services\\ProductMcp::tools",
       "Osmium\\Modules\\Admin\\Services\\ShopReportsMcp::tools"
-    ],
-    "ask.tools": [
-      "Osmium\\Modules\\Admin\\Services\\ProductMcp::askTools"
     ],
     "service.installed": [
       "Osmium\\Modules\\Admin\\Services\\ShopPages::onEnabled"
