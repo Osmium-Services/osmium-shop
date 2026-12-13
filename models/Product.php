@@ -290,6 +290,12 @@ class Product extends AdminModel
         ]);
     }
 
+    /** Only the price: the RRP, weight and every other field stay as they are. */
+    public function setPriceOnly(int $id, float $price): void
+    {
+        $this->run('product-set-price.sql', [':id' => $id, ':price' => $price]);
+    }
+
     public function updatePrice(int $id, mixed $price, mixed $rrp, mixed $weight): void
     {
         $this->run('product-update-price.sql', [':id' => $id, ':price' => $price, ':rrp' => $rrp, ':weight' => $weight]);

@@ -13,6 +13,7 @@ use Osmium\Modules\Admin\Models\Page;
 use Osmium\Modules\Admin\Models\Product;
 use Osmium\Modules\Admin\Models\ProductCategory;
 use Osmium\Modules\Admin\Models\ProductCategoryAssignment;
+use Osmium\Modules\Admin\Models\ProductPriceHistory;
 use Osmium\Modules\Admin\Models\Status;
 
 // Loaded by path, so they are present however the /mcp request was booted.
@@ -22,7 +23,8 @@ require_once __DIR__ . '/ProductImageFiles.php';
 /**
  * Core's product tools for the /mcp endpoint: find products by name, list the categories and statuses, rename a category, set a product's
  * availability status, set or clear a restocking product's expected restock date, and add a product to a category or take it out.
- * Nothing else about a product can be changed here: price and descriptions stay in the admin.
+ * Nothing else about a product can be changed here: price and descriptions stay in the admin. The one exception is askTools(),
+ * which is offered only to Ask Osmium (the signed-in admin's own assistant, every change waiting for their Apply), never over /mcp.
  * The restock date and the status each have their own query that touches only those columns, never the admin
  * form's save of every field.
  */
@@ -30,6 +32,7 @@ class ProductMcp
 {
     private const RECORD_TYPE = 'product';
     private const MAX_DAYS_AHEAD = 730;
+    private const MAX_PRICE = 100000;
     private const MAX_LABEL_LENGTH = 50;
     private const FIND_LIMIT = 25;
     private const MIN_SEARCH_LENGTH = 2;
@@ -223,6 +226,95 @@ class ProductMcp
             'was' => $product['restock_at'],
             'services_notified' => $synced,
         ];
+    }
+
+    /**
+     * The tools Ask Osmium alone may use (the `ask.tools` hook; never `mcp.tools`, so an outside assistant cannot change a price).
+     *
+     * @param array<string, mixed> $payload
+     * @return array<int, array<string, mixed>> tool descriptors
+     */
+    public static function askTools(array $payload): array
+    {
+        return [
+            [
+                'name' => 'product_price_set',
+                'description' => 'Change the price of one live product. The price is stored and given WITHOUT VAT (price_exc_tax). If the admin gives a price including VAT, work out the price without VAT from the shop\'s tax rate (site_config_summary or shop_config_summary), or ask them which they mean when it is unclear. Give the product id and its exact expected_name (from products_find). Only the price changes: the RRP and everything else stay as they are. The old price is recorded in the price history, where the admin can undo it.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'id' => ['type' => 'integer', 'description' => 'The product id from products_find'],
+                        'expected_name' => ['type' => 'string', 'description' => "The product's name exactly as products_find lists it. The call is refused if it does not match the id"],
+                        'price_exc_tax' => ['type' => 'number', 'description' => 'The new price in pounds, excluding VAT, above zero and no more than ' . self::MAX_PRICE],
+                    ],
+                    'required' => ['id', 'expected_name', 'price_exc_tax'],
+                ],
+                'write' => true,
+                'destructive' => true,
+                'handler' => self::class . '::setPrice',
+            ],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $call
+     * @return array<string, mixed>
+     */
+    public static function setPrice(array $call): array
+    {
+        $arguments = $call['arguments'] ?? [];
+        [$id, $expectedName] = self::idAndName($arguments);
+        $products = new Product($call['dataSource'], 'products');
+        $product = self::requireProduct($products->getForAssistant($id), $expectedName, $id);
+
+        $userId = (int) ($call['userId'] ?? 0);
+        if ($userId < 1) throw new McpToolException('A price change needs a signed-in admin, so it can only be made through Ask Osmium.');
+
+        $given = $arguments['price_exc_tax'] ?? null;
+        $error = self::priceError($given);
+        if ($error !== null) throw new McpToolException($error);
+
+        $new = \round((float) $given, 2);
+        $prices = $products->getPrices($id) ?? ['price_exc_tax' => 0, 'rrp_exc_tax' => 0];
+        $old = (float) $prices['price_exc_tax'];
+        $unchanged = \abs($old - $new) < 0.001;
+        if ($unchanged) throw new McpToolException('The price is already ' . \number_format($old, 2, '.', '') . ' excluding VAT. Nothing was changed.');
+
+        $products->setPriceOnly($id, $new);
+        $rrp = (float) $prices['rrp_exc_tax'];
+        (new ProductPriceHistory($call['dataSource'], 'product_price_history'))->insertManual(
+            productId: $id,
+            oldPrice: $old,
+            newPrice: $new,
+            oldRrp: $rrp,
+            newRrp: $rrp,
+            userId: $userId,
+        );
+
+        $name = self::name($product);
+        self::changelog($call)->log(description: "Updated product: {$name}", recordType: self::RECORD_TYPE, recordId: $id);
+        $synced = static::notifyServices($call, $id);
+
+        return [
+            'updated' => true,
+            'id' => $id,
+            'name' => $name,
+            'price_exc_tax' => $new,
+            'was' => $old,
+            'undo' => 'Set the price back with product_price_set, or use Undo in the product\'s price history in the admin',
+            'services_notified' => $synced,
+        ];
+    }
+
+    public static function priceError(mixed $given): ?string
+    {
+        $isNumber = \is_int($given) || \is_float($given);
+        if (!$isNumber) return 'Give price_exc_tax as a number of pounds, excluding VAT.';
+
+        $inRange = $given > 0 && $given <= self::MAX_PRICE;
+        if (!$inRange) return 'The price must be above zero and no more than ' . self::MAX_PRICE . ' pounds.';
+
+        return null;
     }
 
     /**
