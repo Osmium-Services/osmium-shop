@@ -7,6 +7,9 @@ namespace Osmium\Modules\Admin\Services;
 use Osmium\Core\Library\Strings;
 use Osmium\Core\Models\Model;
 use Osmium\Modules\Admin\Models\ProductCategory;
+use Osmium\Modules\Shop\Models\ShopHtml;
+
+require_once __DIR__ . '/ShopHtml.php';
 
 /**
  * AdminShopCategories - Product category management with locking and backup functionality
@@ -181,7 +184,7 @@ class AdminShopCategories
         $label = \trim($input['label'] ?? '');
         $title = \trim($input['title'] ?? '');
         $subtitle = \trim($input['subtitle'] ?? '');
-        $description = \trim($input['description'] ?? '');
+        $description = ShopHtml::category((string)($input['description'] ?? ''));
         $parentId = $input['parent_id'] ?? null;
         $image = \trim($input['image'] ?? '');
         $socialImage = \trim($input['social_image'] ?? '');
@@ -243,7 +246,7 @@ class AdminShopCategories
         $label = \trim($input['label'] ?? '');
         $title = \trim($input['title'] ?? '');
         $subtitle = \trim($input['subtitle'] ?? '');
-        $description = \trim($input['description'] ?? '');
+        $description = ShopHtml::category((string)($input['description'] ?? ''));
         $parentId = $input['parent_id'] ?? null;
         $image = \trim($input['image'] ?? '');
         $socialImage = \trim($input['social_image'] ?? '');
