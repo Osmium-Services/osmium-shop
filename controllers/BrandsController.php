@@ -9,8 +9,10 @@ use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Core\Library\ImageUpload;
 use Osmium\Core\Library\Strings;
 use Osmium\Modules\Admin\Services\ShopBrandPages;
+use Osmium\Modules\Shop\Models\ShopHtml;
 
 require_once \Osmium\Core\Library\AdminPaths::path('core/AdminController.php');
+require_once __DIR__ . '/../models/ShopHtml.php';
 
 /**
  * Brands controller - handles all brand-related routes.
@@ -275,7 +277,7 @@ class BrandsController extends AdminController
         $isWebLink = $this->isWebLink($infoExternal);
         if (!$isWebLink) return 'The external info link must be a web address starting with http:// or https://';
 
-        $description = $this->descriptionOrNull($input->string(key: 'description'));
+        $description = $this->descriptionOrNull(ShopHtml::brand($input->string(key: 'description')));
         $isDescriptionTooLong = \strlen((string) $description) > self::DESCRIPTION_MAX_BYTES;
         if ($isDescriptionTooLong) return 'The description is too long';
 

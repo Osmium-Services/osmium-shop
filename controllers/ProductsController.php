@@ -22,6 +22,7 @@ use Osmium\Core\Library\TechspecParser;
 use Osmium\Core\Library\ServiceLoader;
 use Osmium\Core\Library\ServiceHooks;
 use Osmium\Core\Models\ServiceModel;
+use Osmium\Modules\Shop\Models\ShopHtml;
 use Osmium\Modules\Shop\Services\ShopProductFaq;
 use Osmium\Modules\Shop\Services\ShopProductService;
 
@@ -31,6 +32,7 @@ require_once __DIR__ . '/../models/ProductFormData.php';
 require_once __DIR__ . '/../models/ProductListView.php';
 require_once __DIR__ . '/../models/ProductPriceCsv.php';
 require_once __DIR__ . '/../modules/shop/services/ShopProductFaq.php';
+require_once __DIR__ . '/../models/ShopHtml.php';
 require_once __DIR__ . '/../modules/shop/services/ShopProductService.php';
 
 /**
@@ -552,7 +554,7 @@ class ProductsController extends AdminController
 
     private function updateProductRecord(int $productId): void
     {
-        $techspec = Input::post()->string(key: 'techspec');
+        $techspec = ShopHtml::product(Input::post()->string(key: 'techspec'));
         $this->admin->model->product->update([
             'id' => $productId,
             'brand_id' => Input::post()->int(key: 'brand_id'),
@@ -565,13 +567,13 @@ class ProductsController extends AdminController
             'price_exc_tax' => Input::post()->float(key: 'price_exc_tax'),
             'rrp_exc_tax' => Input::post()->float(key: 'rrp_exc_tax'), // The column is NOT NULL: no RRP is 0
             'custom_offer' => Input::post()->string(key: 'custom_offer'),
-            'descr' => Input::post()->string(key: 'descr'),
-            'descr2' => Input::post()->string(key: 'descr2'),
-            'descr3' => Input::post()->string(key: 'descr3'),
+            'descr' => ShopHtml::product(Input::post()->string(key: 'descr')),
+            'descr2' => ShopHtml::product(Input::post()->string(key: 'descr2')),
+            'descr3' => ShopHtml::product(Input::post()->string(key: 'descr3')),
             'video_url' => Input::post()->string(key: 'video_url'),
             'techspec' => $techspec,
             'techspec_json' => $this->techspecJson($techspec),
-            'faq' => Input::post()->string(key: 'faq'),
+            'faq' => ShopHtml::product(Input::post()->string(key: 'faq')),
             'faq_list' => Input::post()->nullableString(key: 'faq_list'),
             'packed_weight' => Input::post()->float(key: 'packed_weight'),
             'option_label' => Input::post()->string(key: 'option_label'),
