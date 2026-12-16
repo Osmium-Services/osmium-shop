@@ -130,11 +130,11 @@
         results.forEach(function(product) {
             const currencySign = window.shopCurrencySign || '£';
             const priceHtml = product.available
-                ? '<span class="search-price">' + currencySign + product.price + '</span>'
+                ? '<span class="search-price">' + escapeHtml(currencySign) + escapeHtml(product.price) + '</span>'
                 : '<span class="search-status">' + escapeHtml(product.status || 'Unavailable') + '</span>';
 
-            html += '<a href="' + product.url + '" class="search-result-item">' +
-                '<img src="' + product.image + '" alt="' + escapeHtml(product.title) + '">' +
+            html += '<a href="' + escapeHtml(product.url) + '" class="search-result-item">' +
+                '<img src="' + escapeHtml(product.image) + '" alt="' + escapeHtml(product.title) + '">' +
                 '<div class="search-result-info">' +
                     '<div class="search-result-title">' + escapeHtml(product.title) + '</div>' +
                     '<div class="search-result-ref">' + escapeHtml(product.reference) + '</div>' +
@@ -157,9 +157,10 @@
         resultsContainer.innerHTML = '';
     }
 
+    // Escapes quotes as well as < > &, so the result is safe inside an attribute value too
     function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        return String(text).replace(/[&<>"']/g, function(character) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+        });
     }
 })();
