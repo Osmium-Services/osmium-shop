@@ -248,6 +248,7 @@ class OrdersControllerScreensTest extends DatabaseTestCase
     private function screen(string $method, array $stashed = []): array
     {
         $this->stashed = $stashed;
+        $_SESSION['qs'] = \http_build_query($stashed); // ListView::rememberFilters reads the stash itself
         $_SERVER['REQUEST_METHOD'] = 'GET';
         $data = $this->signIn();
         $redirect = null;
@@ -379,7 +380,10 @@ class OrdersControllerScreensTest extends DatabaseTestCase
         $this->assertSame('pending', $filtered['statusFilter']);
         $this->assertSame(['pending', 'paid', 'failed', 'cancelled', 'dispatched', 'refunded'], $filtered['statuses']);
 
-        $everything = $this->screen('index')['data']['admin'];
+        $cameBack = $this->screen('index')['data']['admin']; // e.g. back from viewing an order
+        $this->assertSame('pending', $cameBack['statusFilter'], 'the filter is remembered for the list');
+
+        $everything = $this->screen('index', ['status' => ''])['data']['admin']; // All
         $this->assertContains($paid, \array_map('intval', \array_column($everything['orders'], 'id')));
         $this->assertSame('', $everything['statusFilter']);
     }

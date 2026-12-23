@@ -8,6 +8,7 @@ use Osmium\Core\Library\Input;
 use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Core\Osmium;
 use Osmium\Modules\Admin\Core\AdminController;
+use Osmium\Modules\Admin\Core\ListView;
 use Osmium\Modules\Admin\Services\OsmiumAdmin;
 use Osmium\Modules\Admin\Services\AdminPages;
 use Osmium\Modules\Admin\Services\ProductEditView;
@@ -27,6 +28,7 @@ use Osmium\Modules\Shop\Services\ShopProductFaq;
 use Osmium\Modules\Shop\Services\ShopProductService;
 
 require_once \Osmium\Core\Library\AdminPaths::path('core/AdminController.php');
+require_once \Osmium\Core\Library\AdminPaths::path('core/ListView.php');
 require_once __DIR__ . '/../models/ProductEditView.php';
 require_once __DIR__ . '/../models/ProductFormData.php';
 require_once __DIR__ . '/../models/ProductListView.php';
@@ -232,23 +234,21 @@ class ProductsController extends AdminController
     }
 
     /**
-     * Core moves the query string into the session and redirects, so a filter chosen in the
-     * dropdowns arrives here rather than in $_GET.
+     * The dropdowns' filters arrive through core's query string stash. ListView remembers them for the
+     * list, so they are still set when the admin comes back from editing a product.
      *
      * @return array{category: ?string, brand: ?string, status: ?string}
      */
     private function takeStashedFilters(): array
     {
-        \parse_str(string: (string)($_SESSION['qs'] ?? ''), result: $params);
-        unset($_SESSION['qs']);
+        $filters = ListView::rememberFilters(list: 'products', keys: ['category', 'brand', 'status']);
+        $this->osmium->clearStashedQuerystring();
 
-        $filters = [];
-        foreach (['category', 'brand', 'status'] as $key) {
-            $value = $params[$key] ?? null;
-            $filters[$key] = \is_string($value) && $value !== '' ? $value : null;
-        }
-
-        return $filters;
+        return [
+            'category' => $filters['category'] ?? null,
+            'brand' => $filters['brand'] ?? null,
+            'status' => $filters['status'] ?? null,
+        ];
     }
 
     /**

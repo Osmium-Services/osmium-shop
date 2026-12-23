@@ -52,10 +52,11 @@ class OrdersController extends AdminController
      */
     public function index(): void
     {
-        $status = (string)$this->osmium->getStashedParam(key: 'status', default: '');
-        $page = \max(1, (int)$this->osmium->getStashedParam(key: 'page', default: 1));
-        $perPage = ListView::pageSize($this->osmium->getStashedParam(key: 'perPage', default: null));
+        $filters = ListView::rememberFilters(list: 'orders', keys: ['status', 'page', 'perPage']);
         $this->osmium->clearStashedQuerystring();
+        $status = $filters['status'] ?? '';
+        $page = \max(1, (int)($filters['page'] ?? 1));
+        $perPage = ListView::pageSize($filters['perPage']);
 
         $statusIsFilterable = \in_array(needle: $status, haystack: self::FILTERABLE_STATUSES, strict: true);
         $filterClause = $statusIsFilterable ? "WHERE o.status = '{$status}'" : '';
