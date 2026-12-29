@@ -24,7 +24,7 @@ function sanitizeContent(content) {
 }
 
 // Sanitize when leaving code view
-$('.note-editor').on('click', '.note-btn-codeview', function() {
+$('.note-editor').on('click', '.btn-codeview', function() {
     var $editor = $(this).closest('.note-editor');
     var $textarea = $editor.prev('textarea');
 

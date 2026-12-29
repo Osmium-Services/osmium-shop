@@ -52,6 +52,23 @@ const CategoryManager = {
                 }
             }
         });
+
+        // Sanitize when leaving code view
+        $('.note-editor').on('click', '.btn-codeview', function() {
+            const $editor = $(this).closest('.note-editor');
+            const $textarea = $editor.prev('textarea');
+
+            // If exiting codeview (was in codeview, now leaving)
+            setTimeout(function() {
+                if (!$editor.hasClass('codeview')) {
+                    const content = $textarea.summernote('code');
+                    const clean = sanitizeContent(content);
+                    if (content !== clean) {
+                        $textarea.summernote('code', clean);
+                    }
+                }
+            }, 100);
+        });
     },
 
     buildImagePath(name) {
