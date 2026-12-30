@@ -151,11 +151,7 @@ class AdminShopDuplicateAndDeleteTest extends ShopDatabaseTestCase
         ]);
         $this->linkCategory($id, $categoryId);
 
-        $highest = 0;
-        foreach (\Osmium\Config\PAGES as $route) {
-            if ((int) $route['id'] < 2000) $highest = \max($highest, (int) $route['id']);
-        }
-        $expectedPageId = \max($highest, $this->products->getMaxPageId()) + 1;
+        $expectedPageId = \max($this->highestRouteId() + 1, $this->products->getMaxPageId() + 1, $this->pages->getNextId());
 
         $newId = $this->shop->duplicate($id);
 
@@ -178,6 +174,32 @@ class AdminShopDuplicateAndDeleteTest extends ShopDatabaseTestCase
         $this->assertNull($page['description']);
         $this->assertSame('index,follow', $page['robots']);
         $this->assertSame(1, $this->pagesService->routeRegenerations);
+    }
+
+    public function test_duplicating_skips_the_id_of_a_newer_page_that_is_in_the_bin(): void
+    {
+        $id = $this->createTestProduct(['brand_id' => $this->createBrand("Zq Brand {$this->tag}"), 'model_name' => "Model {$this->tag}"]);
+        $highest = \max($this->highestRouteId(), $this->products->getMaxPageId(), $this->pages->getNextId() - 1);
+        $binned = $highest + 1;
+        $this->pages->insert($binned, null, "{$this->tag}-binned", 'Binned', null, 'index,follow', $this->now());
+        $this->db->prepare(sql: "UPDATE {$this->table('pages')} SET deleted_at = NOW() WHERE id = :id", bindings: [':id' => $binned])->execute();
+
+        $newId = $this->shop->duplicate($id);
+
+        $link = $this->one("SELECT page_id FROM {$this->table('products_pages')} WHERE product_id = :id", [':id' => $newId]);
+        $this->assertSame($binned + 1, (int) $link['page_id']);
+        $this->assertSame("{$this->tag}-binned", $this->one("SELECT url FROM {$this->table('pages')} WHERE id = :id", [':id' => $binned])['url']);
+    }
+
+    /** Highest page id in the routes file, admin pages left out. */
+    private function highestRouteId(): int
+    {
+        $highest = 0;
+        foreach (\Osmium\Config\PAGES as $route) {
+            if ((int) $route['id'] < 2000) $highest = \max($highest, (int) $route['id']);
+        }
+
+        return $highest;
     }
 
     public function test_duplicating_a_house_brand_product_leaves_the_brand_out_of_the_url(): void

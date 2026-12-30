@@ -305,8 +305,9 @@ class AdminShop
         }
 
         $maxPageIdDb = $this->product->getMaxPageId(); // Check max page_id in database
+        $nextPageId = (new Page($this->product->database, 'pages'))->getNextId(); // Counts pages in the bin, which routes.php leaves out
 
-        return \max($maxPageIdRoutes, $maxPageIdDb) + 1;
+        return \max($maxPageIdRoutes + 1, $maxPageIdDb + 1, $nextPageId);
     }
 
     private function duplicateCopyCategories(int $newProductId, int $oldProductId): void

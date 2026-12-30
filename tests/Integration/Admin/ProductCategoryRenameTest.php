@@ -19,7 +19,10 @@ class ProductCategoryRenameTest extends DatabaseTestCase
 {
     private static bool $autoloadRegistered = false;
 
+    private const ROUTES_FILE = 'app/config/routes.php';
+
     private string $tag;
+    private string $routes;
 
     protected function setUp(): void
     {
@@ -30,6 +33,13 @@ class ProductCategoryRenameTest extends DatabaseTestCase
         }
 
         $this->tag = 'Zq' . \substr(\md5(\uniqid()), 0, 8);
+        $this->routes = (string) \file_get_contents(self::ROUTES_FILE); // A renamed page title rewrites the site's real routes file
+    }
+
+    protected function tearDown(): void
+    {
+        \file_put_contents(self::ROUTES_FILE, $this->routes);
+        parent::tearDown();
     }
 
     /**
