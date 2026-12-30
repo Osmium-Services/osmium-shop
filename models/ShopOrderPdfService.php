@@ -20,6 +20,7 @@ class ShopOrderPdfService
     private const PAGE_WIDTH = 210;
     private const MARGIN = 15;
     private const CONTENT_WIDTH = self::PAGE_WIDTH - (2 * self::MARGIN);
+    private const FONT = 'freesans'; // Looks like Helvetica, which prints Polish and Welsh letters as question marks
 
     /** @param array<string, mixed>|null $company the company details (Osmium::company()); config's company section when null */
     public function __construct(private object $config, private StoreFinance $finance, private ?array $company = null)
@@ -36,10 +37,10 @@ class ShopOrderPdfService
         $this->configurePdf($pdf, 'Despatch Note');
         $pdf->AddPage();
 
-        $pdf->SetFont('helvetica', 'B', 18);
+        $pdf->SetFont(self::FONT, 'B', 18);
         $pdf->Cell(0, 10, 'Despatch Note', 0, 1);
 
-        $pdf->SetFont('helvetica', '', 10);
+        $pdf->SetFont(self::FONT, '', 10);
         $pdf->SetTextColor(90, 90, 90);
         $meta = "Order: {$order['order_ref']}    Invoice: {$order['invoice_display']}    Placed: {$order['created_at_formatted']}";
         $pdf->Cell(0, 6, $meta, 0, 1);
@@ -112,7 +113,7 @@ class ShopOrderPdfService
         $pdf->SetTitle($title);
         $pdf->SetMargins(self::MARGIN, self::MARGIN, self::MARGIN);
         $pdf->SetAutoPageBreak(true, 20);
-        $pdf->SetFont('helvetica', '', 10);
+        $pdf->SetFont(self::FONT, '', 10);
         $pdf->setPrintHeader(false);
         $pdf->setPrintFooter(false);
     }
@@ -121,13 +122,13 @@ class ShopOrderPdfService
     {
         $company = $this->company === null ? $this->config->company : (object) $this->company; // @phpstan-ignore property.notFound (the object is a framework or test double, typed object on purpose)
 
-        $pdf->SetFont('helvetica', 'B', 22);
+        $pdf->SetFont(self::FONT, 'B', 22);
         $pdf->Cell(90, 10, 'Invoice', 0, 0);
 
-        $pdf->SetFont('helvetica', 'B', 12);
+        $pdf->SetFont(self::FONT, 'B', 12);
         $pdf->Cell(self::CONTENT_WIDTH - 90, 6, $siteName, 0, 1, 'R');
 
-        $pdf->SetFont('helvetica', '', 9);
+        $pdf->SetFont(self::FONT, '', 9);
         $pdf->SetTextColor(100, 100, 100);
 
         $addressLines = \array_map('trim', \explode(',', (string)($company->address ?? '')));
@@ -155,7 +156,7 @@ class ShopOrderPdfService
      */
     private function renderInvoiceMeta(\TCPDF $pdf, array $order): void
     {
-        $pdf->SetFont('helvetica', '', 10);
+        $pdf->SetFont(self::FONT, '', 10);
         $meta = "Invoice: {$order['invoice_display']}    Order: {$order['order_ref']}    "
             . "Placed: {$order['created_at_formatted']}    Paid: {$order['paid_at_formatted']}";
         $pdf->Cell(0, 6, $meta, 0, 1);
@@ -180,11 +181,11 @@ class ShopOrderPdfService
         $pdf->SetDrawColor(0, 0, 0);
 
         $pdf->SetXY($x + $padding, $y + $padding);
-        $pdf->SetFont('helvetica', 'B', 9);
+        $pdf->SetFont(self::FONT, 'B', 9);
         $pdf->SetTextColor(100, 100, 100);
-        $pdf->Cell($width - (2 * $padding), 5, \strtoupper($heading), 0, 1);
+        $pdf->Cell($width - (2 * $padding), 5, \mb_strtoupper($heading), 0, 1);
 
-        $pdf->SetFont('helvetica', '', 10);
+        $pdf->SetFont(self::FONT, '', 10);
         $pdf->SetTextColor(0, 0, 0);
         $lineY = $y + $padding + 6;
         foreach ($lines as $line) {
@@ -281,7 +282,7 @@ class ShopOrderPdfService
         $deduplicated = [];
 
         foreach ($lines as $line) {
-            $key = \strtolower($line);
+            $key = \mb_strtolower($line);
             $alreadySeen = isset($seen[$key]);
             if ($alreadySeen) continue;
 
@@ -344,12 +345,12 @@ class ShopOrderPdfService
     private function renderTableHeader(\TCPDF $pdf, array $columns, float $y): float
     {
         $pdf->SetDrawColor(200, 200, 200);
-        $pdf->SetFont('helvetica', 'B', 9);
+        $pdf->SetFont(self::FONT, 'B', 9);
         $pdf->SetXY(self::MARGIN, $y);
         foreach ($columns as $column) {
             $pdf->Cell($column[1], 8, $column[0], 1, 0, $column[2] ?? 'L');
         }
-        $pdf->SetFont('helvetica', '', 9);
+        $pdf->SetFont(self::FONT, '', 9);
 
         return $y + 8;
     }
@@ -422,7 +423,7 @@ class ShopOrderPdfService
         ];
 
         foreach ($rows as [$label, $value, $isTotal]) {
-            $pdf->SetFont('helvetica', $isTotal ? 'B' : '', $isTotal ? 11 : 10);
+            $pdf->SetFont(self::FONT, $isTotal ? 'B' : '', $isTotal ? 11 : 10);
             $pdf->SetXY($x, $y);
             $pdf->Cell($labelWidth, 6, $label, 0, 0, 'R');
             $pdf->Cell($valueWidth, 6, $value, 0, 0, 'R');
@@ -435,7 +436,7 @@ class ShopOrderPdfService
         // an amount in the totals column would read as a second deduction.
         $code = (string)($order['discount_code'] ?? '');
         $name = $code !== '' ? "Discount {$code}" : 'Discount';
-        $pdf->SetFont('helvetica', 'I', 8);
+        $pdf->SetFont(self::FONT, 'I', 8);
         $pdf->SetTextColor(100, 100, 100);
         $pdf->SetXY(self::MARGIN, $y + 2);
         $pdf->Cell(self::CONTENT_WIDTH, 5, "{$name} applied: {$order['discount_formatted']} off the goods (exc. {$taxName}), already included in the prices above", 0, 0, 'R');

@@ -95,11 +95,16 @@ class ShopOrderPdfServiceTest extends TestCase
             foreach ($drawn[1] as $raw) {
                 $unescaped = \preg_replace_callback(
                     '/\\\\([0-7]{3}|.)/s',
-                    fn(array $m): string => \strlen($m[1]) === 3 ? \chr((int) \octdec($m[1]) & 255) : $m[1],
+                    fn(array $m): string => match (true) {
+                        \strlen($m[1]) === 3 => \chr((int) \octdec($m[1]) & 255),
+                        $m[1] === 'r' => "\r", // Half of a two-byte letter, not the letter r
+                        default => $m[1],
+                    },
                     $raw,
                 );
                 $this->assertNotNull($unescaped);
-                $text .= \mb_convert_encoding($unescaped, 'UTF-8', 'Windows-1252') . "\n";
+                $isTwoByte = \str_contains($unescaped, "\0"); // Our Unicode font; TCPDF's own footer credit is still single-byte
+                $text .= \mb_convert_encoding($unescaped, 'UTF-8', $isTwoByte ? 'UTF-16BE' : 'Windows-1252') . "\n";
             }
         }
 
@@ -229,6 +234,21 @@ class ShopOrderPdfServiceTest extends TestCase
 
         $this->assertStringContainsString("Pat O'Neil & Sons (Café) <ltd>", $text);
         $this->assertStringContainsString('Panel (400W) \\ 5"', $text);
+    }
+
+    public function test_polish_and_welsh_names_print_on_both_documents(): void
+    {
+        $order = $this->order(['customer_name' => 'Łukasz Żółć', 'delivery_name' => 'Siân Ŵyn', 'delivery_city' => 'Llŷn']);
+        $invoice = $this->service()->buildInvoice($order, [$this->item()], 'Test Shop');
+        $despatchNote = $this->service()->buildDespatchNote($order, [$this->item()]);
+
+        $this->assertStringContainsString('Łukasz Żółć', $this->textOf($invoice));
+        foreach ([$invoice, $despatchNote] as $pdf)
+        {
+            $this->assertStringContainsString("Siân Ŵyn\n", $this->textOf($pdf));
+            $this->assertStringContainsString("Llŷn\n", $this->textOf($pdf));
+            $this->assertStringContainsString('FreeSans', $pdf); // Helvetica has no glyphs for these letters
+        }
     }
 
     public function test_a_billing_address_packed_into_one_field_is_split_and_deduplicated(): void
