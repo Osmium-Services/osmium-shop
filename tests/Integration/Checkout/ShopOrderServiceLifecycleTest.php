@@ -423,4 +423,74 @@ class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->orders->markStatus(orderId: $order['id'], status: 'bogus');
     }
+
+    // ── payment holds ────────────────────────────────────────────────────────
+
+    private function paidOrder(): int
+    {
+        $orderId = (int) $this->createOrder()['id'];
+        $this->orders->setPaymentReference(orderId: $orderId, provider: 'paypal', paymentOrderRef: 'PP-' . $orderId, isTestPayment: false);
+        $this->orders->markPaid(orderId: $orderId, captureRef: 'CAP-' . $orderId, payerEmail: null);
+
+        return $orderId;
+    }
+
+    public function test_a_hold_records_why_and_leaves_the_status_alone(): void
+    {
+        $orderId = $this->paidOrder();
+
+        $this->assertTrue($this->orders->holdPayment($orderId, 'PayPal', 'Payment disputed (unauthorised)'));
+
+        $order = $this->found($this->orders->getOrder($orderId));
+        $this->assertSame('paid', $order['status']);
+        $this->assertSame('Payment disputed (unauthorised)', $order['payment_hold']);
+        $this->assertMatchesRegularExpression('/^\d{4}-\d\d-\d\d \d\d:\d\d \(PayPal\): Payment disputed \(unauthorised\)\. Order put on hold\.$/', $order['admin_notes']);
+    }
+
+    public function test_the_same_event_twice_adds_one_note_and_a_new_reason_adds_another(): void
+    {
+        $orderId = $this->paidOrder();
+
+        $this->orders->holdPayment($orderId, 'PayPal', 'Payment disputed');
+        $this->assertFalse($this->orders->holdPayment($orderId, 'PayPal', 'Payment disputed'));
+        $this->assertTrue($this->orders->holdPayment($orderId, 'PayPal', 'Payment reversed'));
+
+        $order = $this->found($this->orders->getOrder($orderId));
+        $this->assertSame('Payment reversed', $order['payment_hold']);
+        $this->assertSame(1, \substr_count($order['admin_notes'], "\n"));
+    }
+
+    public function test_a_release_lifts_the_hold_and_does_nothing_without_one(): void
+    {
+        $orderId = $this->paidOrder();
+        $this->assertFalse($this->orders->releasePaymentHold($orderId, 'Stripe', 'Dispute won'));
+        $this->assertNull($this->found($this->orders->getOrder($orderId))['admin_notes']);
+
+        $this->orders->holdPayment($orderId, 'Stripe', 'Payment disputed');
+        $this->assertTrue($this->orders->releasePaymentHold($orderId, 'Stripe', 'Dispute won'));
+
+        $order = $this->found($this->orders->getOrder($orderId));
+        $this->assertNull($order['payment_hold']);
+        $this->assertStringContainsString('Dispute won. Hold released.', $order['admin_notes']);
+    }
+
+    public function test_a_very_long_reason_is_cut_to_fit(): void
+    {
+        $orderId = $this->paidOrder();
+
+        $this->orders->holdPayment($orderId, 'Stripe', \str_repeat('é', 400));
+
+        $this->assertSame(190, \mb_strlen($this->found($this->orders->getOrder($orderId))['payment_hold']));
+    }
+
+    public function test_an_order_is_found_by_its_payment_or_reference_only_for_the_provider_that_took_it(): void
+    {
+        $orderId = $this->paidOrder();
+        $ref = $this->found($this->orders->getOrder($orderId))['order_ref'];
+
+        $this->assertSame($orderId, (int) $this->found($this->orders->findByCaptureReference("CAP-{$orderId}", 'paypal'))['id']);
+        $this->assertSame($orderId, (int) $this->found($this->orders->findByOrderRef($ref, 'paypal'))['id']);
+        $this->assertNull($this->orders->findByCaptureReference("CAP-{$orderId}", 'stripe'));
+        $this->assertNull($this->orders->findByOrderRef($ref, 'stripe'));
+    }
 }

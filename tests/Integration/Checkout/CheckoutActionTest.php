@@ -586,6 +586,50 @@ class CheckoutActionTest extends ShopDatabaseTestCase
         $this->assertSame('WEBHOOK-CAP', $this->storedOrder()['payment_capture_ref']); // Not overwritten
     }
 
+    public function test_an_order_the_webhook_paid_first_still_empties_the_basket_and_reports_the_sale(): void
+    {
+        $order = $this->orderAwaitingCapture();
+        $_SESSION['applied_coupon_code'] = 'SAVE10';
+        $this->orders()->markPaid(orderId: (int) $order['id'], captureRef: 'WEBHOOK-CAP', payerEmail: null);
+
+        $this->capture();
+
+        $this->assertSame([], $this->storedBasketLines());
+        $this->assertSame($order['order_ref'], $_SESSION['purchase_event']['order_ref']);
+        $this->assertArrayNotHasKey('pending_order_id', $_SESSION);
+        $this->assertArrayNotHasKey('pending_payment_ref', $_SESSION);
+        $this->assertArrayNotHasKey('applied_coupon_code', $_SESSION);
+    }
+
+    public function test_a_payment_held_for_review_empties_the_basket_but_is_not_reported_as_a_sale(): void
+    {
+        $this->orderAwaitingCapture(['status' => 'pending']);
+
+        $this->capture();
+
+        $this->assertSame([], $this->storedBasketLines());
+        $this->assertArrayNotHasKey('purchase_event', $_SESSION);
+    }
+
+    public function test_a_payment_that_did_not_go_through_leaves_the_basket_full(): void
+    {
+        $this->orderAwaitingCapture(['status' => 'declined']);
+        $this->capture();
+        $this->assertCount(1, $this->storedBasketLines());
+
+        $this->orders()->markStatus((int) $this->orderId, 'failed');
+        $this->capture();
+        $this->assertCount(1, $this->storedBasketLines());
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function storedBasketLines(): array
+    {
+        $basket = $this->basket();
+
+        return $basket->getStoredLines($basket->getOrCreateBasket((string) \session_id()));
+    }
+
     /** @return array<string, array{string}> */
     public static function closedStatuses(): array
     {

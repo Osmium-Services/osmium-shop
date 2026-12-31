@@ -7,3 +7,4 @@ SET status = 'dispatched',
     tracking_ref = :tracking_ref
 WHERE id = :id
   AND status = 'paid'
+  AND payment_hold IS NULL

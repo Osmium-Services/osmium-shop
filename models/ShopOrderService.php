@@ -27,6 +27,7 @@ require_once __DIR__ . '/CheckoutGuards.php';
 class ShopOrderService
 {
     private const ORDER_REF_BASE = 1000; // First order is <prefix>1001
+    private const MAX_HOLD_REASON_LENGTH = 190; // The payment_hold column's width
 
     public function __construct(
         private CheckoutOrder $orders,
@@ -246,6 +247,58 @@ class ShopOrderService
     public function findByPaymentReference(string $paymentOrderRef): ?array
     {
         return $this->orders->findByPaymentReference($paymentOrderRef);
+    }
+
+    /**
+     * Find an order by the provider's id for the captured payment. Disputes name
+     * the payment that was taken, not the provider's order.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findByCaptureReference(string $captureRef, string $provider): ?array
+    {
+        return $this->orders->findByCaptureReference($captureRef, $provider);
+    }
+
+    /**
+     * Find an order by our own reference, as sent to the provider with the payment.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findByOrderRef(string $orderRef, string $provider): ?array
+    {
+        return $this->orders->findByOrderRef($orderRef, $provider);
+    }
+
+    /**
+     * Stop an order being dispatched because its payment was disputed or reversed.
+     * The status does not change. Safe to repeat: the same reason adds no second note.
+     *
+     * @param string $provider Who says so, as staff know it ("PayPal"); it signs the note
+     * @param string $reason Shown to staff on the order, e.g. "Payment disputed (fraudulent)"
+     * @return bool False when the order is already on hold for this reason
+     */
+    public function holdPayment(int $orderId, string $provider, string $reason): bool
+    {
+        $reason = \mb_substr($reason, 0, self::MAX_HOLD_REASON_LENGTH);
+
+        return $this->orders->holdPayment($orderId, $reason, $this->stampedNote($provider, "{$reason}. Order put on hold."));
+    }
+
+    /**
+     * Let a held order be dispatched again.
+     *
+     * @return bool False when the order was not on hold
+     */
+    public function releasePaymentHold(int $orderId, string $provider, string $reason): bool
+    {
+        return $this->orders->releaseHold($orderId, $this->stampedNote($provider, "{$reason}. Hold released."));
+    }
+
+    /** The same shape as a note staff add on the order page */
+    private function stampedNote(string $author, string $note): string
+    {
+        return \date('Y-m-d H:i') . " ({$author}): {$note}";
     }
 
     /**

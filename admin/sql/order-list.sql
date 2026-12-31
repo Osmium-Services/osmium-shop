@@ -16,6 +16,7 @@ SELECT
     o.payment_order_ref,
     o.payment_capture_ref,
     o.is_test_payment,
+    o.payment_hold,
     o.paid_at,
     o.dispatched_at,
     o.created_at,

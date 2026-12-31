@@ -12,9 +12,12 @@ $orderView = $admin['orderView'];
     <?php if ($order['is_test_payment']) : ?>
         <span class="badge bg-label-secondary" title="Paid through a provider's sandbox/test mode — not real money">Test payment</span>
     <?php endif; ?>
+    <?php if ($order['is_on_hold']) : ?>
+        <span class="badge bg-label-warning" title="<?= \htmlspecialchars((string)$order['payment_hold']) ?>">On hold</span>
+    <?php endif; ?>
     <a href="<?= $adminUrl('shop/orders/invoice/') ?>?id=<?= (int)$order['id'] ?>" target="_blank" class="btn btn-sm btn-outline-secondary float-end ms-2">Print invoice</a>
     <?php if ($orderView['canPrintDespatchNote']) : ?>
-        <a href="<?= $adminUrl('shop/orders/despatch-note/') ?>?id=<?= (int)$order['id'] ?>" target="_blank" class="btn btn-sm btn-outline-secondary float-end">Print despatch note</a>
+        <a href="<?= $adminUrl('shop/orders/despatch-note/') ?>?id=<?= (int)$order['id'] ?>" target="_blank" class="btn btn-sm btn-outline-secondary float-end ms-2">Print despatch note</a>
     <?php endif; ?>
 </h4>
 
@@ -22,6 +25,14 @@ $orderView = $admin['orderView'];
     <div class="alert alert-secondary">
         This order was paid through <?= \htmlspecialchars($order['provider_label']) ?>'s <strong>test mode</strong> —
         no real money was taken. It cannot be marked dispatched.
+    </div>
+<?php endif; ?>
+
+<?php if ($order['is_on_hold']) : ?>
+    <div class="alert alert-warning">
+        <strong>On hold:</strong> <?= \htmlspecialchars((string)$order['payment_hold']) ?>.
+        <?php if ($orderView['isPaid'] && !$order['is_test_payment']) : ?>It cannot be marked dispatched until the hold is released.<?php endif; ?>
+        Check the payment in <?= \htmlspecialchars($orderView['refundVenue']) ?>.
     </div>
 <?php endif; ?>
 
@@ -101,6 +112,8 @@ $orderView = $admin['orderView'];
             <div class="card-body">
                 <?php if ($orderView['isPaid'] && $order['is_test_payment']) : ?>
                     <p class="mb-0 text-muted">Test-mode payment — cannot be dispatched.</p>
+                <?php elseif ($orderView['isPaid'] && $order['is_on_hold']) : ?>
+                    <p class="mb-0 text-muted">On hold, so it cannot be dispatched. <?= \htmlspecialchars((string)$order['payment_hold']) ?>.</p>
                 <?php elseif ($orderView['isPaid']) : ?>
                     <div class="row g-2 align-items-end">
                         <div class="col-md-4">
@@ -188,6 +201,14 @@ $orderView = $admin['orderView'];
                     <dt class="col-5">Payer</dt>
                     <dd class="col-7 text-break"><?= \htmlspecialchars((string)($order['payment_payer_email'] ?? '—')) ?></dd>
                 </dl>
+
+                <?php if ($order['is_on_hold']) : ?>
+                    <hr>
+                    <button type="button" class="btn btn-outline-danger btn-sm w-100" id="releaseHoldBtn">Release hold</button>
+                    <p class="small text-muted mt-2 mb-0">
+                        Releases it here only. Settle the dispute in <?= \htmlspecialchars($orderView['refundVenue']) ?> first.
+                    </p>
+                <?php endif; ?>
 
                 <?php if ($orderView['canRefund']) : ?>
                     <hr>

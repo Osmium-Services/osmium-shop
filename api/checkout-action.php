@@ -107,6 +107,17 @@ if ($paymentUnavailable) $this->osmium->jsonError('Card payment is not available
 
 // No separate basket cookie — CheckoutBasketService keys on session_id alone
 
+/** Empty the basket and close the session's order, whichever of the browser or the webhook got it paid. */
+$finishPaidOrder = function (array $paidOrder) use ($basketService, $sessionId): void {
+    $basketService->markConverted($sessionId);
+
+    // Handed to the thank-you page once, as plain figures for services that
+    // report a sale in the browser (see the osmium:shop-event contract)
+    $_SESSION['purchase_event'] = ShopPurchaseEvent::fromOrder($paidOrder);
+
+    unset($_SESSION['pending_order_id'], $_SESSION['pending_payment_ref'], $_SESSION['applied_coupon_code']);
+};
+
 try {
     switch ($action) {
         case 'create_order':
@@ -195,6 +206,8 @@ try {
 
             $alreadyPaid = $paymentState === CheckoutOrderPaymentState::PAID;
             if ($alreadyPaid) {
+                $finishPaidOrder($stored); // The provider's webhook can pay the order before this request arrives
+
                 $this->osmium->jsonSuccess([
                     'success' => true,
                     'order_ref' => $stored['order_ref'],
@@ -236,6 +249,8 @@ try {
             if ($outcome === ShopCaptureCheck::PENDING) {
                 \error_log("Capture for order {$stored['order_ref']} is PENDING — leaving it for the webhook");
 
+                $basketService->markConverted($sessionId); // Left full, it would invite a second order for the same goods
+
                 $this->osmium->jsonSuccess([
                     'success' => true,
                     'order_ref' => $stored['order_ref'],
@@ -266,14 +281,7 @@ try {
                 $mailer->sendOrderConfirmation($orderService->getOrder($orderId), $invoiceNumber);
             }
 
-            $basketService->markConverted($sessionId);
-
-            // Handed to the thank-you page once, as plain figures for services that
-            // report a sale in the browser (see the osmium:shop-event contract)
-            $paidOrder = $orderService->getOrder($orderId);
-            $_SESSION['purchase_event'] = ShopPurchaseEvent::fromOrder($paidOrder);
-
-            unset($_SESSION['pending_order_id'], $_SESSION['pending_payment_ref'], $_SESSION['applied_coupon_code']);
+            $finishPaidOrder($orderService->getOrder($orderId));
 
             $this->osmium->jsonSuccess([
                 'success' => true,

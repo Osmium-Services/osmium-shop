@@ -87,6 +87,10 @@ return [
                         $html .= ' <span class="badge bg-label-secondary" title="Paid through a '
                             . 'provider\'s sandbox/test mode — not real money">Test</span>';
                     }
+                    if ($row['is_on_hold']) {
+                        $html .= ' <br class="d-md-none"><span class="badge bg-label-warning mt-1 mt-md-0" title="'
+                            . \htmlspecialchars((string) $row['payment_hold']) . '">On hold</span>';
+                    }
 
                     return $html;
                 },
@@ -132,7 +136,7 @@ return [
                 'icon' => 'bx-printer',
                 'href' => 'shop/orders/despatch-note/?id={id}',
                 'target' => '_blank',
-                'visible' => fn(array $row): bool => \in_array($row['status'], ['paid', 'dispatched'], true),
+                'visible' => fn(array $row): bool => ($row['status'] === 'paid' && !$row['is_on_hold']) || $row['status'] === 'dispatched',
             ],
         ],
     ],

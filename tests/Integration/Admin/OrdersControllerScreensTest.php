@@ -663,4 +663,27 @@ class OrdersControllerScreensTest extends DatabaseTestCase
         $this->assertArrayNotHasKey('hijacked', $response['body']);
         $this->assertSame('refunded', $this->model->order->getById($id)['status']);
     }
+
+    public function test_an_order_on_hold_cannot_be_dispatched_until_the_hold_is_released(): void
+    {
+        $id = $this->createOrder('paid', ['payment_hold' => 'Payment disputed (fraudulent)']);
+
+        $refused = $this->act(['action' => 'mark_dispatched', 'id' => $id]);
+        $this->assertFalse($refused['ok']);
+        $this->assertSame('This order is on hold and cannot be dispatched until the hold is released.', $refused['error']);
+        $this->assertFalse($this->model->order->markDispatched(id: $id, carrier: null, trackingRef: null)); // The query refuses too, whatever the screen thought
+
+        $view = $this->screen('view', ['id' => $id])['data']['admin'];
+        $this->assertTrue($view['order']['is_on_hold']);
+        $this->assertFalse($view['orderView']['canPrintDespatchNote']);
+
+        $this->assertTrue($this->act(['action' => 'release_hold', 'id' => $id])['ok']);
+        $order = $this->model->order->getById($id);
+        $this->assertNull($order['payment_hold']);
+        $this->assertStringContainsString('Hold released.', $order['admin_notes']);
+
+        $again = $this->act(['action' => 'release_hold', 'id' => $id]);
+        $this->assertSame('This order is not on hold.', $again['error']);
+        $this->assertTrue($this->act(['action' => 'mark_dispatched', 'id' => $id])['ok']);
+    }
 }

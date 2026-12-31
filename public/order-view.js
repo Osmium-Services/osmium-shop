@@ -63,6 +63,16 @@
         });
     }
 
+    var releaseBtn = document.getElementById('releaseHoldBtn');
+    if (releaseBtn) {
+        releaseBtn.addEventListener('click', function () {
+            post({ action: 'release_hold' }).then(function (data) {
+                if (!data.success) return feedback(data.error || 'Could not release the hold', true);
+                returnToOrder();
+            });
+        });
+    }
+
     var noteBtn = document.getElementById('addNoteBtn');
     if (noteBtn) {
         noteBtn.addEventListener('click', function () {

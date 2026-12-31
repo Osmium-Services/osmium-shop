@@ -118,6 +118,38 @@ class CheckoutOrder extends CheckoutModel
     /**
      * @return array<string, mixed>|null
      */
+    public function findByCaptureReference(string $captureRef, string $provider): ?array
+    {
+        return $this->fetchOne('order-find-by-capture-ref.sql', [':payment_capture_ref' => $captureRef, ':payment_provider' => $provider]);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function findByOrderRef(string $orderRef, string $provider): ?array
+    {
+        return $this->fetchOne('order-find-by-ref.sql', [':order_ref' => $orderRef, ':payment_provider' => $provider]);
+    }
+
+    /** @return bool False when the order is already on hold for this reason */
+    public function holdPayment(int $orderId, string $reason, string $note): bool
+    {
+        $this->run('order-hold-payment.sql', [':id' => $orderId, ':reason' => $reason, ':same_reason' => $reason, ':note' => $note]);
+
+        return $this->database->rowCount() > 0;
+    }
+
+    /** @return bool False when the order was not on hold */
+    public function releaseHold(int $orderId, string $note): bool
+    {
+        $this->run('order-release-hold.sql', [':id' => $orderId, ':note' => $note]);
+
+        return $this->database->rowCount() > 0;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getById(int $orderId): ?array
     {
         return $this->fetchOne('order-get-by-id.sql', [':id' => $orderId]);

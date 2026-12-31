@@ -114,7 +114,7 @@ class OrdersController extends AdminController
             'isPaid' => $isPaid,
             'isDispatched' => $isDispatched,
             'canRefund' => ($isPaid || $isDispatched) && empty($order['is_test_payment']), // A sandbox payment moved no money, so there is nothing to refund
-            'canPrintDespatchNote' => $isPaid || $isDispatched,
+            'canPrintDespatchNote' => ($isPaid && !$formattedOrder['is_on_hold']) || $isDispatched,
             // A paid order always carries a provider, but the refund note must still
             // read as a sentence if one is ever missing.
             'refundVenue' => $formattedOrder['provider_label'] === '—' ? 'the payment provider' : $formattedOrder['provider_label'],
@@ -258,6 +258,7 @@ class OrdersController extends AdminController
         return match ($action) {
             'mark_dispatched' => $this->markDispatched($id, $input),
             'record_refund' => $this->recordRefund($id),
+            'release_hold' => $this->releaseHold($id),
             'add_note' => $this->addNote($id, $input),
             default => $this->serviceAction($action, $id, $input),
         };
@@ -310,6 +311,11 @@ class OrdersController extends AdminController
         $isTestPayment = $existing !== null && (bool)$existing['is_test_payment'];
         if ($isTestPayment) {
             throw new \RuntimeException('This was a test-mode payment and was never real money — it must not be shipped.');
+        }
+
+        $hold = (string)($existing['payment_hold'] ?? '');
+        if ($hold !== '') {
+            throw new \RuntimeException('This order is on hold and cannot be dispatched until the hold is released.');
         }
 
         $carrier = \trim((string)($input['tracking_carrier'] ?? ''));
@@ -394,6 +400,35 @@ class OrdersController extends AdminController
     }
 
     /**
+     * Let an order be dispatched again after its payment was disputed or reversed.
+     *
+     * @return array{success: bool, action: string, id: int}
+     */
+    private function releaseHold(int $id): array
+    {
+        if (!$id) throw new \InvalidArgumentException('Missing order ID');
+
+        $released = $this->admin->model->order->releaseHold(id: $id, note: $this->stampedNote('Hold released.'));
+        $nothingChanged = !$released;
+        if ($nothingChanged) throw new \RuntimeException('This order is not on hold.');
+
+        $this->admin->model->changelog->log(
+            description: "Released payment hold on order {$id}",
+            recordType: 'order',
+            recordId: $id,
+        );
+
+        return ['success' => true, 'action' => 'release_hold', 'id' => $id];
+    }
+
+    private function stampedNote(string $note): string
+    {
+        $user = $this->data['admin']['user']['username'] ?? 'admin';
+
+        return \date('Y-m-d H:i') . ' (' . $user . '): ' . $note;
+    }
+
+    /**
      * @param array<string, mixed> $input
      * @return array<string, mixed>
      */
@@ -406,8 +441,7 @@ class OrdersController extends AdminController
         $noteEmpty = $note === '';
         if ($noteEmpty) throw new \InvalidArgumentException('Please enter a note.');
 
-        $user = $this->data['admin']['user']['username'] ?? 'admin';
-        $stamped = \date('Y-m-d H:i') . ' (' . $user . '): ' . $note;
+        $stamped = $this->stampedNote($note);
 
         $this->admin->model->order->appendNote(id: $id, note: $stamped);
 
@@ -443,6 +477,7 @@ class OrdersController extends AdminController
         $external = PaymentProviders::external($this->osmium);
         $order['provider_logo'] = PaymentProviders::logo((string)($order['payment_provider'] ?? ''), $external);
         $order['is_test_payment'] = (bool)($order['is_test_payment'] ?? false);
+        $order['is_on_hold'] = !empty($order['payment_hold']);
         $order['provider_url'] = PaymentProviders::paymentUrl(
             provider: (string)($order['payment_provider'] ?? ''),
             external: $external,

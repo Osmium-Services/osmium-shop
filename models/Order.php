@@ -142,6 +142,14 @@ class Order extends AdminModel
         return $this->database->rowCount() > 0;
     }
 
+    /** @return bool False when the order was not on hold */
+    public function releaseHold(int $id, string $note): bool
+    {
+        $this->run('order-release-hold.sql', [':id' => $id, ':note' => $note]);
+
+        return $this->database->rowCount() > 0;
+    }
+
     public function appendNote(int $id, string $note): void
     {
         $this->run('order-append-note.sql', [':id' => $id, ':note' => $note]);
