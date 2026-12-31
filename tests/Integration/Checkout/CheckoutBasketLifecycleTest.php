@@ -209,6 +209,7 @@ class CheckoutBasketLifecycleTest extends ShopDatabaseTestCase
     {
         $basketId = $this->baskets->getOrCreateBasket($this->session());
         $otherProduct = $this->createTestProduct(['price_exc_tax' => 100.00]);
+        $this->createOptionType(); // This product has a choice of its own, so one id is not too many
         $foreign = $this->createOptionValue(premium: -90.00, descr: 'Other product discount', typeId: $this->createOptionType($otherProduct));
 
         $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, optionValueIds: [$foreign]);
@@ -254,17 +255,7 @@ class CheckoutBasketLifecycleTest extends ShopDatabaseTestCase
         $basketId = $this->baskets->getOrCreateBasket($this->session());
         $deleted = $this->createOptionValue(premium: 50.00, descr: 'Gone', deleted: true);
 
-        $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, optionValueIds: [$deleted, 987654321]);
-
-        $line = $this->baskets->getLines($basketId)['lines'][0];
-        $this->assertEqualsWithDelta(100.00, $line['unit_price_exc_tax'], 0.001);
-    }
-
-    public function test_a_client_supplied_label_never_changes_the_price(): void
-    {
-        $basketId = $this->baskets->getOrCreateBasket($this->session());
-
-        $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, productOptions: 'Free upgrade -90%');
+        $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, optionValueIds: [$deleted]);
 
         $line = $this->baskets->getLines($basketId)['lines'][0];
         $this->assertEqualsWithDelta(100.00, $line['unit_price_exc_tax'], 0.001);
@@ -280,18 +271,6 @@ class CheckoutBasketLifecycleTest extends ShopDatabaseTestCase
 
         $lines = $this->baskets->getLines($basketId)['lines'];
         $this->assertCount(2, $lines, 'The premium unit was merged into the plain line and priced at the plain price');
-    }
-
-    public function test_a_blank_option_label_merges_with_a_line_that_has_none(): void
-    {
-        $basketId = $this->baskets->getOrCreateBasket($this->session());
-
-        $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1);
-        $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, productOptions: '');
-
-        $lines = $this->baskets->getLines($basketId)['lines'];
-        $this->assertCount(1, $lines);
-        $this->assertSame(2, (int) $lines[0]['quantity']);
     }
 
     public function test_the_same_product_and_same_option_still_merges(): void
@@ -335,7 +314,7 @@ class CheckoutBasketLifecycleTest extends ShopDatabaseTestCase
         $kept = $this->createOptionValue(premium: 10.00, descr: 'Finish');
         $deleted = $this->createOptionValue(premium: 10.00, descr: 'Old finish', deleted: true);
 
-        $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, optionValueIds: [$kept, $deleted, 987654321]);
+        $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, optionValueIds: [$kept, $deleted]);
 
         $this->assertSame((string) $kept, $this->baskets->getLines($basketId)['lines'][0]['option_value_ids']);
     }
@@ -364,5 +343,117 @@ class CheckoutBasketLifecycleTest extends ShopDatabaseTestCase
         $lines = $this->baskets->getLines($basketId)['lines'];
         $this->assertCount(1, $lines);
         $this->assertSame(2, (int) $lines[0]['quantity']);
+    }
+
+    // ── options the page would not have offered ──────────────────────────────
+
+    private function dependOn(int $typeId, int $triggerValueId): void
+    {
+        $this->db->prepare(
+            sql: "INSERT INTO {$this->db->tablePrefix()}productoptiontype_dependencies (option_type_id, depends_on_value_id) VALUES (:type, :value)",
+            bindings: [':type' => $typeId, ':value' => $triggerValueId],
+        )->execute();
+    }
+
+    public function test_an_option_hidden_by_the_other_choices_is_refused_so_its_discount_cannot_be_taken(): void
+    {
+        $basketId = $this->baskets->getOrCreateBasket($this->session());
+        $trigger = $this->createOptionValue(premium: 40.00, descr: 'Large kit');
+        $hiddenType = $this->createOptionType();
+        $discount = $this->createOptionValue(premium: -30.00, descr: 'No battery', typeId: $hiddenType);
+        $this->dependOn($hiddenType, $trigger);
+
+        try {
+            $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, optionValueIds: [$discount]);
+            $this->fail('A hidden option was accepted');
+        } catch (\Osmium\Modules\Checkout\Services\ShopOrderException $e) {
+            $this->assertStringContainsString('choose your options again', $e->getMessage());
+        }
+        $this->assertSame([], $this->baskets->getStoredLines($basketId));
+
+        $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, optionValueIds: [$discount, $trigger]);
+        $this->assertEqualsWithDelta(110.00, $this->baskets->getStoredLines($basketId)[0]['unit_price_exc_tax'], 0.001);
+    }
+
+    public function test_more_options_than_the_product_offers_are_refused_before_any_is_looked_up(): void
+    {
+        $basketId = $this->baskets->getOrCreateBasket($this->session());
+        $value = $this->createOptionValue(premium: 5.00, descr: 'A');
+        $model = new class($this->db, 'checkout_baskets') extends CheckoutBasket {
+            public int $lookups = 0;
+
+            public function getOptionValueForProduct(int $valueId, int $productId): ?array
+            {
+                $this->lookups++;
+                return parent::getOptionValueForProduct($valueId, $productId);
+            }
+        };
+
+        try {
+            (new CheckoutBasketService($model))->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, optionValueIds: [$value, ...\range(900000000, 900002000)]);
+            $this->fail('An oversized option list was accepted');
+        } catch (\Osmium\Modules\Checkout\Services\ShopOrderException) {
+            $this->assertSame(0, $model->lookups);
+        }
+    }
+
+    // ── prices follow the shop until the order is placed ─────────────────────
+
+    private function setProductPrice(float $price): void
+    {
+        $this->db->prepare(sql: "UPDATE {$this->db->tablePrefix()}products SET price_exc_tax = :price WHERE id = :id", bindings: [':price' => $price, ':id' => $this->productId])->execute();
+    }
+
+    private function setPremium(int $valueId, float $premium): void
+    {
+        $this->db->prepare(sql: "UPDATE {$this->db->tablePrefix()}productoptionvalues SET option_premium = :premium WHERE id = :id", bindings: [':premium' => $premium, ':id' => $valueId])->execute();
+    }
+
+    public function test_a_line_follows_a_price_rise_and_a_price_cut_when_the_basket_is_viewed(): void
+    {
+        $basketId = $this->baskets->getOrCreateBasket($this->session());
+        $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 2);
+
+        foreach ([125.50, 80.00] as $price) {
+            $this->setProductPrice($price);
+
+            $line = $this->baskets->getLines($basketId)['lines'][0];
+            $this->assertEqualsWithDelta($price, $line['unit_price_exc_tax'], 0.0001);
+            $this->assertSame(2, (int) $line['quantity']);
+            $this->assertEqualsWithDelta($price, $this->baskets->getStoredLines($basketId)[0]['unit_price_exc_tax'], 0.0001, 'The price shown is the one kept');
+        }
+    }
+
+    public function test_a_line_follows_a_changed_option_premium(): void
+    {
+        $basketId = $this->baskets->getOrCreateBasket($this->session());
+        $premium = $this->createOptionValue(premium: 40.00, descr: 'Premium finish');
+        $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, optionValueIds: [$premium]);
+
+        $this->setPremium($premium, 55.25);
+
+        $this->assertEqualsWithDelta(155.25, $this->baskets->getLines($basketId)['lines'][0]['unit_price_exc_tax'], 0.0001);
+    }
+
+    public function test_a_line_that_cannot_be_priced_any_more_keeps_its_last_price_on_view(): void
+    {
+        $basketId = $this->baskets->getOrCreateBasket($this->session());
+        $premium = $this->createOptionValue(premium: 40.00, descr: 'Premium finish');
+        $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1, optionValueIds: [$premium]);
+
+        $this->db->prepare(sql: "UPDATE {$this->db->tablePrefix()}productoptionvalues SET deleted_at = NOW() WHERE id = :id", bindings: [':id' => $premium])->execute();
+
+        $line = $this->baskets->getLines($basketId)['lines'][0];
+        $this->assertEqualsWithDelta(140.00, $line['unit_price_exc_tax'], 0.0001, 'Never silently repriced as the plain product');
+        $this->assertNull($this->baskets->currentPricing($line));
+    }
+
+    public function test_a_premium_finer_than_the_basket_keeps_is_not_a_price_change(): void
+    {
+        $basketId = $this->baskets->getOrCreateBasket($this->session());
+        $this->setProductPrice(1.005);
+        $this->baskets->addLine(basketId: $basketId, productId: $this->productId, quantity: 1);
+
+        $this->assertFalse($this->baskets->priceHasChanged($this->baskets->getStoredLines($basketId)[0]));
     }
 }

@@ -81,6 +81,7 @@ class ShopTotalsService
         $threshold = $config['freeDeliveryThreshold'] ?? null;
 
         $charge = $config['deliveryCharge'] ?? null;
+        if (!\is_numeric($charge)) $charge = null; // Blank or mistyped must stop orders, not turn into free delivery
 
         $deliveryUnconfigured = $charge === null;
         if ($deliveryUnconfigured) \error_log('Shop config carries no deliveryCharge — delivery cannot be quoted on this environment'); // shop.json.php is set per environment and never deployed, so this is a real possibility, not a theoretical one
@@ -89,11 +90,25 @@ class ShopTotalsService
             taxRatePercent: $finance->taxRatePercent(),
             deliveryCharge: $charge === null ? null : (float)$charge,
             highlandsSurcharge: (float)($config['deliverySurchargeHighlands'] ?? 0.0),
-            surchargePostcodes: (array)($config['deliverySurchargePostcodes'] ?? []),
-            excludedPostcodes: (array)($config['deliveryExcludedPostcodes'] ?? []),
+            surchargePostcodes: self::postcodeList($config['deliverySurchargePostcodes'] ?? []),
+            excludedPostcodes: self::postcodeList($config['deliveryExcludedPostcodes'] ?? []),
             freeDeliveryThreshold: $threshold === null ? null : (float)$threshold,
             discounts: $discounts,
         );
+    }
+
+    /**
+     * A postcode setting as a list. Comma text works like a list, and a TBD_ placeholder is an empty one.
+     *
+     * @return list<string>
+     */
+    private static function postcodeList(mixed $setting): array
+    {
+        if (\is_string($setting)) $setting = \str_starts_with($setting, 'TBD_') ? [] : \explode(',', $setting);
+
+        $patterns = \array_map(fn(mixed $pattern): string => \trim((string)$pattern), (array)$setting);
+
+        return \array_values(\array_filter($patterns, fn(string $pattern): bool => $pattern !== ''));
     }
 
     /**
@@ -373,7 +388,7 @@ class ShopTotalsService
      */
     public function outwardCode(string $postcode): ?string
     {
-        $stripped = \preg_replace(pattern: '/[^A-Z0-9]/', replacement: '', subject: \strtoupper($postcode));
+        $stripped = \preg_replace(pattern: '/[\s.\-]+/u', replacement: '', subject: \strtoupper($postcode)); // Only spacing goes: dropping any other character would price a different postcode from the one stored on the order
 
         $isUkFormat = \preg_match(
             pattern: '/^([A-Z]{1,2}[0-9][A-Z0-9]?)[0-9][A-Z]{2}$/',

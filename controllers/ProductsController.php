@@ -633,6 +633,13 @@ class ProductsController extends AdminController
 
         $canUpdatePage = $pageId && $hasPageFields;
         if ($canUpdatePage) {
+            $ownPageIds = \array_map(fn(array $page): int => (int)$page['page_id'], $this->admin->model->product->getPages($productId));
+            $notItsPage = !\in_array($pageId, $ownPageIds, true); // The id comes from the form, and staff who may not edit pages can edit products
+            if ($notItsPage) {
+                \error_log("Page {$pageId} left unchanged: it does not belong to product {$productId}");
+                return;
+            }
+
             try {
                 require_once 'app/core/admin/services/AdminPages.php';
                 $adminPages = $this->pagesService();

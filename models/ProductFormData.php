@@ -59,8 +59,10 @@ class ProductFormData
     private function buildCategoryPath(array $cat, array $categoryLookup): array
     {
         $path = [];
+        $seen = [];
         $current = $cat;
-        while ($current) {
+        while ($current && !isset($seen[$current['id']])) { // Two categories inside each other would never end
+            $seen[$current['id']] = true;
             \array_unshift($path, $current['label']);
             $current = $current['parent_id'] !== null ? ($categoryLookup[$current['parent_id']] ?? null) : null;
         }

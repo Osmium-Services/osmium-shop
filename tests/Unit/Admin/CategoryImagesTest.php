@@ -68,4 +68,18 @@ final class CategoryImagesTest extends TestCase
 
         $this->assertDirectoryDoesNotExist($this->root . '/shop/categories/' . $name);
     }
+
+    public function test_only_images_the_uploader_made_are_ever_deleted(): void
+    {
+        $upload = $this->store('social_image');
+        $shareImage = $this->root . '/social/about-us-social.jpg';
+        \copy($this->root . '/social/' . $upload . '.jpg', $shareImage);
+        $images = new CategoryImages(new ImageTools(), $this->root);
+
+        foreach (['about-us-social', 'cat-about-us', '../social/about-us-social'] as $name) $images->delete('social_image', $name);
+        $this->assertFileExists($shareImage);
+
+        $images->delete('social_image', $upload);
+        $this->assertFileDoesNotExist($this->root . '/social/' . $upload . '.jpg');
+    }
 }

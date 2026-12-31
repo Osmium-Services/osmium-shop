@@ -491,6 +491,24 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
         $this->assertSame('', $admin['productError']);
     }
 
+    public function test_the_forms_still_open_when_two_categories_are_inside_each_other(): void
+    {
+        $table = $this->db->tablePrefix() . 'productcategories';
+        $ids = [];
+        foreach (['Loop A', 'Loop B'] as $label) {
+            $this->db->insert(tableName: $table, data: ['label' => "{$this->runTag} {$label}", 'sort' => 1]);
+            $ids[] = (int) $this->db->lastInsertId();
+        }
+        foreach ([[$ids[0], $ids[1]], [$ids[1], $ids[0]]] as [$id, $parentId]) {
+            $this->db->prepare(sql: "UPDATE {$table} SET parent_id = :parent WHERE id = :id", bindings: [':parent' => $parentId, ':id' => $id])->execute();
+        }
+
+        $categories = $this->screen('add', isPost: false)['data']['admin']['allCategories'];
+
+        $paths = \array_column($categories, 'path', 'id');
+        $this->assertSame("{$this->runTag} Loop B › {$this->runTag} Loop A", $paths[$ids[0]]);
+    }
+
     public function test_a_new_product_is_stored_with_its_own_page_and_logged(): void
     {
         $form = $this->addForm(['model_name' => "{$this->runTag} Inverter 3000"]);
@@ -822,6 +840,25 @@ class ProductsControllerFormsTest extends ShopDatabaseTestCase
             bindings: [':old' => '/' . $page['url']],
         )->single() ?: [];
         $this->assertSame("/{$this->runTag}-new-address", $redirect['path_new']);
+    }
+
+    public function test_saving_a_product_never_changes_a_page_that_is_not_its_own(): void
+    {
+        $id = $this->addProduct();
+        $otherPage = $this->pageOf($this->addProduct(['model_name' => "{$this->runTag} Other"]));
+
+        $this->screen('edit', $this->editForm($id, [
+            'reference' => 'KEPT',
+            'page_id' => (string) $otherPage['id'],
+            'page_url' => "{$this->runTag}-hijacked",
+            'page_title' => 'Hijacked',
+            'page_description' => 'Hijacked words',
+            'page_robots' => 'noindex,follow',
+        ]));
+
+        $this->assertSame($otherPage, $this->pageRow((int) $otherPage['id']));
+        $this->assertSame('KEPT', $this->row($id)['reference']);
+        $this->assertStringContainsString("Page {$otherPage['id']} left unchanged", (string) \file_get_contents($this->errorLog));
     }
 
     public function test_a_page_change_that_fails_is_logged_but_the_product_is_still_saved(): void

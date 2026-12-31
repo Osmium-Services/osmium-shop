@@ -504,6 +504,37 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
         $this->assertNull($this->row($b)['parent_id']);
     }
 
+    public function test_reordering_that_would_put_a_category_inside_itself_is_refused_and_saves_nothing(): void
+    {
+        $a = $this->addCategory('A');
+        $b = $this->addCategory('B', $a);
+        $before = [$this->row($a), $this->row($b)];
+        $moves = [
+            'its own parent' => [['id' => $a, 'sort' => 8, 'parent_id' => $a]],
+            'each other' => [['id' => $b, 'sort' => 9, 'parent_id' => $a], ['id' => $a, 'sort' => 8, 'parent_id' => $b]],
+            'under a child that was not sent' => [['id' => $a, 'sort' => 8, 'parent_id' => $b]],
+        ];
+
+        foreach ($moves as $case => $items) {
+            $this->assertSame('Cannot set parent to a descendant category', $this->act(['action' => 'reorder', 'items' => $items])['error'] ?? null, $case);
+            $this->assertSame($before, [$this->row($a), $this->row($b)], $case);
+        }
+    }
+
+    public function test_a_parent_and_child_can_swap_places(): void
+    {
+        $a = $this->addCategory('A');
+        $b = $this->addCategory('B', $a);
+
+        $this->assertTrue($this->act(['action' => 'reorder', 'items' => [
+            ['id' => $b, 'sort' => 0, 'parent_id' => null],
+            ['id' => $a, 'sort' => 0, 'parent_id' => $b],
+        ]])['ok']);
+
+        $this->assertNull($this->row($b)['parent_id']);
+        $this->assertSame($b, (int) $this->row($a)['parent_id']);
+    }
+
     public function test_reordering_nothing_is_refused(): void
     {
         $this->assertSame('No items to reorder', $this->act(['action' => 'reorder', 'items' => []])['error']);
@@ -598,6 +629,21 @@ class ProductCategoriesControllerTest extends ShopDatabaseTestCase
         $other = $this->act(['action' => 'acquire_lock'], userId: 2);
 
         $this->assertFalse($other['body']['locked']);
+    }
+
+    public function test_saving_after_your_lock_ran_out_leaves_the_next_editors_backup_alone(): void
+    {
+        $this->addCategory('Something to back up');
+        $this->act(['action' => 'acquire_lock'], userId: 1);
+        $this->db->prepare('UPDATE ' . $this->db->tablePrefix() . 'productcategories_lock SET created_at = DATE_SUB(NOW(), INTERVAL 31 MINUTE)')->execute();
+        $this->assertFalse($this->act(['action' => 'acquire_lock'], userId: 2)['body']['locked']);
+        $backedUp = $this->model->productCategory->countSnapshot();
+        $this->assertGreaterThan(0, $backedUp);
+
+        $this->assertTrue($this->act(['action' => 'release_lock'], userId: 1)['ok']);
+
+        $this->assertSame($backedUp, $this->model->productCategory->countSnapshot());
+        $this->assertTrue($this->act(['action' => 'check_lock'], userId: 1)['body']['locked']);
     }
 
     public function test_a_lock_left_for_over_half_an_hour_no_longer_blocks_anyone(): void

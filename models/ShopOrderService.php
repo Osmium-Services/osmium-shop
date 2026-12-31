@@ -58,8 +58,7 @@ class ShopOrderService
         ?string $userAgent,
         ?string $couponCode = null,
     ): array {
-        $contents = $this->basket->getLines($basketId);
-        $lines = $contents['lines'];
+        $lines = $this->basket->getStoredLines($basketId); // The prices the customer was shown, checked against today's below
 
         $basketEmpty = empty($lines);
         if ($basketEmpty) throw new ShopOrderException('Your basket is empty.');
@@ -67,6 +66,12 @@ class ShopOrderService
         foreach ($lines as $line) {
             $stillForSale = $this->basket->isPurchasable((int)$line['product_id']); // A product can be discontinued after it went into the basket
             if (!$stillForSale) throw new ShopOrderException("{$line['product_title']} is no longer available. Please remove it from your basket.");
+
+            $optionGone = $this->basket->currentPricing($line) === null;
+            if ($optionGone) throw new ShopOrderException("An option you chose for {$line['product_title']} is no longer available. Please remove it from your basket and add it again.");
+
+            $priceChanged = $this->basket->priceHasChanged($line); // Not updated here: paying again must not accept a price that was never on screen
+            if ($priceChanged) throw new ShopOrderException("The price of {$line['product_title']} has changed. Please reload this page to see your new total before you pay.");
         }
 
         (new CheckoutGuards($this->orders->database))->check('order.check', [

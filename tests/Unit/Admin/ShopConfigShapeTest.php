@@ -41,6 +41,15 @@ final class ShopConfigShapeTest extends TestCase
         $this->assertSame(3, $out['delivery']['excluded_postcodes']);
     }
 
+    public function test_an_unset_delivery_charge_is_not_reported_as_free_delivery(): void
+    {
+        $unset = ShopReportsMcp::shapeConfig(self::SHOP, ['deliveryCharge' => null] + self::CHECKOUT, [], 'none');
+        $free = ShopReportsMcp::shapeConfig(self::SHOP, ['deliveryCharge' => 0] + self::CHECKOUT, [], 'none');
+
+        $this->assertNull($unset['delivery']['charge']);
+        $this->assertSame(0.0, $free['delivery']['charge']);
+    }
+
     public function test_the_chosen_provider_is_ready_only_when_the_service_says_so(): void
     {
         $offered = ['stripe' => ['id' => 'stripe', 'label' => 'Stripe', 'ready' => true, 'frontend' => ['secret' => 'sk_live_x']]];

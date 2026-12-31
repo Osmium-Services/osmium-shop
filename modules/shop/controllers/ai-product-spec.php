@@ -33,9 +33,7 @@ if ($notFound) {
     $this->osmium->jsonError("No product at '{$slug}'", 404);
 }
 
-$scheme = $this->osmium->request->isHTTPS() ? 'https://' : 'http://';
-$host = $_SERVER['HTTP_HOST'];
-$productURL = "{$scheme}{$host}/{$product['page_url']}/";
+$productURL = "{$this->osmium->config->site->FQDN}/{$product['page_url']}/"; // Never the request's host: a shared cache may keep this record
 
 // Turns block-level boundaries into paragraph breaks before stripping tags, so
 // hard line-wraps inside a single paragraph collapse to spaces but distinct

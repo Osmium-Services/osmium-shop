@@ -192,7 +192,7 @@ class AiProductSpecControllerTest extends ShopDatabaseTestCase
         $this->assertSame('5012345678900', $record['gtin13']);
         $this->assertSame("Model {$this->tag}", $record['name']);
         $this->assertSame("Brand {$this->tag}", $record['brand']);
-        $this->assertSame("http://shop.test/{$product['slug']}/", $record['url']);
+        $this->assertSame("https://shop.test/{$product['slug']}/", $record['url']);
         $this->assertEquals(100, $record['price_gbp_exc_vat']);
         $this->assertEquals(120, $record['price_gbp_inc_vat']);
         $this->assertNotSame('', $record['availability']);
@@ -214,15 +214,13 @@ class AiProductSpecControllerTest extends ShopDatabaseTestCase
         $this->assertSame(11.99, $record['price_gbp_inc_vat']);
     }
 
-    public function test_the_url_uses_https_when_the_visit_is_secure(): void
+    public function test_the_url_is_the_sites_own_address_whatever_the_request_claims(): void
     {
-        $_SERVER['HTTPS'] = 'on';
+        $_SERVER['HTTP_HOST'] = 'evil.example';
         $product = $this->product();
-        $this->assertSame("https://shop.test/{$product['slug']}/", \json_decode($this->request($product['slug'], 'json')['output'], true)['url']);
 
-        unset($_SERVER['HTTPS']);
-        $_SERVER['SERVER_PORT'] = '443';
-        $this->assertSame("https://shop.test/{$product['slug']}/", \json_decode($this->request($product['slug'], 'json')['output'], true)['url']); // @phpstan-ignore method.alreadyNarrowedType (the request is made again after the server settings change)
+        $this->assertSame("https://shop.test/{$product['slug']}/", \json_decode($this->request($product['slug'], 'json')['output'], true)['url']);
+        $this->assertStringContainsString("- **URL:** https://shop.test/{$product['slug']}/\n", $this->request($product['slug'], 'md')['output']);
     }
 
     public function test_the_description_is_turned_into_plain_paragraphs(): void
@@ -246,7 +244,7 @@ class AiProductSpecControllerTest extends ShopDatabaseTestCase
         $raw = $this->request($product['slug'], 'json')['output'];
 
         $this->assertStringContainsString("{\n    \"sku\"", $raw);
-        $this->assertStringContainsString("http://shop.test/{$product['slug']}/", $raw);
+        $this->assertStringContainsString("https://shop.test/{$product['slug']}/", $raw);
         $this->assertStringContainsString('Costs £5', $raw);
     }
 
@@ -306,7 +304,7 @@ class AiProductSpecControllerTest extends ShopDatabaseTestCase
         $md = $this->request($product['slug'], 'md')['output'];
 
         $this->assertStringStartsWith("# Brand {$this->tag} Model {$this->tag}\n\n- **SKU:** REF-{$this->tag}\n- **GTIN-13:** 5012345678900\n- **Price:** £120.00 inc VAT (£100.00 ex VAT)\n- **Availability:** ", $md);
-        $this->assertStringContainsString("- **URL:** http://shop.test/{$product['slug']}/\n\n## Description\n\nA fine thing.\n\n", $md);
+        $this->assertStringContainsString("- **URL:** https://shop.test/{$product['slug']}/\n\n## Description\n\nA fine thing.\n\n", $md);
         $this->assertStringEndsWith("---\n\n## Zq Shop guidance\n\n_Not yet available for this product._\n", $md);
         $this->assertStringNotContainsString('## Technical specifications', $md);
         $this->assertStringNotContainsString('## FAQ', $md);

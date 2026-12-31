@@ -81,6 +81,53 @@ class ShopOrderServiceTest extends ShopDatabaseTestCase
         $this->orders->createPendingOrder(basketId: $basketId, customer: $this->validCustomer(), ipAddress: '127.0.0.1', userAgent: 'PHPUnit');
     }
 
+    public function test_a_price_changed_since_the_basket_was_shown_stops_the_order_until_it_is_shown_again(): void
+    {
+        $basketId = $this->baskets->getOrCreateBasket('order-test-' . \uniqid());
+        $this->baskets->addLine(basketId: $basketId, productId: $this->testProductId, quantity: 1);
+        $this->db->prepare(sql: "UPDATE {$this->db->tablePrefix()}products SET price_exc_tax = 321.00 WHERE id = :id", bindings: [':id' => $this->testProductId])->execute();
+
+        for ($attempt = 1; $attempt <= 2; $attempt++) { // Pressing pay again must not slip the new price through unseen
+            try {
+                $this->orders->createPendingOrder(basketId: $basketId, customer: $this->validCustomer(), ipAddress: '127.0.0.1', userAgent: 'PHPUnit');
+                $this->fail("Attempt {$attempt} was accepted at a price the customer had not been shown");
+            } catch (\Osmium\Modules\Checkout\Services\ShopOrderException $e) {
+                $this->assertStringContainsString('price', $e->getMessage());
+                $this->assertStringContainsString('reload', $e->getMessage());
+            }
+        }
+
+        $this->baskets->getLines($basketId);
+        $order = $this->orders->createPendingOrder(basketId: $basketId, customer: $this->validCustomer(), ipAddress: '127.0.0.1', userAgent: 'PHPUnit');
+        $this->assertEqualsWithDelta(321.00, (float) $order['totals']['subtotal_exc_tax'], 0.001);
+    }
+
+    public function test_an_option_deleted_after_it_was_added_cannot_be_ordered(): void
+    {
+        $prefix = $this->db->tablePrefix();
+        $this->db->prepare(sql: "INSERT INTO {$prefix}productoptiontypes (product_id, type_label, type_slug) VALUES (:id, 'Cable', :slug)", bindings: [':id' => $this->testProductId, ':slug' => 't' . \uniqid()])->execute();
+        $typeId = (int) $this->db->lastInsertId();
+        $this->db->prepare(sql: "INSERT INTO {$prefix}productoptionvalues (option_type_id, option_premium, option_descr) VALUES (:type, 10, 'Long')", bindings: [':type' => $typeId])->execute();
+        $valueId = (int) $this->db->lastInsertId();
+        $basketId = $this->baskets->getOrCreateBasket('order-test-' . \uniqid());
+        $this->baskets->addLine(basketId: $basketId, productId: $this->testProductId, quantity: 1, optionValueIds: [$valueId]);
+        $this->db->prepare(sql: "UPDATE {$prefix}productoptionvalues SET deleted_at = NOW() WHERE id = :id", bindings: [':id' => $valueId])->execute();
+
+        $this->expectException(\Osmium\Modules\Checkout\Services\ShopOrderException::class);
+        $this->expectExceptionMessage('option you chose');
+        $this->orders->createPendingOrder(basketId: $basketId, customer: $this->validCustomer(), ipAddress: '127.0.0.1', userAgent: 'PHPUnit');
+    }
+
+    public function test_a_price_change_after_the_order_is_placed_leaves_the_order_alone(): void
+    {
+        $orderId = $this->pendingOrderId();
+        $before = $this->found($this->orders->getOrder($orderId))['total_inc_tax'];
+        $this->db->prepare(sql: "UPDATE {$this->db->tablePrefix()}products SET price_exc_tax = 999.00 WHERE id = :id", bindings: [':id' => $this->testProductId])->execute();
+
+        $this->assertIsInt($this->orders->markPaid(orderId: $orderId, captureRef: 'CAP-OLD', payerEmail: null));
+        $this->assertSame($before, $this->found($this->orders->getOrder($orderId))['total_inc_tax']);
+    }
+
     public function test_mark_paid_is_idempotent(): void
     {
         $basketId = $this->baskets->getOrCreateBasket('order-test-' . \uniqid());

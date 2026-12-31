@@ -105,6 +105,20 @@ class ShopTotalsServiceTest extends TestCase
         $this->assertSame(ShopTotalsService::ZONE_HIGHLANDS, $zone);
     }
 
+    public function test_ordinary_ways_of_typing_a_postcode_are_all_understood(): void
+    {
+        foreach (['JE23AA', 'je2 3aa', "JE2\u{00A0}3AA", 'JE2.3AA', "\tJE2  3AA\n"] as $typed) {
+            $this->assertSame(ShopTotalsService::ZONE_EXCLUDED, $this->service()->resolveZone($typed), $typed);
+        }
+    }
+
+    public function test_a_postcode_with_any_other_character_is_refused_rather_than_priced_without_it(): void
+    {
+        foreach (["\u{0408}E2 3AB", 'JE2 3AB!', '*GL20 8JH', "GL20 8JH\xFF"] as $typed) { // The first J is Cyrillic: dropped, it left E2, a mainland address
+            $this->assertSame(ShopTotalsService::ZONE_UNKNOWN, $this->service()->resolveZone($typed));
+        }
+    }
+
     public function test_invalid_postcode_resolves_to_unknown(): void
     {
         $zone = $this->service()->resolveZone('NOT A POSTCODE');
@@ -296,6 +310,43 @@ class ShopTotalsServiceTest extends TestCase
 
         $this->assertSame(ShopTotalsService::ZONE_HIGHLANDS, $service->resolveZone('ZE1 0AA'));
         $this->assertSame(ShopTotalsService::ZONE_EXCLUDED, $service->resolveZone('JE2 3AA'));
+    }
+
+    public function test_postcode_lists_may_be_written_as_comma_text_and_a_placeholder_is_no_list(): void
+    {
+        $service = ShopTotalsService::fromConfig([
+            'deliveryCharge' => 6.95,
+            'deliverySurchargePostcodes' => 'ZE, IV',
+            'deliveryExcludedPostcodes' => 'GY, JE,',
+        ], $this->finance());
+
+        $this->assertSame(ShopTotalsService::ZONE_HIGHLANDS, $service->resolveZone('IV3 5SN'));
+        $this->assertSame(ShopTotalsService::ZONE_EXCLUDED, $service->resolveZone('GY1 1AA'));
+        $this->assertSame(ShopTotalsService::ZONE_EXCLUDED, $service->resolveZone('JE2 3AA'));
+        $this->assertSame(ShopTotalsService::ZONE_MAINLAND, $service->resolveZone('GL20 8JH'));
+
+        $placeholder = ShopTotalsService::fromConfig(['deliveryCharge' => 0, 'deliveryExcludedPostcodes' => 'TBD_LIST'], $this->finance());
+        $this->assertSame(ShopTotalsService::ZONE_MAINLAND, $placeholder->resolveZone('TB1 1AA'));
+    }
+
+    public function test_a_new_shop_cannot_take_orders_until_delivery_is_set_and_never_delivers_outside_uk_vat(): void
+    {
+        $file = (string) \file_get_contents(__DIR__ . '/../../../config-defaults/checkout.json.php');
+        $shipped = \json_decode(\substr($file, (int) \strpos($file, '{')), true, 512, JSON_THROW_ON_ERROR)['checkout'];
+
+        $service = ShopTotalsService::fromConfig($shipped, $this->finance());
+
+        $this->assertFalse($service->calculate([$this->line(100.00, 1)], 'GL20 8JH')['delivery_configured']);
+        $this->assertSame(ShopTotalsService::ZONE_EXCLUDED, $service->resolveZone('JE2 3AA'));
+        $this->assertSame(ShopTotalsService::ZONE_EXCLUDED, $service->resolveZone('GY1 1AA'));
+    }
+
+    public function test_a_charge_that_is_not_a_number_is_not_free_delivery(): void
+    {
+        foreach (['', '£6.95', 'TBD_CHARGE'] as $charge) {
+            $service = ShopTotalsService::fromConfig(['deliveryCharge' => $charge], $this->finance());
+            $this->assertFalse($service->calculate([$this->line(100.00, 1)], 'GL20 8JH')['delivery_configured']);
+        }
     }
 
     private function finance(float $taxRatePercent = 20.0): StoreFinance

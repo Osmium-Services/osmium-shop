@@ -83,6 +83,16 @@ class CheckoutBasket extends CheckoutModel
         return $this->database->rowCount() > 0;
     }
 
+    public function updateItemPrice(int $basketId, int $itemId, float $unitPriceExcTax, float $weight): void
+    {
+        $this->run('basket-item-update-price.sql', [
+            ':id' => $itemId,
+            ':basket_id' => $basketId,
+            ':unit_price_exc_tax' => $unitPriceExcTax,
+            ':weight' => $weight,
+        ]);
+    }
+
     public function deleteItem(int $basketId, int $itemId): bool
     {
         $this->run('basket-item-delete.sql', [':id' => $itemId, ':basket_id' => $basketId]);

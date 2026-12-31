@@ -1,10 +1,10 @@
 <?php exit(); ?>
 {
     "checkout": {
-        "deliveryCharge": 0.0,
+        "deliveryCharge": null,
         "deliverySurchargeHighlands": 0.0,
         "deliverySurchargePostcodes": [],
-        "deliveryExcludedPostcodes": "TBD_UK_MAINLAND_ONLY_POSTCODE_LIST",
+        "deliveryExcludedPostcodes": ["GY", "JE"],
         "freeDeliveryThreshold": null,
         "paymentProvider": "none"
     }

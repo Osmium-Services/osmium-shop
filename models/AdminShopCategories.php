@@ -130,6 +130,9 @@ class AdminShopCategories
      */
     public function releaseLock(int $userId): void
     {
+        $lockRanOut = !$this->hasOwnBackup($userId);
+        if ($lockRanOut) return; // The one shared backup may by now be the next editor's
+
         $this->category->deleteLockByUser($userId);
         $this->category->truncateSnapshot();
         $this->category->truncateAssocSnapshot();
@@ -387,9 +390,36 @@ class AdminShopCategories
         $itemsEmpty = empty($items);
         if ($itemsEmpty) throw new \Exception('No items to reorder');
 
+        $this->refuseLoop($items);
+
         foreach ($items as $item) {
             $itemParentId = $item['parent_id'] ? (int)$item['parent_id'] : null;
             $this->category->reorderItem((int)$item['id'], (int)$item['sort'], $itemParentId);
+        }
+    }
+
+    /**
+     * Refuse an arrangement that puts a category inside itself. Judged on the finished tree, so a parent and
+     * child may swap places in one save.
+     *
+     * @param array<int, array<string, mixed>> $items
+     * @throws \Exception when a moved category ends up under itself
+     */
+    private function refuseLoop(array $items): void
+    {
+        $parents = \array_column($this->category->getSimpleList(), 'parent_id', 'id');
+        foreach ($items as $item) {
+            $parents[(int)$item['id']] = $item['parent_id'];
+        }
+
+        foreach ($items as $item) {
+            $seen = [];
+            $id = (int)$item['id'];
+            while ($id !== 0) {
+                if (isset($seen[$id])) throw new \Exception('Cannot set parent to a descendant category');
+                $seen[$id] = true;
+                $id = (int)($parents[$id] ?? 0);
+            }
         }
     }
 

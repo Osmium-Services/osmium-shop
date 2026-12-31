@@ -7,6 +7,7 @@ use Osmium\Modules\Checkout\Models\CheckoutBasket;
 use Osmium\Modules\Checkout\Models\CheckoutDiscount;
 use Osmium\Modules\Checkout\Services\ShopDiscountService;
 use Osmium\Modules\Checkout\Services\ShopOrderException;
+use Osmium\Core\Features\IpRateLimiter;
 use Osmium\Core\Library\PaymentProviders;
 use Osmium\Modules\Checkout\Services\ShopTotalsService;
 use Osmium\Modules\Shop\Models\ShopProduct;
@@ -75,17 +76,17 @@ $priceAndDecorate = function (array $lines) use ($totalsService, $discountsSuppo
 try {
     switch ($action) {
         case 'get':
-            $basketId = $baskets->getOrCreateBasket($sessionId);
-            $this->osmium->jsonSuccess(['success' => true, 'basket_id' => $basketId] + $priceAndDecorate($baskets->getLines($basketId)['lines']));
+            $basketId = $baskets->findBasketId($sessionId);
+            $lines = $basketId === null ? [] : $baskets->getLines($basketId)['lines'];
+            $this->osmium->jsonSuccess(['success' => true, 'basket_id' => $basketId] + $priceAndDecorate($lines));
 
         case 'add':
             $productId = (int)($input['product_id'] ?? 0);
             $quantity = \max(1, (int)($input['quantity'] ?? 1));
-            $productOptions = $input['product_options'] ?? null;
             $optionValueIds = \array_map('intval', (array)($input['option_value_ids'] ?? []));
 
             $basketId = $baskets->getOrCreateBasket($sessionId);
-            $baskets->addLine(basketId: $basketId, productId: $productId, quantity: $quantity, productOptions: $productOptions, optionValueIds: $optionValueIds);
+            $baskets->addLine(basketId: $basketId, productId: $productId, quantity: $quantity, optionValueIds: $optionValueIds);
 
             $this->osmium->jsonSuccess(['success' => true, 'basket_id' => $basketId] + $priceAndDecorate($baskets->getLines($basketId)['lines']));
 
@@ -107,6 +108,10 @@ try {
             $this->osmium->jsonSuccess(['success' => true] + $priceAndDecorate($baskets->getLines($basketId)['lines']));
 
         case 'apply_coupon':
+            $limiter = new IpRateLimiter(namespace: 'shop-coupon', maxAttempts: 20, windowSeconds: 600); // Every try counts, so a run of guesses cannot end on a hit
+            $tooManyTries = $limiter->tooManyRequests($this->osmium->ipAddress->getVisitorIP($this->osmium->config->site->trustProxyHeaders ?? false));
+            if ($tooManyTries) $this->osmium->jsonError('Too many coupon attempts. Please wait a few minutes and try again.', 429);
+
             $code = \trim((string)($input['code'] ?? ''));
             $lookup = $discountService === null ? null : fn(string $c) => $discountService->activeCouponByCode($c);
             $couponError = BasketCouponCheck::error(code: $code, lookup: $lookup);

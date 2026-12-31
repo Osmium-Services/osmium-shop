@@ -83,7 +83,16 @@ class BasketActionTest extends ShopDatabaseTestCase
         $this->assertSame([], $response['body']['lines']);
         $this->assertSame('GBP', $response['body']['currency']);
         $this->assertFalse($response['body']['discounts_enabled']);
-        $this->assertGreaterThan(0, $response['body']['basket_id']);
+        $this->assertNull($response['body']['basket_id'], 'Looking at a basket must not write one');
+    }
+
+    public function test_reading_shows_the_basket_the_visitor_already_has(): void
+    {
+        $added = $this->add();
+        $read = $this->act(['action' => 'get'], withToken: false);
+
+        $this->assertSame($added['body']['basket_id'], $read['body']['basket_id']);
+        $this->assertCount(1, $read['body']['lines']);
     }
 
     // ── refusing changes without a valid token ───────────────────────────────
@@ -137,6 +146,20 @@ class BasketActionTest extends ShopDatabaseTestCase
     {
         $this->assertSame(1, (int) $this->add(quantity: 0)['body']['lines'][0]['quantity']);
         $this->assertSame(2, (int) $this->add(quantity: -5)['body']['lines'][0]['quantity']); // Same line, one more
+    }
+
+    public function test_an_option_label_sent_by_the_browser_is_never_kept(): void
+    {
+        $response = $this->act([
+            'action' => 'add',
+            'product_id' => $this->productId,
+            'product_options' => 'Long cable (CAB-5M)', // Staff pick the item from this label, so only the shop may write it
+            'option_value_ids' => [],
+        ]);
+
+        $this->assertTrue($response['ok']);
+        $this->assertNull($response['body']['lines'][0]['product_options']);
+        $this->assertEqualsWithDelta(100.00, (float) $response['body']['subtotal_exc_tax'], 0.001);
     }
 
     public function test_adding_the_same_product_again_adds_to_its_line(): void
@@ -324,6 +347,24 @@ class BasketActionTest extends ShopDatabaseTestCase
         $this->assertTrue($applied['body']['free_delivery']);
         $this->assertSame('FREEDEL', $applied['body']['discount']['code']);
         $this->assertEqualsWithDelta(120.00, (float) $applied['body']['total_inc_tax'], 0.001); // Delivery waived, goods untouched
+    }
+
+    public function test_coupon_guessing_stops_after_twenty_tries_even_for_a_good_code(): void
+    {
+        ControllerHarness::resetProviderMemo(['fake' => $this->fakeProvider()]);
+        $this->createCoupon('GUESSME', 10);
+        $this->add();
+        for ($try = 1; $try <= 20; $try++) {
+            $wrong = $this->act(['action' => 'apply_coupon', 'code' => "WRONG{$try}"], checkout: ['paymentProvider' => 'fake']);
+            $this->assertStringNotContainsString('Too many', $wrong['body']['error']);
+        }
+
+        $limited = $this->act(['action' => 'apply_coupon', 'code' => 'GUESSME'], checkout: ['paymentProvider' => 'fake']);
+
+        $this->assertFalse($limited['ok']);
+        $this->assertSame(429, $limited['status']);
+        $this->assertStringContainsString('Too many', $limited['body']['error']);
+        $this->assertTrue($this->add()['ok'], 'Only coupons are limited, not shopping');
     }
 
     public function test_removing_a_coupon_when_none_is_applied_is_harmless(): void

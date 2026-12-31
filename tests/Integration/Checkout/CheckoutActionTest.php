@@ -616,4 +616,33 @@ class CheckoutActionTest extends ShopDatabaseTestCase
         $this->assertFalse($response['body']['success']);
         $this->assertSame('pending', $this->storedOrder()['status']);
     }
+
+    public function test_checkout_refuses_a_price_the_customer_has_not_seen_and_writes_no_order(): void
+    {
+        $this->fillBasket();
+        $this->db->prepare(sql: "UPDATE {$this->db->tablePrefix()}products SET price_exc_tax = 150.00 WHERE id = :id", bindings: [':id' => $this->productId])->execute();
+
+        $refused = $this->createOrder();
+
+        $this->assertFalse($refused['ok']);
+        $this->assertStringContainsString('has changed', $refused['body']['error']);
+        $this->assertSame($this->ordersAtStart, $this->orderTotal());
+    }
+
+    public function test_only_twenty_orders_can_be_started_in_ten_minutes_and_form_mistakes_do_not_count(): void
+    {
+        $this->fillBasket();
+        for ($mistake = 1; $mistake <= 5; $mistake++) $this->createOrder(['customer_email' => 'not-an-email']);
+        for ($order = 1; $order <= 20; $order++) {
+            FakePaymentProvider::$createAnswer = ['ref' => "FAKE-REF-{$order}", 'client_secret' => 'secret', 'test_mode' => true]; // A real provider never gives the same reference twice
+            $this->assertTrue($this->createOrder()['body']['success'], "Order {$order}");
+        }
+
+        $limited = $this->createOrder();
+
+        $this->assertFalse($limited['ok']);
+        $this->assertSame(429, $limited['status']);
+        $this->assertStringContainsString('Too many', $limited['body']['error']);
+        $this->assertSame($this->ordersAtStart + 20, $this->orderTotal());
+    }
 }

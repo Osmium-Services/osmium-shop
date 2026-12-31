@@ -51,6 +51,22 @@ class CheckoutKitParts
     }
 
     /**
+     * Whether every one of these option types is shown to a customer who made these choices.
+     *
+     * @param array<int> $typeIds
+     * @param array<int> $chosenIds
+     */
+    public function allOffered(int $productId, array $typeIds, array $chosenIds): bool
+    {
+        $dependenciesByType = $this->dependenciesByType($productId);
+        foreach ($typeIds as $typeId) {
+            if (!$this->typeApplies($dependenciesByType[$typeId] ?? [], $chosenIds)) return false;
+        }
+
+        return true;
+    }
+
+    /**
      * @param array<int> $optionValueIds
      * @return array<int, array<string, mixed>> Known, undeleted values only, lowest id first
      */

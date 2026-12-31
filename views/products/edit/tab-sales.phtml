@@ -13,7 +13,7 @@
                 <div class="card-body">
                     <div class="row mb-3">
                         <div class="col-md-3">
-                            <label for="price_exc_tax" class="form-label fw-semibold">Price (ex <?= $shop['taxName'] ?>)</label>
+                            <label for="price_exc_tax" class="form-label fw-semibold">Price (ex <?= \htmlspecialchars($shop['taxName']) ?>)</label>
                             <div class="input-group">
                                 <span class="input-group-text">&pound;</span>
                                 <input type="number" step="0.01" class="form-control" id="price_exc_tax" name="price_exc_tax"
@@ -21,7 +21,7 @@
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <label for="price_inc_tax" class="form-label fw-semibold">Price (inc <?= $shop['taxName'] ?>)</label>
+                            <label for="price_inc_tax" class="form-label fw-semibold">Price (inc <?= \htmlspecialchars($shop['taxName']) ?>)</label>
                             <div class="input-group">
                                 <span class="input-group-text">&pound;</span>
                                 <input type="number" step="0.01" class="form-control" id="price_inc_tax"
@@ -29,7 +29,7 @@
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <label for="rrp_exc_tax" class="form-label fw-semibold">RRP (ex <?= $shop['taxName'] ?>)</label>
+                            <label for="rrp_exc_tax" class="form-label fw-semibold">RRP (ex <?= \htmlspecialchars($shop['taxName']) ?>)</label>
                             <div class="input-group">
                                 <span class="input-group-text">&pound;</span>
                                 <input type="number" step="0.01" class="form-control" id="rrp_exc_tax" name="rrp_exc_tax"
@@ -37,7 +37,7 @@
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <label for="rrp_inc_tax" class="form-label fw-semibold">RRP (inc <?= $shop['taxName'] ?>)</label>
+                            <label for="rrp_inc_tax" class="form-label fw-semibold">RRP (inc <?= \htmlspecialchars($shop['taxName']) ?>)</label>
                             <div class="input-group">
                                 <span class="input-group-text">&pound;</span>
                                 <input type="number" step="0.01" class="form-control" id="rrp_inc_tax"

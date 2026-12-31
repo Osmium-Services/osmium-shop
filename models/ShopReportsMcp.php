@@ -124,7 +124,7 @@ class ShopReportsMcp
                 'hosted_payment_services' => \array_map(static fn(array $h): string => \mb_substr((string) ($h['label'] ?? ''), 0, 60), $hosted),
             ],
             'delivery' => [
-                'charge' => (float) ($checkout['deliveryCharge'] ?? 0),
+                'charge' => \is_numeric($checkout['deliveryCharge'] ?? null) ? (float) $checkout['deliveryCharge'] : null, // Null is not set, which stops orders; 0 is free delivery
                 'free_delivery_threshold' => isset($checkout['freeDeliveryThreshold']) ? (float) $checkout['freeDeliveryThreshold'] : null,
                 'highlands_surcharge' => (float) ($checkout['deliverySurchargeHighlands'] ?? 0),
                 'surcharge_postcodes' => self::count($checkout['deliverySurchargePostcodes'] ?? null),

@@ -1,5 +1,6 @@
 <?php
 
+use Osmium\Core\Features\IpRateLimiter;
 use Osmium\Core\Library\ServiceHooks;
 use Osmium\Core\Library\ServiceLoader;
 use Osmium\Core\Models\ServiceModel;
@@ -110,7 +111,7 @@ try {
     switch ($action) {
         case 'create_order':
             $basketId = $basketService->getOrCreateBasket($sessionId);
-            $basketEmpty = empty($basketService->getLines($basketId)['lines']);
+            $basketEmpty = empty($basketService->getStoredLines($basketId));
             if ($basketEmpty) $this->osmium->jsonError('Your basket is empty.');
 
             $errors = $validator->validate($input); // Revalidated here: the form's own validation is a convenience, and this endpoint is reachable without it
@@ -121,6 +122,10 @@ try {
                     'error' => 'Please check the details you entered.',
                 ]);
             }
+
+            $limiter = new IpRateLimiter(namespace: 'shop-order', maxAttempts: 20, windowSeconds: 600); // After validation, so correcting the form never uses up a try
+            $tooManyOrders = $limiter->tooManyRequests($this->osmium->ipAddress->getVisitorIP($this->osmium->config->site->trustProxyHeaders ?? false));
+            if ($tooManyOrders) $this->osmium->jsonError('Too many attempts. Please wait a few minutes and try again.', 429);
 
             $order = $orderService->createPendingOrder(
                 basketId: $basketId,

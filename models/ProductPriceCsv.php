@@ -52,7 +52,7 @@ class ProductPriceCsv
      */
     private function writeProductRow($output, array $product): void
     {
-        \fputcsv(stream: $output, fields: ['Product', $product['id'], $product['brand_name'], $product['model_name'], $product['reference'], '', '', $product['price_exc_tax'], $product['rrp_exc_tax'], $product['status_name'], $product['packed_weight']], escape: '\\');
+        \fputcsv(stream: $output, fields: ['Product', $product['id'], $this->plainText($product['brand_name']), $this->plainText($product['model_name']), $this->plainText($product['reference']), '', '', $product['price_exc_tax'], $product['rrp_exc_tax'], $this->plainText($product['status_name']), $product['packed_weight']], escape: '\\');
     }
 
     /**
@@ -61,9 +61,16 @@ class ProductPriceCsv
      */
     private function writeOptionRow($output, array $option): void
     {
-        \fputcsv(stream: $output, fields: ['Option', $option['option_id'], '', '', $option['option_reference'], $option['type_label'], $option['option_descr'], $option['option_premium'], $option['option_rrp'], '', $option['option_packed_weight']], escape: '\\');
+        \fputcsv(stream: $output, fields: ['Option', $option['option_id'], '', '', $this->plainText($option['option_reference']), $this->plainText($option['type_label']), $this->plainText($option['option_descr']), $option['option_premium'], $option['option_rrp'], '', $option['option_packed_weight']], escape: '\\');
     }
 
+    /** A spreadsheet runs a cell starting with one of these as a formula; a leading apostrophe makes it text. The import never reads these columns. */
+    private function plainText(?string $value): string
+    {
+        $value = (string)$value;
+
+        return \preg_match('/^[=+\-@\t\r]/', $value) === 1 ? "'{$value}" : $value;
+    }
 
     /**
      * @param array<string, mixed> $file

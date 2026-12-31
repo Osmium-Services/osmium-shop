@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Helpers;
 
+use Osmium\Core\Library\Cache;
+use Osmium\Core\Library\IpAddress;
 use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Core\Library\ResponseSentException;
 use Osmium\Core\Library\StoreFinance;
@@ -57,6 +59,7 @@ final class ControllerHarness
         ) {
             /** @var array{ok: bool, body: array<string, mixed>, status: int}|null */
             public ?array $response = null;
+            public IpAddress $ipAddress;
 
             /**
              * @param array<string, mixed> $input
@@ -68,6 +71,7 @@ final class ControllerHarness
                 StoreFinance $finance,
             ) {
                 StoreFinance::useFor($this, $finance);
+                $this->ipAddress = new IpAddress();
             }
 
             /**
@@ -124,7 +128,8 @@ final class ControllerHarness
 
     /**
      * Give the controller a PHP session with the given CSRF token. A session another test left started is
-     * closed first, since its id cannot be changed while it is active.
+     * closed first, since its id cannot be changed while it is active. The visitor gets an address of their
+     * own, so one test's attempts never count towards another's limit.
      *
      * @return array{id: string, data: array<string, mixed>} what endSession() needs to put things back
      */
@@ -137,6 +142,7 @@ final class ControllerHarness
         $state = ['id' => (string) \session_id(), 'data' => $previousData];
         \session_id('harness-' . \uniqid());
         $_SESSION = ['token' => $token];
+        $_SERVER['REMOTE_ADDR'] = \implode('.', [10, \random_int(0, 255), \random_int(0, 255), \random_int(1, 254)]);
 
         return $state;
     }
@@ -147,6 +153,8 @@ final class ControllerHarness
     public static function endSession(array $state): void
     {
         $_SESSION = $state['data'];
+        unset($_SERVER['REMOTE_ADDR']);
+        foreach (['shop-coupon', 'shop-order'] as $limit) (new Cache(namespace: "rate-limit-{$limit}"))->clear();
         \session_id($state['id']);
     }
 

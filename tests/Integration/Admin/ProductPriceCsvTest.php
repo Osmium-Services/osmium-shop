@@ -172,6 +172,29 @@ class ProductPriceCsvTest extends ShopDatabaseTestCase
         return $this->csv->import(['name' => $name, 'type' => $type, 'error' => $error, 'tmp_name' => $path]);
     }
 
+    public function test_text_a_spreadsheet_would_run_as_a_formula_is_exported_as_text_and_still_imports(): void
+    {
+        $id = $this->product(['model_name' => '=HYPERLINK("https://example.test")', 'reference' => '-REF', 'price_exc_tax' => 42.00]);
+        $optionId = $this->option($id, ['option_descr' => '+10mm', 'option_reference' => '@REF', 'option_premium' => -5.00]);
+
+        $rows = $this->exportRows();
+        $product = \array_values(\array_filter($rows, fn(array $r): bool => $r[0] === 'Product' && (int) $r[1] === $id))[0];
+        $option = \array_values(\array_filter($rows, fn(array $r): bool => $r[0] === 'Option' && (int) $r[1] === $optionId))[0];
+
+        $this->assertSame(["'=HYPERLINK(\"https://example.test\")", "'-REF"], [$product[3], $product[4]]);
+        $this->assertSame(["'@REF", "'+10mm"], [$option[4], $option[6]]);
+        $this->assertSame(-5.0, (float) $option[7], 'A negative price is a number and stays one');
+
+        $csv = \fopen('php://memory', 'w+') ?: throw new \RuntimeException('Cannot open a memory stream');
+        $product[7] = '50.00';
+        foreach ([$rows[0], $product, $option] as $row) \fputcsv($csv, $row, escape: '\\');
+        \rewind($csv);
+        $this->assertSame([], $this->import((string) \stream_get_contents($csv))['errors']);
+        $this->assertSame(50.0, (float) $this->productRow($id)['price_exc_tax']);
+        $this->assertSame('=HYPERLINK("https://example.test")', $this->productRow($id)['model_name']);
+        $this->assertSame(-5.0, (float) $this->optionRow($optionId)['option_premium']);
+    }
+
     private const HEADER = "Type,ID,Brand,Model,Reference,Option Type,Option Description,Price (ex VAT),RRP (ex VAT),Status,Weight (kg)\n";
 
     // ---- export -------------------------------------------------------------------

@@ -71,12 +71,12 @@ class CategoryImages
         return $name;
     }
 
-    /** Delete every file of an image: the JPG and any WebP or AVIF copies. Unknown or unsafe names are ignored. */
+    /** Delete every file of an image: the JPG and any WebP or AVIF copies. Any name store() did not make is ignored. */
     public function delete(string $kind, string $name): void
     {
         $spec = $this->spec($kind);
-        $unsafe = $name === '' || \preg_match('/^[A-Za-z0-9][A-Za-z0-9_-]*$/', $name) !== 1;
-        if ($unsafe) return;
+        $notOurs = \preg_match('/^cat-[0-9a-f]{12}$/D', $name) !== 1; // The social folder also holds the site's own share images
+        if ($notOurs) return;
 
         $directory = $this->imagesRoot . \str_replace('{name}', $name, $spec['folder']);
         $isOwnFolder = $kind === 'image';
