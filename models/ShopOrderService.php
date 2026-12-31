@@ -173,7 +173,8 @@ class ShopOrderService
      * @param string $captureRef The provider's capture id
      * @param string|null $payerEmail Email the provider says paid
      * @return int|null The invoice number assigned, or null when the order was
-     *                  already paid and this call did nothing
+     *                  already paid (nothing happens) or had failed or been
+     *                  cancelled (the payment is noted for staff)
      */
     public function markPaid(int $orderId, string $captureRef, ?string $payerEmail, ?string $paymentMethod = null): ?int
     {
@@ -188,8 +189,9 @@ class ShopOrderService
 
             $alreadyResolved = $order['status'] !== 'pending';
             if ($alreadyResolved) {
+                $this->recordLatePayment($order, $captureRef);
                 if ($ownsTransaction) $this->orders->database->endTransaction();
-                return null; // Not an error: the first caller already did this work
+                return null; // Not an error: the first caller already did this work, or the order had closed
             }
 
             $invoiceNumber = $this->takeInvoiceNumber();
@@ -293,6 +295,25 @@ class ShopOrderService
     public function releasePaymentHold(int $orderId, string $provider, string $reason): bool
     {
         return $this->orders->releaseHold($orderId, $this->stampedNote($provider, "{$reason}. Hold released."));
+    }
+
+    /**
+     * Money that arrives for a failed or cancelled order is real money, so staff are told. The status stays
+     * as it is: whether to refund or fulfil is their decision.
+     *
+     * @param array<string, mixed> $order Locked order row
+     */
+    private function recordLatePayment(array $order, string $captureRef): void
+    {
+        $isClosed = \in_array($order['status'], ['failed', 'cancelled'], true);
+        if (!$isClosed) return;
+
+        $marker = \trim("Payment {$captureRef}") . ' arrived after';
+        $note = "{$marker} this order was {$order['status']}. The status has not changed. "
+            . 'Check the payment with the payment provider, then refund it or contact the customer.';
+
+        $isNew = $this->orders->noteLatePayment((int)$order['id'], $this->stampedNote('Checkout', $note), $marker);
+        if ($isNew) \error_log("Order {$order['order_ref']}: {$marker} it was {$order['status']}");
     }
 
     /** The same shape as a note staff add on the order page */

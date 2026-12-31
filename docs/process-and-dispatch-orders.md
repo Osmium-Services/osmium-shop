@@ -20,6 +20,10 @@ When PayPal or Stripe says a payment was disputed or reversed, the order shows *
 
 If the dispute is settled in your favour, the hold is released for you. Otherwise settle it with the payment provider, then press **Release hold** under **Payment**. If the money went back to the customer, use **Record a refund** instead.
 
+## A payment for a closed order
+
+If a payment arrives after an order failed or was cancelled, a note is added under **Internal notes** and the status stays the same. Check the payment with the payment provider, then refund it or contact the customer.
+
 ## Print paperwork
 
 Use **Print invoice** or **Print despatch note** on the order.

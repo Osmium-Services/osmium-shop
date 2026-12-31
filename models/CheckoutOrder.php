@@ -139,6 +139,14 @@ class CheckoutOrder extends CheckoutModel
         return $this->database->rowCount() > 0;
     }
 
+    /** @return bool False when this payment was already noted, or the order is not closed */
+    public function noteLatePayment(int $orderId, string $note, string $marker): bool
+    {
+        $this->run('order-note-late-payment.sql', [':id' => $orderId, ':note' => $note, ':marker' => $marker]);
+
+        return $this->database->rowCount() > 0;
+    }
+
     /** @return bool False when the order was not on hold */
     public function releaseHold(int $orderId, string $note): bool
     {

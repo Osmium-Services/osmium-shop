@@ -493,4 +493,45 @@ class ShopOrderServiceLifecycleTest extends ShopDatabaseTestCase
         $this->assertNull($this->orders->findByCaptureReference("CAP-{$orderId}", 'stripe'));
         $this->assertNull($this->orders->findByOrderRef($ref, 'stripe'));
     }
+
+    // ── payments for closed orders ───────────────────────────────────────────
+
+    public function test_a_payment_for_a_closed_order_is_noted_once_and_leaves_the_status_alone(): void
+    {
+        foreach (['failed', 'cancelled'] as $status) {
+            $orderId = (int) $this->createOrder()['id'];
+            $this->orders->markStatus(orderId: $orderId, status: $status);
+
+            $this->assertNull($this->orders->markPaid(orderId: $orderId, captureRef: 'LATE-1', payerEmail: null));
+            $this->assertNull($this->orders->markPaid(orderId: $orderId, captureRef: 'LATE-1', payerEmail: null));
+
+            $order = $this->found($this->orders->getOrder($orderId));
+            $this->assertSame($status, $order['status']);
+            $this->assertNull($order['invoice_number']);
+            $this->assertSame(1, \substr_count($order['admin_notes'], "Payment LATE-1 arrived after this order was {$status}."));
+
+            $this->orders->markPaid(orderId: $orderId, captureRef: 'LATE-2', payerEmail: null); // A second payment is news
+            $this->assertStringContainsString('Payment LATE-2 arrived after', $this->found($this->orders->getOrder($orderId))['admin_notes']);
+        }
+    }
+
+    public function test_a_late_payment_without_a_reference_is_still_noted(): void
+    {
+        $orderId = (int) $this->createOrder()['id'];
+        $this->orders->markStatus(orderId: $orderId, status: 'failed');
+
+        $this->orders->markPaid(orderId: $orderId, captureRef: '', payerEmail: null);
+
+        $this->assertStringContainsString('Payment arrived after', $this->found($this->orders->getOrder($orderId))['admin_notes']);
+    }
+
+    public function test_a_repeated_payment_message_adds_no_note_to_a_paid_or_refunded_order(): void
+    {
+        $orderId = $this->paidOrder();
+        $this->orders->markPaid(orderId: $orderId, captureRef: "CAP-{$orderId}", payerEmail: null);
+        $this->orders->markStatus(orderId: $orderId, status: 'refunded');
+        $this->orders->markPaid(orderId: $orderId, captureRef: "CAP-{$orderId}", payerEmail: null);
+
+        $this->assertNull($this->found($this->orders->getOrder($orderId))['admin_notes']);
+    }
 }

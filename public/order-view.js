@@ -27,8 +27,10 @@
     }
 
     function feedback(message, isError) {
-        document.getElementById('orderFeedback').innerHTML =
-            '<div class="alert alert-' + (isError ? 'danger' : 'success') + '">' + message + '</div>';
+        var alert = document.createElement('div');
+        alert.className = 'alert alert-' + (isError ? 'danger' : 'success');
+        alert.textContent = message; // Can carry another service's own error text
+        document.getElementById('orderFeedback').replaceChildren(alert);
     }
 
     // For service panels (order.panels hooks), which render before this script.
