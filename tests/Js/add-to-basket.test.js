@@ -191,11 +191,11 @@ test('success sends the visitor to the basket, or to the link\'s own basket url'
     assert.equal(custom.location.href, '/cart/');
 });
 
-test('success fires osmium:basket-added with the response, and preventDefault stops the redirect', async () => {
+test('success fires site:basket-added with the response, and preventDefault stops the redirect', async () => {
     const seen = [];
     const answer = { success: true, count: 2 };
     const p = page({ answer });
-    p.link.addEventListener('osmium:basket-added', (event) => { seen.push(event.detail); event.preventDefault(); });
+    p.link.addEventListener('site:basket-added', (event) => { seen.push(event.detail); event.preventDefault(); });
 
     p.click();
     await flush();
@@ -217,10 +217,10 @@ test('a refusal shows the server\'s message, or a generic one when it gives none
     assert.deepEqual(silent.alerts, ['Could not add this to your basket.']);
 });
 
-test('osmium:basket-error carries the message, and preventDefault stops the alert', async () => {
+test('site:basket-error carries the message, and preventDefault stops the alert', async () => {
     const messages = [];
     const p = page({ answer: { success: false, error: 'Out of stock' } });
-    p.link.addEventListener('osmium:basket-error', (event) => { messages.push(event.detail.message); event.preventDefault(); });
+    p.link.addEventListener('site:basket-error', (event) => { messages.push(event.detail.message); event.preventDefault(); });
 
     p.click();
     await flush();

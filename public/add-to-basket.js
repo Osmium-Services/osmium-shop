@@ -15,8 +15,8 @@
  * in the browser is trusted.
  *
  * Events, both fired on the link and bubbling, so a theme can replace the defaults:
- *   osmium:basket-added  detail: the API response. preventDefault() stops the redirect.
- *   osmium:basket-error  detail: { message }. preventDefault() stops the alert().
+ *   site:basket-added  detail: the API response. preventDefault() stops the redirect.
+ *   site:basket-error  detail: { message }. preventDefault() stops the alert().
  *
  * Optional: data-basket-url on the link overrides the page visitors are sent to (default /basket/).
  */
@@ -38,7 +38,7 @@
     }
 
     function fail(link, message) {
-        const notPrevented = link.dispatchEvent(new CustomEvent('osmium:basket-error', {
+        const notPrevented = link.dispatchEvent(new CustomEvent('site:basket-error', {
             bubbles: true,
             cancelable: true,
             detail: { message: message },
@@ -77,7 +77,7 @@
                     fail(link, data.error || GENERIC_ERROR);
                     return;
                 }
-                const notPrevented = link.dispatchEvent(new CustomEvent('osmium:basket-added', {
+                const notPrevented = link.dispatchEvent(new CustomEvent('site:basket-added', {
                     bubbles: true,
                     cancelable: true,
                     detail: data,

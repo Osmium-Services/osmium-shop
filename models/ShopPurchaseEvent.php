@@ -6,7 +6,7 @@ namespace Osmium\Modules\Checkout\Services;
 
 /**
  * The plain figures of a paid order, handed to the thank-you page once for
- * services that report a sale in the browser (the osmium:shop-event contract).
+ * services that report a sale in the browser (the site:shop-event contract).
  * Everything is a scalar; unit prices include tax at the rate recorded on the
  * order line, so a later rate change cannot alter what a sale reports.
  */

@@ -112,7 +112,7 @@ $finishPaidOrder = function (array $paidOrder) use ($basketService, $sessionId):
     $basketService->markConverted($sessionId);
 
     // Handed to the thank-you page once, as plain figures for services that
-    // report a sale in the browser (see the osmium:shop-event contract)
+    // report a sale in the browser (see the site:shop-event contract)
     $_SESSION['purchase_event'] = ShopPurchaseEvent::fromOrder($paidOrder);
 
     unset($_SESSION['pending_order_id'], $_SESSION['pending_payment_ref'], $_SESSION['applied_coupon_code']);
