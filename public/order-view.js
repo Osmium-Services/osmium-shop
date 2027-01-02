@@ -34,7 +34,7 @@
     }
 
     // For service panels (order.panels hooks), which render before this script.
-    window.osmiumOrder = { id: orderId, post: post, feedback: feedback, returnToOrder: returnToOrder };
+    window.adminOrder = { id: orderId, post: post, feedback: feedback, returnToOrder: returnToOrder };
 
     var dispatchBtn = document.getElementById('markDispatchedBtn');
     if (dispatchBtn) {
