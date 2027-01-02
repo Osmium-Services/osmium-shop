@@ -8,7 +8,7 @@ const ProductImages = {
         brandPath: '',
         modelPath: '',
         imagesBasePath: '',
-        adminBasePath: window.adminBasePath || '/admin/'
+        adminBasePath: window.adminBasePath
     },
 
     /**
